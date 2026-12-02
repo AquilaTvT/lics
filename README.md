@@ -8,7 +8,8 @@ match (WordPiece) can hide any finite group.
 
 | deliverable | file |
 |---|---|
-| paper (IEEE two-column, LICS format) | `paper/main.pdf` (sources in `paper/`) |
+| paper (LIPIcs format, as required for LICS 2027) | `paper/main.pdf` (sources in `paper/`) |
+| paper followed by the full appendix, single PDF for submission | `paper/submission.pdf` |
 | supplementary material: full proofs, experiment details, full data table | `supplement/supplement.pdf` |
 | research notes: from the question to the results (Chinese) | `docs/process.pdf` |
 | step-by-step handbook for reproduction, submission and follow-up work (Chinese) | `docs/nextsteps.pdf` |

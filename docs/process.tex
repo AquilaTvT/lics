@@ -116,7 +116,7 @@ BPE 的第 $i$ 次合并（例如 $(u,v)\to uv$）在 token 序列上从左到�
 \subsection{E2：15 个生产级分词器（检验“只看静态数据就能算出计数器”）}
 \begin{itemize}
 \item \textbf{设计：}模式取 94 个可打印 ASCII 字符、空格、换行、制表符和 10 个短词（共 107 个）。\emph{实测}：对 $n=1300,\dots,1999$ 切分 $\tok{x}\rho^n\tok{x}$，把最长的周期段压缩成一个周期，找最小的 $p$ 使 $n$ 与 $n+p$ 的压缩结果处处相同。\emph{预测}：不切分探测串，只用合并表（谱算法）、预切分规则（长游程是否被切成有界块）、附加 token（贪心稳态周期）、WordPiece 续接词表、Unigram 分数（每字符代价最小的环）。
-\item \textbf{结果：}\ProdPairs{} 对中一致 \ProdAgree{} 对。BPE 看到完整游程的 \ProdBPEPairs{} 对里，有 \ProdBPECounters{} 对存在计数器，全部是 2 的幂，最大 \ProdMaxBPE{}（Pythia，连字符），非 2 的幂 \ProdBPENonPow{} 个。其余模数都来自理论指出的来源：GPT-4、GPT-4o、OLMo-2 的数字正则 \verb|\p{N}{1,3}| 给出 3；Pythia 与 Phi-2 的空白附加 token 被贪心匹配，给出 24、31（制表符 9）；T5、XLM-R 的 Unigram 给出 3、5、6、7、12 等。
+\item \textbf{结果：}\ProdPairs{} 对中一致 \ProdAgree{} 对。BPE 看到完整游程的 \ProdBPEPairs{} 对里，有 \ProdBPECounters{} 对存在计数器，全部是 2 的幂，最大 \ProdMaxBPE{}（Pythia，连字符），非 2 的幂 \ProdBPENonPow{} 个。其余模数都来自理论指出的来源：GPT-4、GPT-4o、OLMo-2 的数字正则 \verb|\p{N}{1,3}| 给出 3；Pythia 与 Phi-2 的空白附加 token 被贪心匹配，给出 24、31（制表符 9）；BERT 的 WordPiece 贪心匹配给出 3；T5、XLM-R 的 Unigram 给出 3、5、6、7、12。Mistral 与 Llama-2 中有 \ProdNonMonoRows{} 个（分词器，模式）对的合并越序，按贪心规则预测，全部一致。BERT 的 WordPiece 实现对词长是二次复杂度，因此它的测量窗口取 $200\le n<500$（仍是其最长 token 的十倍以上）。
 \item \textbf{附带发现：}Qwen2.5、SmolLM2、Mistral、Llama-2 把数字逐位切开，所以没有数字计数器；GPT-2 的合并表里没有任何“全是空格”的合并，所以不数空格，而它的后继 Codex 词表会按模 16 数空格。GPT-2 的连字符计数器来自合并表中第 182、394、726、1527、3624、9841 名的六次自合并，每次把块长加倍，最终块长 64。
 \item \textbf{官方实现核对：}在固定文本样本（Python 标准库四个模块的源码加各字符的游程）上，我们的逐轮语义与 \texttt{tiktoken} 官方编码器在四个词表的全部不同片段（每个词表 \SemDistinctMin--\SemDistinctMax{} 个）上逐一比较，不一致数为 \SemMismatches。
 \end{itemize}
@@ -124,13 +124,13 @@ BPE 的第 $i$ 次合并（例如 $(u,v)\to uv$）在 token 序列上从左到�
 \subsection{E3：预训练模型知道多少（GPT-2 与 Pythia-160m 的线性探针）}
 \begin{itemize}
 \item \textbf{设计：}输入为“随机句子 + \tok{ x} + $\rho^n$”，$n\in[64,448)$，每个 $n$ 三个不同前缀，读取最后一个 token 在各层的隐藏状态，训练岭回归分类器预测 $n\bmod m$（$m\in\{2,\dots,32\}$）。\textbf{训练用较短的 70\% 长度，测试用较长的 30\%}（外推）。模型若只知道分词器暴露的信息 $n \bmod M$，最优准确率就是 $\gcd(m,M)/m$。
-\item \textbf{结果：}见论文图 3。在预先固定的第 \ProbeLayer{} 层，实测与预测的平均绝对差为 \ProbeMAE。例如空格游程：GPT-2 的分词器不数空格（$M=1$），探针对模 3 的准确率为 \ProbeGptSpaceThree；Pythia 的附加 token 让 $M=24$，模 3 的准确率为 \ProbePythiaSpaceThree。
+\item \textbf{结果：}见论文图 3。在预先固定的第 \ProbeLayer{} 层，实测与预测的平均绝对差为 \ProbeMAE；分词器暴露的 \ProbeExposedCount{} 个余数平均准确率 \ProbeExposedMean。例如空格游程：GPT-2 的分词器不数空格（$M=1$），探针对模 3 的准确率为 \ProbeGptSpaceThree（随机水平）；Pythia 的附加 token 让 $M=24$，模 3 的准确率为 \ProbePythiaSpaceThree，模 6、12、24 也一样，而模 5、7 停在随机水平。只读最后 8 个 token 身份的探针与读隐藏状态的探针平均只差 \ProbeTokGap：模型对游程长度知道的，就是 token 告诉它的。
 \end{itemize}
 
 \subsection{E4：分词器决定小模型能学会什么（从零训练）}
 \begin{itemize}
 \item \textbf{设计：}两层、宽 64 的因果 Transformer（相对位置偏置截断在 16，便于外推），在长度 $[1,96]$ 上训练，在 $[97,384]$ 上测试。任务一：$\tok{x}\tok{a}^n$ 预测 $n\bmod m$，$m\in\{2,3,4,6,8\}$；分词器为字符（$M=1$）、BPE 倍增链（$M=8$）、贪心 $\{\tok{a},\tok{aaa}\}$（$M=3$）、贪心 $\{\tok{a},\dots,\tok{a}^6\}$（$M=6$）。任务二：随机 $\{a,b\}$ 串预测长度奇偶；分词器为字符、含全部二元组的 BPE、含全部二元组的贪心匹配。每种设置 3 个随机种子。
-\item \textbf{结果：}见论文图 4。外推准确率与 $\gcd(m,M)/m$ 吻合：分词器暴露的余数学得完美、能外推；不暴露的余数停在随机水平。长度奇偶只有贪心二元组分词器能学会，任何 BPE 都不行，与推论一致。
+\item \textbf{结果：}见论文图 4。分词器不暴露的余数，外推准确率停在 $\gcd(m,M)/m$；暴露的余数学得完美并能外推（BPE 倍增链的模 2、4、8 平均 \TrainBPEExposed，贪心 $\{a,\dots,a^6\}$ 的模 2、3、6 平均 \TrainGreedySixExposed）。一个例外：贪心 $\{a,aaa\}$ 下模 3 只由“游程以一个还是两个单字母 token 结尾”编码，模型在训练长度内达到 \TrainGreedyThreeModThreeID，外推只有 \TrainGreedyThreeModThree。分词器让余数一阶可见，但梯度下降能否学到这条可见规则是另一回事。21 次训练与预测值的平均绝对差为 \TrainMAE。长度奇偶只有贪心二元组分词器能学会（\TrainParityGreedy），字符（\TrainParityChars）与含全部二元组的 BPE（\TrainParityBPE）都停在随机水平，与推论一致。值得一提的是，所有分词器在训练长度内对未暴露余数的准确率都明显高于随机（模型在训练长度内能“记住”），但一到外推就塌回预测值。
 \end{itemize}
 
 \subsection{过程中发现并修正的问题（如实记录）}
@@ -141,6 +141,30 @@ BPE 的第 $i$ 次合并（例如 $(u,v)\to uv$）在 token 序列上从左到�
 \item \textbf{可复现性：}贪心词表的随机搜索最初按时间预算运行，样本数随机器速度变化；改为固定 6000 个样本。
 \item \textbf{BERT 的长词上限：}WordPiece 对超过 100 字符的词直接输出 \tok{[UNK]}。为了测量算法本身，我们在加载时解除这个上限，并在论文和补充材料中注明。
 \item \textbf{唯一一处不一致：Llama-2 的空格。}第一轮 E2 中，Llama-2 对空格游程的实测模数是 16，而谱算法预测 2。追查发现，Hugging Face 版本的 Llama-2 合并表把“两个单空格”的合并 $\textvisiblespace\cdot\textvisiblespace$ 排在最后一位（第 61248 名），而把“扩展空格块”的合并排在它前面。这违反了定理的前提：合并表必须是“调度”，即每次合并只用已经产生的 token。进一步统计发现，8 个 Hugging Face 的 BPE 合并表中有 \MonoListsClean{} 个满足这一前提；从 SentencePiece 转换而来的 Mistral 与 Llama-2 分别有 \NonMonoMistral{} 和 \NonMonoLlama{} 个“越序”合并。对这样的表，优先队列实现不再是逐轮合并的级联：空格游程被最左边的块一个字符一个字符地吞并，直到最长的空格 token（16 个空格），再开始下一个块，这正是贪心最长匹配。按这个规则做静态预测后与实测一致。我们在论文中把这个前提写成显式条件，并把这件事作为结果之一报告，而不是隐藏：它恰好说明算法语义决定了计数器的代数结构。
+\end{enumerate}
+
+\section{写作与格式：对照 LICS 录取论文}
+
+为了让论文的写法贴近 LICS 的习惯，我们核对了 LICS 2024、2025、2026 三届的录取列表，并读了其中几篇的开头部分（摘要、引言结构、定理呈现方式、图）。
+
+\paragraph{录取列表中与学习相关的论文。}标题直接涉及“神经网络”“Transformer”的论文几乎没有；与学习或表达能力相邻的有：自动机学习（如 2025 年的 \emph{Learning Weighted Automata over Number Rings, Concretely and Categorically}、\emph{Learning Deterministic One-Counter Automata in Polynomial Time}、\emph{Minimal History-Deterministic Co-Büchi Automata: Congruences and Passive Learning}），以及与图神经网络表达能力相邻的 Weisfeiler--Leman 维数、同态计数（2024 年的 \emph{Bounding the Weisfeiler--Leman Dimension via a Depth-Analysis of I/R-Trees}，2026 年的 \emph{Distinguishing Graphs by Counting Homomorphisms from Sparse Graphs}）。与我们题目最近的是代数自动机理论与转导机方向，例如 Place--Zeitoun 的 \emph{Dot-depth three, return of the J-class}（2024）、\emph{Navigational hierarchies of regular languages}（2025），以及 \emph{Finite-valued Streaming String Transducers}（2024）。结论是：这篇论文应以“代数自动机理论的新结果”为主体，机器学习只作为动机与验证场景。
+
+\paragraph{仔细读过的几篇（LICS 2026）。}Casares、Löding、Walukiewicz 的 \emph{Layered Automata: A Canonical Model for Automata over Infinite Words}；Clemente 的 \emph{Commutative Algebras of Series}；Bojańczyk 等人的 \emph{Low Rank MSO}。它们的共同点：
+\begin{itemize}
+\item LIPIcs 模板；摘要 100--230 词，定性陈述主要结果，不放数值；
+\item 引言先用一两页把问题讲清楚，然后用加粗的段首小标题（Our results、Contributions、Related work 等）组织，主定理直接在引言里精确陈述（如 ``Theorem 1''）；
+\item 相关工作放在引言里；
+\item 图以概念示意图为主（例如 Clemente 用方框图说明理论的四个维度），而不是统计图；
+\item 英式拼写（characterise、generalise）；完整证明放在附录。
+\end{itemize}
+
+\paragraph{据此做的修改。}
+\begin{enumerate}
+\item 模板从 IEEE 双栏改为 LIPIcs（LICS 2027 的征稿启事也要求 LIPIcs、22 页以内）。
+\item 引言按征稿启事要求的五部分重写：问题、结果（两条主定理在引言中精确陈述）、主要思想、意义、相关工作（从文末移入引言）。
+\item 摘要缩短并改为定性表述。
+\item 增加了一个完整的小例子和概念示意图（稳态 necklace 的演化，活跃与“死”的自合并）。
+\item 统一英式拼写；正文保留证明要点，完整证明放在附录；另外生成“正文 + 附录”的单一 PDF 供投稿。
 \end{enumerate}
 
 \section{结论、意义与局限}
@@ -155,7 +179,7 @@ BPE 的第 $i$ 次合并（例如 $(u,v)\to uv$）在 token 序列上从左到�
 
 \section{交付物与文件结构}
 \begin{itemize}
-\item \texttt{paper/}：论文源码（IEEE 双栏，LICS 格式），\texttt{main.pdf}。
+\item \texttt{paper/}：论文源码（LIPIcs 模板，LICS 2027 格式），\texttt{main.pdf}（正文）与 \texttt{submission.pdf}（正文 + 完整附录，投稿用的单一 PDF）。
 \item \texttt{supplement/}：补充材料（完整证明、实验细节、15 个分词器的完整数据表、复现说明），\texttt{supplement.pdf}。
 \item \texttt{code/}：Python 包 \texttt{tokcount}（分词器、转导机、幺半群与群、谱算法、生产分词器工具），实验脚本 \texttt{experiments/e1--e4}，作图脚本 \texttt{figures/make\_figures.py}，单元测试 \texttt{tests/}，原始数据 \texttt{data/}。
 \item \texttt{docs/}：本文档与《后续工作手册》。

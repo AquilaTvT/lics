@@ -49,7 +49,9 @@ beyond which WordPiece outputs \texttt{[UNK]}, is lifted so that the greedy algo
 itself is measured.
 
 \paragraph{Measurement.} For each pattern $\rho$ we encode $\texttt{x}\rho^n\texttt{x}$
-for $1300\le n<2000$ (no special tokens). The \emph{core signature} of a token sequence
+for $1300\le n<2000$ (no special tokens); for BERT, whose WordPiece implementation is
+quadratic in the word length, we use $200\le n<500$, still more than ten times its
+longest token (18 characters). The \emph{core signature} of a token sequence
 replaces its longest periodic stretch (period at most 16 tokens, at least three
 repetitions; ties go to the shorter period) by one period and keeps prefix and suffix.
 The measured modulus is the least $p<350$ such that the signatures of $n$ and $n+p$
@@ -70,10 +72,23 @@ matching. WordPiece predictions run greedy matching over the continuation pieces
 of the segmentation graph of $\rho^{\Z}$ (Proposition~\ref{s:unigram}).
 
 \paragraph{Agreement with official implementations.} For the four
-\texttt{tiktoken} vocabularies and the BPE models we compared our pass semantics with
-the official encoders on chunk-level strings; the predicted spectra above match the
-official outputs in every case, which also confirms Proposition~\ref{s:pq} on these
-vocabularies.
+\texttt{tiktoken} vocabularies we compared our pass semantics, chunk by chunk, with the
+official encoder on a fixed text sample (the source of the Python standard-library
+modules \texttt{argparse}, \texttt{csv}, \texttt{json} and \texttt{textwrap}, plus
+runs of every printable character): between \SemDistinctMin{} and
+\SemDistinctMax{} distinct chunks per vocabulary, \SemMismatches{} mismatches. This
+confirms Proposition~\ref{s:pq} on these vocabularies.
+
+\paragraph{Merge lists that are not schedules.} For the Hugging Face BPE tokenizers we
+count the merges that use a token created only by a later merge: none for
+\MonoListsClean{} of the \MonoListsAll{} lists, \NonMonoMistral{} for Mistral and
+\NonMonoLlama{} for Llama-2 (both converted from SentencePiece models). For a pattern
+$\rho$ whose power-building merges are out of order we predict with greedy longest
+match over the vocabulary tokens that are powers of $\rho$. The reason is visible in
+Llama-2's list: the merge of two single spaces is the last of all 61{,}249 merges, after
+every merge that extends a block of spaces, so the priority queue grows the leftmost
+block one space at a time up to the longest space token (16 spaces). This affects
+\ProdNonMonoRows{} tokenizer--pattern pairs, all predicted correctly.
 
 \subsection{E3: probes}
 

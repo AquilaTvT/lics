@@ -4,27 +4,34 @@ $\langle\text{random sentence}\rangle\,\tok{\ x}\,\rho^n$ for $n\in[64,448)$, th
 sentences per $n$, and fitted linear probes~\cite{alain2016probes} that predict
 $n\bmod m$ from the hidden state of the last token. Probes are trained on $n<333$ and
 tested on $n\ge 333$. This extrapolation split matters: with a random split a probe
-can exploit the model's approximate encoding of the length itself, which does not
-determine residues of unseen lengths~\cite{hewitt2019control}. If the model knows
-exactly $n\bmod M$, where $M$ is its tokenizer's modulus for the pattern (measured
-for this template), the best achievable accuracy is $\gcd(m,M)/m$.
+can exploit the model's approximate encoding of the length itself, which says nothing
+about residues of unseen lengths~\cite{hewitt2019control}. If the model knows exactly
+$n\bmod M$, where $M$ is its tokenizer's modulus for the pattern (measured for this
+template), the best accuracy an uninformed guess on the remaining part can reach is
+$\gcd(m,M)/m$.
 
 \Cref{fig:probe} shows layer \ProbeLayer, fixed in advance; all layers are in the
-supplement. The mean absolute deviation from $\gcd(m,M)/m$ over all models, patterns
-and moduli is \ProbeMAE. The contrast between the two models is the point: GPT-2's
-merge list never merges spaces ($M=1$), and its probe for space runs modulo $3$
-reaches \ProbeGptSpaceThree; Pythia's added whitespace tokens give $M=24$, and the
-same probe reaches \ProbePythiaSpaceThree. For hyphens GPT-2 has $M=64$: the probe
-reads $n\bmod 32$ at \ProbeGptDashThirtytwo{} but $n\bmod 3$ only at
-\ProbeGptDashThree. Neither model has learned to count long runs beyond what the
-tokenizer hands it.
+appendix. The mean absolute deviation from $\gcd(m,M)/m$ over both models, five
+patterns and twelve moduli is \ProbeMAE. The \ProbeExposedCount{} residues that the
+tokenizer exposes ($m\mid M$) are read with mean accuracy \ProbeExposedMean. The
+contrast between the two models is the point. GPT-2's merge list never merges spaces
+($M=1$), and its probe for space runs modulo $3$ reaches \ProbeGptSpaceThree, which is
+chance. Pythia matches whitespace added tokens greedily ($M=24$), and the same probe
+reaches \ProbePythiaSpaceThree, as do the probes modulo $6$, $12$ and $24$, while the
+probes modulo $5$ and $7$ stay at chance. A probe that reads only the identities of
+the last eight tokens differs from the hidden-state probe by \ProbeTokGap{} on
+average: what the models know about a run length is what the tokens say. Where the
+block is long compared with the test range (hyphens, $M=64$ and $256$), accuracies on
+the unexposed part fall below the uninformed level, because the probe's guess for that
+part is systematically wrong on the test block; the exposed residues stay at
+$1.00$.
 
-\begin{figure*}[t]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{generated/fig_probe.pdf}
 \caption{Linear-probe accuracy for $n\bmod m$ (dots) at layer \ProbeLayer{} of GPT-2
 (blue) and Pythia-160m (orange), on run lengths longer than any seen in training, and
 the prediction $\gcd(m,M)/m$ (dashes), where $M$ is the modulus the model's tokenizer
-exposes for the pattern.}
+exposes for the pattern (given in each panel title).}
 \label{fig:probe}
-\end{figure*}
+\end{figure}

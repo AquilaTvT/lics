@@ -14,7 +14,7 @@ tokenizers.
 
 ```
 pip install -r requirements.txt          # Python >= 3.10; a CPU build of torch is enough
-python -m pytest -q tests                # 10 unit tests, about a second
+python -m pytest -q tests                # 12 unit tests, about a second
 ```
 
 ## Audit a tokenizer

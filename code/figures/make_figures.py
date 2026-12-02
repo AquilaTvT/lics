@@ -214,10 +214,11 @@ def fig_probe(rows, mrows, macros):
     for r in rows:
         acc[(r["model"], r["pattern"], int(r["layer"]), int(r["m"]))] = (float(r["acc"]), float(r["acc_tokens_only"]), float(r["predicted"]), int(r["M"]))
     models = [("gpt2", "GPT-2", BLUE), ("pythia-160m", "Pythia-160m", ORANGE)]
-    patterns = [p for p in [" ", "a", "-", "0", "!"] if any(k[1] == repr(p) for k in acc)]
+    patterns = [p for p in [" ", "a", "!", "0", "-"] if any(k[1] == repr(p) for k in acc)]
     ms = sorted({k[3] for k in acc})
     n = len(patterns)
-    fig, axs = plt.subplots(2, 3, figsize=(5.9, 3.5), sharey=True)
+    fig, axs = plt.subplots(2, 3, figsize=(5.9, 3.7), sharey=True, sharex=True)
+    fig.subplots_adjust(hspace=0.42, wspace=0.12)
     axes = list(axs.flat)[:n]
     xs = list(range(len(ms)))
     err = []
@@ -262,6 +263,11 @@ def fig_probe(rows, mrows, macros):
     # strongest contrasts quoted in the text
     def get(mid, p, m):
         return acc.get((mid, repr(p), PROBE_LAYER, m), (float("nan"),) * 4)
+    gaps = [abs(v[0] - v[1]) for k, v in acc.items() if k[2] == PROBE_LAYER]
+    macros["ProbeTokGap"] = "%.3f" % (sum(gaps) / len(gaps))
+    exposed = [v[0] for k, v in acc.items() if k[2] == PROBE_LAYER and v[2] == 1.0]
+    macros["ProbeExposedMean"] = "%.2f" % (sum(exposed) / len(exposed))
+    macros["ProbeExposedCount"] = str(len(exposed))
     macros["ProbeGptSpaceThree"] = "%.2f" % get("gpt2", " ", 3)[0]
     macros["ProbePythiaSpaceThree"] = "%.2f" % get("pythia-160m", " ", 3)[0]
     macros["ProbeGptDashThree"] = "%.2f" % get("gpt2", "-", 3)[0]
@@ -478,7 +484,7 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "EoneDRandomNonabelian", "EoneDRandomAll", "AfiveOrder", "AfiveTokens", "AfiveLetters", "ProdPairs",
             "ProdAgree", "ProdTokenizers", "ProdBPEPairs", "ProdBPENonPow", "ProdBPECounters", "ProdMaxBPE",
             "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbeGptDashThree",
-            "ProbeGptDashThirtytwo", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
+            "ProbeGptDashThirtytwo", "ProbeTokGap", "ProbeExposedMean", "ProbeExposedCount", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
             "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows"]

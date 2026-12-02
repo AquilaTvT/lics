@@ -115,3 +115,28 @@ def test_aquila_spelling_schedule_is_counter_free():
     bpe = BPE.from_merges("aquil", [("a", "q"), ("aq", "u"), ("aqu", "i"), ("aqui", "l"), ("aquil", "a")])
     assert bpe.encode("aquila") == ["aquila"]
     assert bpe_spectrum(bpe) == {}
+
+
+def test_fast_paths_agree_with_reference():
+    from tokcount.spectrum import candidate_patterns, steady_state, steady_state_fast
+    rng = random.Random(DEFAULT_SEED + 4)
+    for _ in range(300):
+        merges = random_schedule(rng, alphabet="abc", k=rng.randint(1, 9), p_self=0.5)
+        for bpe in (BPE.from_merges("abc", merges), BPE.from_token_ranks("abc", [u + v for (u, v) in merges])):
+            for _ in range(5):
+                w = "".join(rng.choice("abc") for _ in range(rng.randint(0, 25)))
+                assert bpe.encode_fast(w) == bpe.encode(w)
+            for rho in candidate_patterns(bpe) + ["ab", "abc"]:
+                slow, fast = steady_state(bpe, rho), steady_state_fast(bpe, rho)
+                assert (slow[1], slow[2]) == (fast[1], fast[2])
+
+
+def test_worked_example_of_the_paper():
+    merges = [("a", "b"), ("ab", "ab"), ("b", "b"), ("abab", "abab"), ("b", "a"), ("ba", "ba")]
+    bpe = BPE.from_merges("ab", merges)
+    assert bpe_spectrum(bpe) == {"ab": 4, "b": 2}
+    assert bpe.encode("ab" * 11) == ["abababab", "abababab", "abab", "ab"]
+    assert bpe.encode("ba" * 5) == ["b", "abababab", "a"]
+    m = minimal(BPEStream(bpe))
+    names = sorted({g.name for g in nontrivial_groups(generate(m.trans, m.n))})
+    assert names == ["Z2", "Z4"]

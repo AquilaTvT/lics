@@ -1,0 +1,11 @@
+model,pattern,M
+gpt2,' ',1
+gpt2,'a',4
+gpt2,'!',8
+gpt2,'0',16
+gpt2,'-',64
+pythia-160m,' ',24
+pythia-160m,'a',8
+pythia-160m,'!',8
+pythia-160m,'0',32
+pythia-160m,'-',256

@@ -18,7 +18,7 @@ $\{a,b\}$, only greedy matching with all bigrams makes length parity learnable
 with a BPE schedule containing all bigrams and their doublings (\TrainParityBPE) the
 model stays at chance, as \cref{cor:transformers} predicts for every BPE schedule.
 
-\begin{figure*}[t]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{generated/fig_train.pdf}
 \caption{Extrapolation accuracy of small transformers trained from scratch on lengths
@@ -26,4 +26,4 @@ up to 96 and tested on lengths 97 to 384 (bars: mean of three seeds; dashes:
 prediction $\gcd(m,M)/m$). Left: residues of the run length under four tokenizers
 with moduli $M=1,8,3,6$. Right: length parity; dots are individual seeds.}
 \label{fig:train}
-\end{figure*}
+\end{figure}

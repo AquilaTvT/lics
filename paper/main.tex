@@ -10,6 +10,7 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{mathtools}
+\usepackage{longtable}
 
 \ifdefined\withappendix\else
   \externaldocument[supp-]{../supplement/supplement}
@@ -59,7 +60,7 @@ wreath products, first-order logic, star-free languages, transformers}
 
 \supplement{Code, data and figure scripts: tokcount package (supplementary archive).}
 
-\nolinenumbers
+\ifdefined\withappendix\else\nolinenumbers\fi % line numbers only in the submission version
 \hideLIPIcs
 
 \begin{document}

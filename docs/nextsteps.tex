@@ -11,6 +11,7 @@
 \externaldocument[supp-]{../supplement/supplement}
 \setlist{itemsep=2pt,topsep=3pt}
 \input{../paper/generated/numbers.tex}
+\newcommand{\tok}[1]{\texttt{#1}}
 \lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,framerule=0.3pt,
   rulecolor=\color{gray!60},backgroundcolor=\color{gray!6},breaklines=true,
   xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt}
@@ -37,7 +38,8 @@
 仓库结构：
 \begin{lstlisting}
 lics/
-  paper/        论文源码 main.tex、参考文献 refs.bib、sections/、generated/（自动生成的表格与数字）
+  paper/        论文源码 main.tex（正文）、submission.tex（正文+附录）、refs.bib、
+                sections/、generated/（自动生成的表格与数字）、lipics/（LIPIcs 模板）
   supplement/   补充材料 supplement.tex、proofs.tex、experiments.tex
   docs/         研究过程说明 process.tex、本手册 nextsteps.tex
   code/         Python 包 tokcount/、实验 experiments/、作图 figures/、测试 tests/、数据 data/
@@ -80,7 +82,7 @@ sudo apt-get install texlive-latex-extra texlive-publishers texlive-science \
 make test        # 单元测试，约 1 分钟
 make data        # 依次运行 E1-E4，约 2-3 小时
 make figures     # 从 code/data/ 生成全部图、表、数字宏
-make pdf         # 编译论文、补充材料和两份中文文档
+make pdf         # 编译论文（main.pdf、submission.pdf）、补充材料和两份中文文档
 make release     # 打包代码与数据到 release/
 \end{lstlisting}
 也可以单独运行某个实验（每个脚本都有 \texttt{--quick} 选项做几分钟的冒烟测试）：
@@ -99,7 +101,7 @@ python figures/make_figures.py           # 几秒       -> figures/out/
 \section{结果检查：每个实验应该看到什么}\label{sec:check}
 
 \begin{description}
-\item[单元测试] \texttt{make test} 全部通过（10 个测试）。其中包括：BPE 的逐轮语义与优先队列语义一致；最小转导机复现分词结果；倍增链的谱是 $\{(\tok{a},8)\}$；$A_5$ 词表的块作用正确。
+\item[单元测试] \texttt{make test} 全部通过（12 个测试）。其中包括：BPE 的逐轮语义与优先队列语义一致；最小转导机复现分词结果；倍增链的谱是 $\{(\tok{a},8)\}$；$A_5$ 词表的块作用正确。
 \item[E1] \texttt{data/e1\_summary.json} 中 \texttt{e1a\_total} 的 \texttt{lists} 为 \EoneLists，三个 \texttt{ok\_*} 计数都等于它；\texttt{e1b} 的三个 \texttt{ok\_*} 都等于 \EoneBLists；\texttt{e1c} 的 \texttt{agree} 等于 \texttt{cases}（\EoneCCases）；\texttt{a5.group\_order} 为 60。任何一个不相等都说明代码或理论有问题，需要停下来检查。
 \item[E2] \texttt{data/e2\_production.csv} 有 \ProdPairs{} 行（15 个分词器 $\times$ 107 个模式），\texttt{agree} 列全为 1。\texttt{source} 为 \texttt{bpe-spectrum} 的行中，\texttt{measured} 全是 2 的幂。
 \item[E3] \texttt{data/e3\_probe.csv} 中，第 \ProbeLayer{} 层的准确率与 \texttt{predicted} 列的平均绝对差约为 \ProbeMAE。
@@ -110,13 +112,47 @@ python figures/make_figures.py           # 几秒       -> figures/out/
 
 \section{投稿准备（LICS）}\label{sec:submit}
 
+以下信息来自 LICS 2027 的征稿启事（\url{https://lics.siglog.org/lics27/cfp.php}，2026 年 12 月核对）。正式提交前请再核对一次官网，以防更新。
+
+\subsection{关键规则}
+\begin{itemize}
+\item \textbf{会议：}LICS 2027，加拿大蒙特利尔，2027 年 6 月 21--24 日。
+\item \textbf{格式：}LIPIcs 模板（我们已改用 \texttt{lipics-v2021}，类文件放在 \texttt{paper/lipics/}）。正文不超过 22 页，\emph{不含}参考文献；可以附一个明确标出的附录，审稿人自行决定是否阅读。
+\item \textbf{评审方式：}单盲，即投稿\emph{不匿名}，需要写真实作者与单位。目前 \texttt{paper/main.tex} 中作者栏是占位符，见下面第 \ref{sec:checklist} 小节。
+\item \textbf{引言要求：}论文开头应包含问题陈述、主要结果摘要、意义与相关性、相关工作、方法概述（主要思想）。我们的引言已按这五部分组织（The problem / Our results / Main ideas / Significance / Related work）。
+\item \textbf{投稿数量：}每人作为作者或合作者最多 3 篇；所有作者都从未在 LICS 发表过的投稿，每人最多 1 篇。
+\item \textbf{arXiv：}截稿后一周内，提交版本必须出现在 arXiv 上。
+\item \textbf{系统：}HotCRP。
+\item \textbf{时间（AoE）：}标题与短摘要（约 100 词）2027 年 1 月 14 日；全文 2027 年 1 月 21 日；作者回复 3 月 25--28 日；通知 4 月 15 日。
+\end{itemize}
+
+\subsection{要提交的文件}
+\begin{itemize}
+\item \texttt{paper/submission.pdf}：正文（15 页左右，含参考文献）后接完整附录（全部证明、实验细节、15 个分词器的完整数据表）。这是上传到 HotCRP 的单一 PDF。用 \texttt{make pdf} 生成。
+\item \texttt{paper/main.pdf}：只有正文，便于阅读和 arXiv 主文件。
+\item \texttt{release/tokcount-code-data.zip}：代码与数据（如需作为补充材料或放到公开仓库）。
+\end{itemize}
+
+\subsection{短摘要（注册标题时使用，约 100 词）}
+\begin{lstlisting}
+A language model reads text through a subword tokenizer, a finite-state transducer
+whose transition monoid contains finite groups: modular counters computed on the
+model's behalf. We prove that byte-pair encoding is 2-adic: for every merge schedule,
+every such group is cyclic of order a power of two and is attached to a short
+pattern; the spectrum is computable in polynomial time, and through BPE a star-free
+model sees exactly first-order logic with run positions modulo the spectrum. Greedy
+longest match realises every finite group. Fifteen production tokenizers confirm the
+predictions exactly.
+\end{lstlisting}
+
+\subsection{提交前清单}\label{sec:checklist}
 \begin{enumerate}
-\item \textbf{确认征稿要求。}打开当年 LICS 官网（\url{https://lics.siglog.org/}）的 Call for Papers，核对：页数上限（往届为 IEEE 双栏 12 页，不含参考文献，附录可放在参考文献之后或作为补充材料）、是否双盲、截稿日期（通常在 1 月，摘要注册提前约一周）、补充材料的上传方式。如果当年改用 ACM 模板，把 \texttt{paper/main.tex} 的文档类换成 \texttt{acmart}（\texttt{sigconf}），定理环境基本不用改。
-\item \textbf{匿名化。}作者栏目前是匿名占位；代码包中的作者信息、路径、Git 历史在提交匿名版本前要检查（\texttt{make release} 生成的压缩包不含 Git 历史）。如果需要给审稿人代码链接，用匿名仓库服务（如 anonymous.4open.science）。
-\item \textbf{页数。}编译 \texttt{paper/main.pdf} 后检查页数；超出时优先把实验细节移到补充材料，正文保留定理、证明要点和四个实验的结论。
-\item \textbf{arXiv。}在会议允许的前提下，可以在投稿后上传 arXiv（类别 cs.LO，交叉 cs.CL、cs.FL）。
-\item \textbf{补充材料。}上传 \texttt{supplement/supplement.pdf} 和 \texttt{release/tokcount-code-data.zip}。
-\item \textbf{最后检查清单。}所有图可单独阅读（坐标轴、单位、图例）；所有定理在补充材料中有完整证明；所有数字来自宏；参考文献信息完整；正文中没有“未来工作会证明”之类的未兑现承诺。
+\item 在 \texttt{paper/main.tex} 中把 \verb|\author{Anonymous author(s)}{...}| 替换为真实作者、单位、邮箱（以及可选的 ORCID），同时修改 \verb|\authorrunning|、\verb|\Copyright|。删除 \verb|\hideLIPIcs| 不需要（投稿阶段保留即可）。
+\item 运行 \texttt{make figures} 与 \texttt{make pdf}，确认 \texttt{paper/main.log} 中没有 ``undefined'' 引用，页数（不含参考文献）不超过 22 页。
+\item 检查所有图单独可读（坐标轴、图例、单位），所有数字都来自宏（在 \texttt{main.tex} 中搜索不到手写的实验数字）。
+\item 检查参考文献条目完整（年份、会议、页码），尤其是 2025--2026 年的新文献。
+\item 截稿后一周内把 \texttt{submission.pdf}（或正文加附录）上传 arXiv，类别 cs.LO，交叉 cs.CL、cs.FL。
+\item 如果打算公开代码，把 \texttt{release/tokcount-code-data.zip} 的内容放到一个公开仓库，并在论文的 \verb|\supplement{...}| 中填写链接。
 \end{enumerate}
 
 \section{可以继续做的扩展实验}\label{sec:ext}

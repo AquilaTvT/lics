@@ -1,0 +1,34 @@
+{
+ "gpt2": {
+  "merges": 50000,
+  "nonmonotone": 0
+ },
+ "pythia": {
+  "merges": 50009,
+  "nonmonotone": 0
+ },
+ "phi2": {
+  "merges": 50000,
+  "nonmonotone": 0
+ },
+ "qwen2.5": {
+  "merges": 151387,
+  "nonmonotone": 0
+ },
+ "olmo2": {
+  "merges": 100000,
+  "nonmonotone": 0
+ },
+ "smollm2": {
+  "merges": 48900,
+  "nonmonotone": 0
+ },
+ "mistral": {
+  "merges": 58980,
+  "nonmonotone": 10312
+ },
+ "llama2": {
+  "merges": 61249,
+  "nonmonotone": 10254
+ }
+}

@@ -1,0 +1,18 @@
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.xdv
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# scratch
+code/data/e3_quick.log

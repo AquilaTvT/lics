@@ -1,0 +1,23 @@
+We enumerated every pair-rank schedule over $\{a,b\}$ with at most five merges in
+which each merge creates a new token, \EoneLists{} schedules in total. For each we
+built the minimal subsequential transducer (onward normalisation and partition
+refinement), generated its transition monoid and listed its maximal subgroups. In all
+\EoneOK{} cases (i) every maximal subgroup is cyclic of order a power of two, (ii)
+the monoid is aperiodic exactly when \cref{alg:spectrum} returns an empty spectrum
+(\EoneAperiodic{} schedules), and (iii) the largest group order equals the largest
+spectrum modulus. The same three checks hold for \EoneBLists{} random schedules over
+two and three letters with up to ten steps, \EoneBTokenRank{} of them token-rank. For
+period locality we drew \EoneCCases{} random schedules and words $x,\sigma,z$ and
+measured the period of $n\mapsto\tk_S(x\sigma^nz)$ on $48\le n<208$. It equals the
+prediction $M_S(\rho)/\gcd(M_S(\rho),k)$, for $\sigma$ conjugate to $\rho^k$, in
+\EoneCAgree{} cases, including all \EoneCLong{} cases in which the primitive root of
+$\sigma$ is longer than every token and the period is $1$.
+
+For greedy longest match, every vocabulary over $\{a,b\}$ made of tokens of length 2
+and 3 (\EoneDExhaustiveVocab{} vocabularies) has only the counters
+\EoneDExhaustiveGroups. Among \EoneDRandomVocab{} random vocabularies over two or
+three letters with up to fourteen tokens of length at most six, the counters found
+include the non-abelian groups \EoneDRandomNonabelian. The vocabulary of
+\cref{thm:universal} for $A_5$ ($\AfiveLetters$ letters, $\AfiveTokens$ tokens)
+acts on its five buffer states as a group of order $\AfiveOrder$, as computed from
+the transducer.

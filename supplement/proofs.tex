@@ -1,0 +1,399 @@
+% Full proofs; included by supplement.tex
+\section{Proofs for Section~\ref{main-sec:framework}}
+
+\begin{lemma}[group facts]\label{s:groupfacts}
+Let $N,T$ be finite transformation monoids.
+(i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
+(ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of $N\wr T$.
+(iii) A finite group divides a finite monoid $M$ iff it divides a maximal subgroup of $M$.
+\end{lemma}
+\begin{proof}
+Write $N\wr T$ as the semidirect product $N^{Q}\rtimes T$ where $Q$ is the state set of
+$T$. Let $G$ be a subgroup of $N^Q\rtimes T$ and $\theta:G\to T$ the projection, a
+morphism whose image is a subgroup $G'$ of $T$. Its kernel $K$ consists of elements
+$(f,e)$ with $e$ the identity of $G'$, an idempotent of $T$, and multiplies as
+$(f,e)(g,e)=(f\cdot{}^{e}g,e)$; so $K$ is isomorphic to a subgroup of the monoid
+$\{f\cdot {}^{e}1: f\in N^Q\}$, which is a submonoid of a direct power of $N$. In (i)
+that power is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
+$p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
+a subdirect product of $p$-groups) and $G'$ is a $p$-group, so $G$, an extension of
+$G'$ by $K$, is a $p$-group. Divisors are handled by (iii) and the fact that quotients
+of $p$-groups are $p$-groups. For (iii) see~\cite[Ch.~4]{rhodes2009q}: if $G$ is a
+quotient of a submonoid $M'$ of $M$, take a minimal submonoid mapping onto $G$; its
+minimal ideal contains a group that maps onto $G$, and that group lies in a maximal
+subgroup of $M$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:transfer}]
+Let $\mathcal T$ be the minimal subsequential transducer of $\tk$ with transition
+monoid $\Tm_\tk$, and $\eta:\Del^*\to N$ recognise $L$, $N$ aperiodic. Reading $w$,
+keep the pair (state $q$, value $\eta(\text{output so far})$); the update on letter $a$
+is $(q,n)\mapsto(q\cdot a,\ n\,\eta(\lambda(q,a)))$, a cascade whose transition monoid
+divides $N\wr\Tm_\tk$. Acceptance depends on $n\,\eta(\varphi(q))$, so
+$\tk^{-1}(L)$ is recognised by $N\wr\Tm_\tk$ and $M(\tk^{-1}(L))$ divides it. By
+Lemma~\ref{s:groupfacts}(i) and (iii) every group dividing $M(\tk^{-1}(L))$ divides a
+maximal subgroup of $\Tm_\tk$. (a) If $\Tm_\tk$ is aperiodic then so is
+$M(\tk^{-1}(L))$, hence $\tk^{-1}(L)$ is star-free; the reverse inclusion is
+Proposition~\ref{main-prop:nothing-lost}. (b) By Lemma~\ref{s:groupfacts}(ii) all
+subgroups of $M(\tk^{-1}(L))$ are $p$-groups, and~\cite{stt1995} applies.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{main-prop:universal-seq}]
+Let $(Q,q_0,\delta,F)$ be a DFA for $K$. The transducer keeps the DFA state and the
+last two letters read (or fewer at the start). On a new letter it outputs the oldest
+buffered letter as a one-letter token. At the end, with buffer $ab$ and state $q$, it
+outputs the single token $ab$ if $q\notin F$ and the two tokens $a$, $b$ if $q\in F$.
+The output spells the input, so this is a tokenizer, and for $|w|\ge 2$ the last token
+is a letter iff $w\in K$. The language $\Del^*\Sig$ is star-free.
+\end{proof}
+
+\section{Proofs for Section~\ref{main-sec:bpe}}
+
+\subsection{Pass semantics and implementations}
+
+Implementations of BPE merge repeatedly the leftmost adjacent pair of least rank,
+where the rank of $(x,y)$ is the least $i$ with $(x,y)\in P_i$.
+
+\begin{proposition}\label{s:pq}
+If $t_i\notin V_{i-1}$ for every $i$, the priority-queue procedure computes $\tk_S$.
+\end{proposition}
+\begin{proof}
+A merge at rank $i$ replaces two tokens by $t_i$ and creates new adjacencies only
+between $t_i$ and its neighbours. Since $t_i\notin V_{j-1}$ for $j\le i$, such a pair
+has rank $>i$. Other adjacencies are unchanged. Hence the least rank present never
+decreases, and the procedure handles all rank-$i$ merges before any rank-$j$ merge,
+$j>i$. Among rank-$i$ pairs it always merges the leftmost; a rank-$i$ pair to the
+left of the merged one would have been chosen first unless it overlapped it, in which
+case it has disappeared. So rank $i$ is processed exactly as the left-to-right scan
+$\pass_i$.
+\end{proof}
+
+The condition holds for pair-rank merge lists in which every merge creates a new
+token and for token-rank vocabularies (one rank per token). Our test suite checks the
+equality on random schedules; experiment E2 checks it against \texttt{tiktoken} on the
+production vocabularies.
+
+\subsection{One step}
+
+\begin{proof}[Proof of Lemma~\ref{main-lem:step}]
+The transducer is described in the main text; let $\mathcal L_i$ be the set of left
+members of pairs in $P_i$. For a letter $y$ (a token), the map $p\mapsto p\cdot y$
+sends every state into $\{\bot,y\}$ if $y\in\mathcal L_i$ and into $\{\bot\}$
+otherwise. A subgroup $G$ of the transition monoid with identity $e$ acts faithfully by
+permutations on the image $I$ of $e$, and every element of $G$ maps $I$ onto $I$; as
+every element is a product of letters, $|I|\le 2$. If $|I|=2$, write $I=\{s_1,s_2\}$
+and let $g=[y_1\cdots y_r]$ swap them. The intermediate images
+$I\cdot y_1\cdots y_j$ have two elements each, so every $y_j\in\mathcal L_i$ and the
+two points travel as follows: one of them is in $\bot$ and moves to $y_j$, the other
+is $y_{j-1}$ (or $s\in I$ for $j=1$) and moves to $\bot$, which requires
+$(y_{j-1},y_j)\in P_i$. Hence one point alternates between $\bot$ and a token, and
+$g$ swaps the two points only if $r$ is odd, $\bot\in I$, and $I=\{\bot,s\}$ with
+$y_r=s$ and $(s,y_1),(y_1,y_2),\dots,(y_{r-1},s)\in P_i$. All these pairs spell
+$\spell(t_i)$, so $|y_{j}|+|y_{j+1}|=|t_i|$ around a cycle of odd length $r$; hence
+all $|y_j|=|t_i|/2$, every $y_j$ is the first half of $t_i$, and $(s,s)\in P_i$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:2adic}]
+The functions $\pass_i$ compose to $\tk_S$, and the cascade of the step transducers
+(state $=$ tuple of states) computes $\tk_S$. The transition monoid of a cascade
+divides the iterated wreath product of the components' transition
+monoids~\cite{eilenberg1976}. By Lemma~\ref{main-lem:step} and
+Lemma~\ref{s:groupfacts}(ii), all its subgroups are $2$-groups. Restricting to
+reachable states and passing to the minimal transducer (a quotient of the trim
+cascade, after making outputs onward, which does not change transitions) preserves
+this. Theorem~\ref{main-thm:transfer}(b) gives $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]$. A
+language with a group of odd order $>1$ in its syntactic monoid is not in
+$\FO[<,\MOD_2]$ by~\cite{stt1995}.
+\end{proof}
+
+\subsection{Overlap chains and steady states}
+
+Fix a step $i$. An \emph{overlap chain} in a token word $u_1\cdots u_m$ is a maximal
+interval $[a,b]$ with $b>a$ such that $(u_j,u_{j+1})\in P_i$ for $a\le j<b$. The scan
+$\pass_i$ merges $(u_a,u_{a+1}),(u_{a+2},u_{a+3}),\dots$ inside each chain and nothing
+else, so its effect on a chain depends only on the chain and its length parity.
+
+\begin{lemma}[commuting chains]\label{s:commute}
+If $[a,b]$ is an overlap chain with $b-a\ge 3$, then all of $u_a,\dots,u_b$ are powers
+of one primitive word.
+\end{lemma}
+\begin{proof}
+For $a\le j\le b-2$, $u_ju_{j+1}=u_{j+1}u_{j+2}=\spell(t_i)$, so $|u_j|=|u_{j+2}|$, and
+by the conjugacy lemma~\cite{lothaire1997} $u_j=pq$, $u_{j+2}=qp$,
+$u_{j+1}=(pq)^hp$. The next pair gives $u_{j+2}u_{j+3}=\spell(t_i)=(pq)^{h+1}p$, so
+$qp$ is a prefix of $(pq)^{h+1}p$, i.e.\ $qp=pq$; then $p,q$ and therefore
+$u_j,u_{j+1},u_{j+2}$ are powers of one primitive word. Overlapping triples share
+two tokens, so the primitive word is the same along the chain.
+\end{proof}
+
+We now prove a strengthened form of the stability lemma. For a primitive $\rho$ let
+$\gamma_i=\gamma_i(\rho)$ and $e_i=e_i(\rho)$ be as in Definition~\ref{main-def:spectrum}.
+
+\begin{lemma}[Stability, full form]\label{s:stability}
+For every $i\le k$:
+\begin{enumerate}
+\item[(S1)] If $e_i>1$ then $\gamma_i$ is a single token $X_i$ with
+$\spell(X_i)=\rho'^{\,e_i}$ for a conjugate $\rho'$ of $\rho$; if $e_i=1$ then
+$\gamma_i$ spells one conjugate of $\rho$.
+\item[(S2)] For all $x,z\in\Sig^*$ there are $c,n_0$ and token words $A$, $B_r$
+($0\le r<e_i$), $|A|,|B_r|\le c$, such that for $n\ge n_0$,
+$\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B_{n\bmod e_i}$, where $\gamma$ is a fixed
+rotation of $\gamma_i$ and $m_n=(n-d_{n\bmod e_i})/e_i$ for integers $d_r$.
+\item[(S3)] In $\gamma_i^{\Z}$, overlap chains of step $i+1$ have length at most
+$|\gamma_i|$, unless $\gamma_i=[x]$ and $(x,x)\in P_{i+1}$.
+\item[(S4)] There is a constant $C_i$ such that every overlap chain of step $i+1$ in
+$\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $x^m$
+of one token with step $i+1$ live for $\prim(\spell(x))$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(S1) By induction. $\gamma_0$ spells $\rho$. A live step turns $[x]$ into $[t_i]$ with
+$\spell(t_i)=\spell(x)^2$, doubling $e$. A non-live step on a single-token necklace
+$[x]$ changes nothing, since the only adjacencies are $(x,x)\notin P_i$. A non-live
+step on a necklace with at least two tokens preserves the spelled word of a period
+(S3 below shows no chain wraps around).
+
+(S3) Suppose a chain in $\gamma_i^{\Z}$ is longer than $|\gamma_i|$. By periodicity
+every cyclic adjacency of $\gamma_i$ is a pair of $P_{i+1}$, so the chain is infinite
+and by Lemma~\ref{s:commute} all tokens of $\gamma_i$ are powers of one primitive
+$\sigma$. Their lengths satisfy $|u_j|+|u_{j+1}|=|t_{i+1}|$, so they alternate
+between two values $\alpha,\beta$ (in units of $|\sigma|$). If $|\gamma_i|$ is odd,
+$\alpha=\beta$ and all tokens are equal, so primitivity of the necklace forces
+$\gamma_i=[x]$ with $(x,x)\in P_{i+1}$. If $|\gamma_i|$ is even and $\ge 2$, the
+necklace is $[\sigma^\alpha,\sigma^\beta]$ with $\alpha\ne\beta$, spelling
+$\sigma^{\alpha+\beta}$ with $\alpha+\beta\ge 3$. By (S1) a necklace with two tokens has
+$e_i=1$ and spells one conjugate of the primitive word $\rho$, so
+$\sigma^{\alpha+\beta}$ would be primitive, a contradiction.
+
+(S2) Induction on $i$; $i=0$ is trivial with $A=x$, $\gamma=\rho$, $B=z$, $e_0=1$.
+Assume (S2) for $i-1$, giving $A\gamma^{m}B_r$ with $\gamma$ a rotation of
+$\gamma_{i-1}$.
+
+\emph{Live step.} Then $\gamma=[x]$, $(x,x)\in P_i$, and the word is $Ax^mB_r$.
+Inside $x^m$ the only pairs are $(x,x)$. A chain may start inside $A$ and continue
+into the run only through pairs $(a,x)\in P_i$ with $a\neq x$; such a pair spells
+$\spell(a)\spell(x)=\spell(t_i)=\spell(x)^2$, forcing $a=x$; so the chain of the run
+starts at a fixed position determined by $A$, independent of $n$. Left-to-right
+pairing turns the run into $t_i^{\lfloor m'/2\rfloor}x^{m'\bmod 2}$, where $m'=m$ or
+$m-1$ according to $A$. The parity of $m'$ depends on $m_n\bmod 2$, hence on
+$n\bmod 2e_{i-1}=n\bmod e_i$. The left part becomes $A'$ independent of $n$; the
+right part, consisting of the leftover $x^{m'\bmod 2}$ and $B_r$, is rewritten into
+$B'_{n\bmod e_i}$. The new periodic part is $t_i^{m''}$ with
+$m''=\lfloor m'/2\rfloor$, which is of the required affine form in $n$ on each residue
+class.
+
+\emph{Non-live step.} If $\gamma=[x]$ with $(x,x)\notin P_i$, the run is untouched
+and only the boundaries change. Otherwise $|\gamma|\ge 2$ and by (S3) for $i-1$ all
+chains inside $\gamma^{\Z}$ have length $\le|\gamma|$, start at the same offsets in
+every period, and are therefore rewritten identically in every period. A chain that
+meets $A$ or $B_r$ has length at most $|A|+|\gamma|+1$ or $|B_r|+|\gamma|+1$, so the
+boundary rewriting is confined to bounded windows, determined by $A$ on the left and
+by $B_r$ and the fixed end of the periodic part on the right. Choosing a period
+boundary not inside a chain, the interior becomes $\gamma'^{\,m-O(1)}$ with
+$\gamma'$ a rotation of $\gamma_i$.
+
+(S4) Let a chain of step $i+1$ in $\tk_{\le i}(w)$ have length $L\ge 3$. By
+Lemma~\ref{s:commute} it consists of powers of a primitive $\sigma$, so it spells a
+factor $\sigma^{N}$ of $w$ with $N\ge L$. Apply (S2) to $\sigma$ with every left
+context: the left context influences the tokenization of the factor only through the
+state of the cascade at the start of the factor, of which there are finitely many,
+and the right context only within bounded distance of the end (each step has delay at
+most one token). Hence, outside windows of length bounded by a constant $c$, the factor
+is tokenized as $\gamma_i(\sigma)$-periodic. If $L>2c+|\gamma_i(\sigma)|$ the chain
+contains an interior chain of length $>|\gamma_i(\sigma)|$, so by (S3)
+$\gamma_i(\sigma)=[x]$ with $(x,x)\in P_{i+1}$: step $i+1$ is live for $\sigma$ and
+the interior of the chain is a run of $x$. A chain can continue past an $x$-run only
+through a pair $(x,y)$ or $(y,x)$ in $P_{i+1}$ with $y\ne x$, impossible since such a
+pair spells $\spell(x)^2$. So the whole chain is the run.
+\end{proof}
+
+\subsection{Structure of the counters}
+
+\begin{lemma}\label{s:states}
+Let $\rho$ be primitive and $e=e_k(\rho)$. For every $x\in\Sig^*$, the states
+$q_n=q_0\cdot x\rho^n$ of the minimal transducer satisfy $q_{n+e}=q_n$ for all large
+$n$.
+\end{lemma}
+\begin{proof}
+States of the minimal onward transducer are determined by their residual functions:
+$q$ is identified with $z\mapsto\hat\lambda(q,z)$, the output of the transducer from
+$q$ on $z$ followed by the final output. By (S2), for each $z$ and large $n$,
+$\tk(x\rho^{n+e}z)=A\gamma^{m_n+1}B_{n\bmod e}(z)$ and
+$\tk(x\rho^{n}z)=A\gamma^{m_n}B_{n\bmod e}(z)$. The outputs emitted while reading
+$x\rho^n$ and $x\rho^{n+e}$ are the longest common prefixes of these words over all
+$z$, and they also differ by one copy of $\gamma$, so the residuals of $q_n$ and
+$q_{n+e}$ agree on $z$. The sequence $(q_n)$ is eventually periodic; on its periodic
+part, residual equality for every $z$ holds from some $n$ on, giving $q_{n+e}=q_n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:structure}]
+(a) Let $\sigma=\prim(w)$. If $\sigma$ is not conjugate to a spectrum pattern then
+$e_k(\sigma)=1$ (patterns with a live step are, up to conjugacy, exactly the spectrum
+patterns), and Lemma~\ref{s:states} applied to every reachable state (each is
+$q_0\cdot x$ for some $x$) gives $[\sigma]^{N+1}=[\sigma]^N$ for large $N$, hence the
+same for $[w]=[\sigma]^j$. A live pattern spells a power that equals the spelling of
+a token, so its length is at most $\ell$.
+
+(b) Let $G$ be a counter with identity $e$. If $g\in G\setminus\{e\}$ is represented by
+$w$, then $[w]$ is not aperiodic, so by (a) $w=\rho^a$ with $\rho$ primitive and
+conjugate to a spectrum pattern. Since $g^{1+j|G|}=g$, we may take $a\ge 2$ and as
+large as we like. Suppose $h=[\sigma^b]\in G\setminus\{e\}$ with $\sigma\ne\rho$
+primitive, $b\ge 2$. The word $\rho^a\sigma^b$ is not a proper power by
+Lyndon--Sch\"utzenberger, and for large $a,b$ it is longer than $\ell$, so its
+primitive root (itself) is not a spectrum pattern and $gh=[\rho^a\sigma^b]$ is
+aperiodic by (a); being a group element, $gh=e$. The same argument for $g^2h$ (with
+the representative $\rho^{2a}\sigma^b$) gives $g^2h=e$, hence $g=e$, a contradiction.
+So every non-identity element of $G$ is a power of $[\rho]$ for a single primitive
+$\rho$. The cyclic monoid generated by $[\rho]$ has a unique idempotent, which must be
+$e$, and its maximal subgroup $C$ is cyclic and contained in $G$; as $G\setminus\{e\}$
+lies in the powers of $[\rho]$ that are $\mathcal H$-equivalent to $e$, $G=C$ is
+cyclic. By Lemma~\ref{s:states}, $[\rho]^{n+M}=[\rho]^n$ for large $n$ with
+$M=e_k(\rho)$, so $|G|$ divides $M$.
+
+Conversely let $(\rho,M)\in\Spec(S)$ and suppose that the eventual period $j$ of
+$n\mapsto q_0\cdot\rho^n$ is a proper divisor of $M$. For star-free $L$ with aperiodic
+recogniser $N$, the cascade of the proof of Theorem~\ref{main-thm:transfer} reads $\rho^n$
+as follows: the state component is $j$-periodic, and the output emitted during each
+further block $\rho^j$ is a fixed token word $Y$, so the $N$-component is
+$\eta(O_n)\eta(Y)^t$ after $t$ further blocks and is eventually constant in $t$. Hence
+membership of $\rho^{n+tj}$ in $\tk_S^{-1}(L)$ is eventually constant in $t$. But by
+Theorem~\ref{main-thm:logic} ($\supseteq$, which uses only (S1) and (S2)), the language
+$\{\rho^n : n\equiv 0\pmod M\}$, defined by ``the word lies in $\rho^*$ and the last
+$\rho$-occurrence satisfies $R_{\rho,M,M-1}$'', belongs to $\SF^{\tk_S}$, and its
+membership along $n+tj$ is not eventually constant. So $j=M$ and $[\rho]^{\omega+1}$
+generates a counter $\ZZ{M}$.
+
+(c) No live step means $\Spec(S)=\emptyset$, so by (b) there is no counter, and
+Theorem~\ref{main-thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
+$\rho$ then $M_S(\rho)\ge 2$ and, as in (b), $(\rho\rho)^*=\{\rho^n:n\equiv 0\pmod 2\}$
+lies in $\SF^{\tk_S}$ by Theorem~\ref{main-thm:logic}; it is not star-free since its
+syntactic monoid contains $\ZZ2$.
+
+(d) Algorithm~\ref{main-alg:spectrum} computes $\gamma_i(\rho)$ for each candidate
+$\rho$. A necklace has at most $|\rho|\le\ell$ tokens before the first live step and
+exactly one afterwards. One step costs $O(\ell)$ to test whether some cyclic adjacency
+is a pair of $P_i$ (pair-rank) or $O(\ell^2)$ (token-rank, testing the splits) and
+$O(\ell)$ to rewrite three unrolled periods. There are at most $k$ candidates (one
+per self-merge) and $k$ steps.
+\end{proof}
+
+\subsection{The logical characterisation}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:logic}]
+\emph{Tokens as character positions.} A token word $u=\tk_S(w)$ is determined by the
+predicates $\mathrm{Start}_t(p)$ (``a token $t$ of $u$ starts at position $p$ of
+$w$''). A token-level $\FO[<]$ sentence $\psi$ translates into a character-level
+sentence $\psi^\flat$ over these predicates: relativise quantifiers to positions
+satisfying $\bigvee_t\mathrm{Start}_t$, keep $<$, and replace the label $t$ by
+$\mathrm{Start}_t$. Conversely, a character-level formula with predicates
+$\mathrm{Start}_t$ and letters translates into a token-level formula by representing
+a character position as a pair (token position, offset $<\ell$): quantifiers become a
+token quantifier followed by a finite disjunction over offsets, the order is
+lexicographic, and letters and $\mathrm{Start}_t$ are read off the token label. So
+$\FO[<]^{\tk_S}=\FO[<,\{\mathrm{Start}_t\}]$, and it remains to show
+$\FO[<,\{\mathrm{Start}_t\}]=\FO[<,\RunPos_S]$.
+
+\emph{$\subseteq$.} We show by induction on $i$ that the predicates
+$\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[<,\RunPos_S]$. For
+$i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. For step $i$, a position
+starts the merged token $t_i$ iff it starts the left member of a pair at an even
+offset from the beginning of its overlap chain; it keeps its token iff it is not part
+of a merged pair. By (S4) every chain has length $\le C_{i-1}$ or is a run of a token
+$x$ with step $i$ live for $\rho=\prim(\spell(x))$. Bounded chains and their starts
+are definable from $\mathrm{Start}^{(i-1)}$ by formulas looking at most
+$C_{i-1}\ell$ positions away. For a run, let $r(p)$ be the first position of the
+maximal $x$-run containing $p$; it is definable as the least $r\le p$ with
+$\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
+$\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\rho^{e}$ (here $e=e_{i-1}(\rho)$ by
+(S1), up to replacing $\rho$ by the conjugate starting at $r(p)$). The $x$-tokens of
+the run start at $r(p), r(p)+e|\rho|,\dots$, and the token at $p$ is a left partner
+iff $(p-r(p))/(e|\rho|)$ is even, i.e.\ iff the number of $\rho$-occurrences between
+$r(p)$ and $p$ is $\equiv 0\pmod{2e}$. All these occurrences lie in one maximal chain
+of consecutive $\rho$-occurrences, so this holds iff
+$\bigvee_{c}\,(R_{\rho,2e,c}(p)\wedge R_{\rho,2e,c}(r(p)))$. Since step $i$ is live,
+$2e=e_i(\rho)$ divides $e_k(\rho)=M_S(\rho)$, so these predicates are in $\RunPos_S$.
+
+\emph{$\supseteq$.} Let $(\rho,M)\in\Spec(S)$, $\rho'$ a conjugate, $d\mid M$. On a
+maximal chain of consecutive $\rho'$-occurrences, the occurrences at distance $\le c$
+from its ends are handled by bounded formulas over the character positions (which are
+token-definable as above). By (S2) and (S1) the rest of the chain is covered by
+consecutive copies of the final token $X$ with $\spell(X)$ a conjugate of $\rho^{M}$,
+preceded inside the chain by a token word of length at most $c$. The index of an
+occurrence modulo $M$, and hence modulo $d$, is the number of characters between the
+chain start and the first $X$ (a bounded quantity, read off by a finite disjunction)
+plus the offset of the occurrence inside its copy of $X$, divided by $|\rho|$. The
+chain start is definable in $\FO[<]$ over characters as the last position $y\le p$
+at which an occurrence of $\rho'$ starts, $y-|\rho'|$ is not such a position, and the
+interval between $y$ and $p$ has period $|\rho'|$. Hence $R_{\rho',d,c}$ is
+expressible with the predicates $\mathrm{Start}_t$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{main-cor:transformers}]
+The first sentence combines Theorem~\ref{main-thm:logic} with the equality of masked
+hard-attention transformers (strict masking, no position embeddings) and
+$\FO[<]$~\cite{yang2024masked}. For length parity, let $k>\ell$ be even and
+$\sigma=ab^k$, which is primitive and longer than every token. By
+Theorem~\ref{main-thm:structure}(a), $[\sigma]$ is aperiodic, so for star-free $L$ the
+membership of $\sigma^n$ in $\tk_S^{-1}(L)$ is eventually constant in $n$ (the
+syntactic image of $\sigma^n$ in the recognising monoid $N\wr\Tm_{\tk_S}$ is eventually
+constant because both components are). But $|\sigma^n|=n(k+1)$ has the parity of $n$.
+The statement about odd groups is Theorem~\ref{main-thm:2adic}.
+\end{proof}
+
+\section{Proofs for Section~\ref{main-sec:greedy}}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:universal}, details]
+Let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
+$\sigma_g$, $g\in\Gamma$, generate $G$. The vocabulary is $V=\Sig\cup\{X_{j,g}\}$ with
+$\Sig=\{t_1,\dots,t_n\}\cup\Gamma$. The buffer of greedy longest match after reading
+a prefix is the suffix not yet emitted; it is kept while it is a proper prefix of a
+token. Fix $j$ and $g$. Starting from buffer $s_j=t_{n-j+1}\cdots t_n$ (a prefix of
+$X_{j,g'}$ for all $g'$), reading $g$ gives $s_jg$, a prefix only of $X_{j,g}$.
+Reading $t_1\cdots t_{n-\sigma_g(j)}$ gives exactly $X_{j,g}$; it is a token and no
+token extends it. On the next letter $t_{n-\sigma_g(j)+1}$ (which exists because
+$\sigma_g(j)\ge 1$) the buffer is no longer a prefix of a token, the longest token
+prefix $X_{j,g}$ is emitted, and the buffer becomes $t_{n-\sigma_g(j)+1}$, a prefix
+of $s_{\sigma_g(j)}$ and so of tokens $X_{\sigma_g(j),\cdot}$; reading the rest of $T$
+gives $s_{\sigma_g(j)}$. From the empty buffer, the block $gT$ emits $g$ and ends in
+$s_n$. At the end of the input the buffer $s_r$ is flushed as $r$ one-letter tokens,
+because no token is a prefix of $s_r$ except its first letter.
+
+Let $L=V^*\{X_{j,g}\}\Sig$, star-free. For $w=(g_1T)(g_2T)\cdots(g_mT)$, $\tk_V(w)$
+ends with $X_{\cdot,g_m}$ followed by $r$ letters, where $r$ is the state reached, so
+$w\in\tk_V^{-1}(L)$ iff the state after the last block is $1$. Let $B$ be the
+submonoid of $\Sig^*$ generated by the blocks and $\beta:B\to G$ the action on
+states after the first block. If two block words $u,u'$ have the same syntactic image
+in $M(\tk_V^{-1}(L))$ but $\beta(u)\ne\beta(u')$, choose $j$ with
+$j\beta(u)\ne j\beta(u')$, a block word $\alpha$ reaching $j$ (transitivity) and a
+block word $\delta$ with $j\beta(u)\beta(\delta)=1$; then $\alpha u\delta$ and
+$\alpha u'\delta$ are separated by $L$, a contradiction. So $\beta$ factors through
+the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. For
+$A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
+letters and $7+10=17$ tokens. Regular languages whose syntactic monoid contains a
+non-solvable group are $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
+reductions~\cite{barrington1989,barrington1988}.
+\end{proof}
+
+\begin{proposition}\label{s:parity}
+With vocabulary $\{a,b,aa,ab,ba,bb\}$, greedy longest match outputs pairs followed by
+at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cup\{\varepsilon\}$.
+\end{proposition}
+
+\begin{proposition}[Unigram]\label{s:unigram}
+Let a Unigram model assign costs $\kappa(t)>0$ and let $\rho$ be primitive. Consider
+the graph with vertices $\Z_{|\rho|}$ and an edge $i\to i+|t| \bmod |\rho|$ of weight
+$\kappa(t)$ for every token $t$ occurring in $\rho^{\Z}$ at a position $\equiv i$. If
+the cycle minimising weight per character is unique and spans $q$ copies of $\rho$,
+then for large $n$ every least-cost segmentation of $x\rho^nz$ consists, outside
+windows of bounded length, of repetitions of that cycle, and the segmentation exposes
+$n\bmod q$ and no finer residue.
+\end{proposition}
+\begin{proof}
+A segmentation of the run is a walk in the graph; its cost per character tends to the
+average along its cycles, and the mean of a closed walk is a weighted average of the
+means of simple cycles. Any deviation from the optimal cycle along a stretch of length
+$L$ costs at least $\epsilon L-O(1)$ more, with $\epsilon>0$ the gap to the second
+best mean, so optimal segmentations use the optimal cycle outside windows of length
+$O(1/\epsilon)$. The boundary windows depend on $n$ only through $n\bmod q$, and
+different residues need different boundary segmentations.
+\end{proof}

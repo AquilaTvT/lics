@@ -1,0 +1,156 @@
+{
+ "seed": 637,
+ "K": 5,
+ "e1a_total": {
+  "lists": 308816,
+  "aperiodic": 49294,
+  "ok_cyclic2": 308816,
+  "ok_aperiodicity": 308816,
+  "ok_maxorder": 308816,
+  "maxorder_2": 206916,
+  "maxorder_1": 49294,
+  "maxorder_4": 48334,
+  "maxorder_8": 4116,
+  "maxorder_16": 154,
+  "maxorder_32": 2
+ },
+ "e1a_group_names": {
+  "Z2": 404274,
+  "Z4": 54784,
+  "Z8": 4290,
+  "Z16": 156,
+  "Z32": 2
+ },
+ "e1b": {
+  "pair_rank": 3000,
+  "ok_cyclic2": 4000,
+  "ok_aperiodicity": 4000,
+  "ok_maxorder": 4000,
+  "token_rank": 1000
+ },
+ "e1b_group_names": {
+  "Z4": 2261,
+  "Z2": 8690,
+  "Z8": 431
+ },
+ "e1c": {
+  "cases": 3000,
+  "agree": 3000,
+  "nontrivial_pred": 1426,
+  "long_root_cases": 290,
+  "long_root_period1": 290
+ },
+ "e1c_disagreements": [],
+ "e1d_witnesses": {
+  "Z2": [
+   "ab",
+   [
+    "ab",
+    "abab",
+    "ababb",
+    "abb",
+    "baa",
+    "bab",
+    "bb",
+    "bbab"
+   ]
+  ],
+  "Z3": [
+   "abc",
+   [
+    "acc",
+    "bb",
+    "cacac",
+    "ccb",
+    "ccbb"
+   ]
+  ],
+  "Z4": [
+   "ab",
+   [
+    "aa",
+    "aaaa",
+    "baa",
+    "bbaabb",
+    "bbbbba"
+   ]
+  ],
+  "S3": [
+   "ab",
+   [
+    "aaaab",
+    "aab",
+    "aaba",
+    "abaaaa",
+    "abb",
+    "baaa",
+    "baabba",
+    "babaa",
+    "bbaa",
+    "bbb",
+    "bbbaba"
+   ]
+  ],
+  "Z5": [
+   "ab",
+   [
+    "aa",
+    "aaaaa",
+    "aba",
+    "ba",
+    "baaaba",
+    "bab"
+   ]
+  ],
+  "S4": [
+   "ab",
+   [
+    "aaaaba",
+    "aaba",
+    "aabba",
+    "abaab",
+    "ababa",
+    "ababba",
+    "abbaba",
+    "abbabb",
+    "bab",
+    "bb"
+   ]
+  ],
+  "Z6": [
+   "ab",
+   [
+    "aa",
+    "aaa",
+    "aaba",
+    "aabaa",
+    "ab",
+    "abba",
+    "baaaaa",
+    "bb",
+    "bbbbbb"
+   ]
+  ]
+ },
+ "a5": {
+  "vocabulary_size": 17,
+  "alphabet_size": 7,
+  "induced": {
+   "x": [
+    2,
+    3,
+    1,
+    4,
+    5
+   ],
+   "y": [
+    2,
+    3,
+    4,
+    5,
+    1
+   ]
+  },
+  "group_order": 60
+ }
+}

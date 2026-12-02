@@ -1,0 +1,70 @@
+We took the four OpenAI vocabularies distributed with \texttt{tiktoken}~\cite{tiktoken}
+and eleven tokenizers of open models from the Hugging Face hub: GPT-2, Pythia
+(GPT-NeoX)~\cite{biderman2023pythia}, Phi-2, Qwen2.5, OLMo-2, SmolLM2, Mistral and
+Llama-2 (all BPE), BERT (WordPiece)~\cite{devlin2019bert}, and T5 and XLM-R
+(Unigram)~\cite{raffel2020t5,conneau2020xlmr}. Patterns are the 94 printable ASCII
+characters, space, newline, tab and ten short words such as \tok{ha} and \tok{01}.
+
+\emph{Measured modulus.} We tokenize $\tok{x}\rho^n\tok{x}$ for
+$1300\le n<2000$, far beyond every token length, replace the longest periodic stretch
+of each token sequence by one period, and report the least $p$ such that the
+compressed sequences for $n$ and $n+p$ coincide throughout. The output thus determines
+$n\bmod p$ and nothing finer.
+
+\emph{Predicted modulus.} Computed without encoding the probe strings, from static
+data only. For BPE we first apply the pre-tokenizer rules to a long run: if one chunk
+contains the run, the prediction is $M_S(\rho)/\gcd(M_S(\rho),k)$ from
+\cref{alg:spectrum} applied to the merge list (pair rank for Hugging Face models,
+token rank for \texttt{tiktoken}); if the rules cut the run into bounded chunks, as
+the digit rule \verb|\p{N}{1,3}| does, the prediction is the period of the cut.
+Added tokens that are powers of $\rho$ are matched greedily before BPE, so for them
+the prediction is the greedy steady-state period. For WordPiece it is the greedy
+period over continuation pieces; for Unigram, the cycle of least cost per character
+in the segmentation graph (\cref{sec:greedy}).
+
+\emph{Merge lists that are not schedules.} \MonoListsClean{} of the \MonoListsAll{}
+Hugging Face merge lists are merge schedules. The two lists converted from
+SentencePiece models (Mistral, Llama-2) are not: \NonMonoMistral{} and
+\NonMonoLlama{} merges, respectively, use a token that only a later merge creates.
+For such a list the priority-queue implementation is not a cascade of passes, and our
+theorems do not apply. Where the merges that build powers of $\rho$ are out of order we
+therefore predict differently: in Llama-2 the merge of two single spaces
+($\textvisiblespace\cdot\textvisiblespace$) comes after every merge that extends a
+block of spaces, so
+the queue grows the leftmost block one space at a time up to the longest space token
+and starts the next block; that is greedy longest match over the space tokens, and we
+predict its period.
+
+\emph{Result.} Predicted and measured moduli agree on all \ProdAgree{} of
+\ProdPairs{} tokenizer--pattern pairs (\cref{tab:production},
+\cref{fig:production}). Of the \ProdBPEPairs{} pairs predicted by the spectrum,
+\ProdBPECounters{} carry a counter, every one of order a power of two, up to
+\ProdMaxBPE{} (Pythia, hyphens); there are \ProdBPENonPow{} exceptions. Every other
+modulus has the source the theory assigns to it: $3$ from left-to-right digit
+chunking (GPT-4, GPT-4o, OLMo-2); $9$, $24$, $31$ from whitespace added tokens matched
+greedily (Pythia, Phi-2); and $3,5,6,7,12$ and others from Unigram (T5, XLM-R). The
+table also makes design choices visible: Qwen2.5, SmolLM2, Mistral and Llama-2 split
+digits one by one and have no digit counter, and GPT-2's merge list has no merge of
+spaces at all, while its Codex successor counts space runs modulo $16$.
+
+\begin{table}[t]
+\centering
+\caption{Fifteen production tokenizers on 107 patterns: agreement of predicted and
+measured modulus, number of patterns with a counter, largest modulus, and the moduli
+that are not powers of two with their source.}
+\label{tab:production}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_production.tex}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/fig_production.pdf}
+\caption{Measured run-length modulus for a subset of patterns (columns) and all
+fifteen tokenizers (rows). Blue: powers of two; orange: other moduli; grey: no
+counter. Every cell equals the value predicted from static tokenizer data. All BPE
+moduli are powers of two; the orange cells come from digit chunking (GPT-4, GPT-4o,
+OLMo-2), greedy added-token matching (Pythia, Phi-2) and Unigram (T5, XLM-R).}
+\label{fig:production}
+\end{figure*}

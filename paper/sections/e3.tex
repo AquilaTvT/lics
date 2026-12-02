@@ -1,0 +1,30 @@
+Does a pretrained model know what its tokenizer exposes, and no more? We fed GPT-2
+small~\cite{radford2019gpt2} and Pythia-160m~\cite{biderman2023pythia} the inputs
+$\langle\text{random sentence}\rangle\,\tok{\ x}\,\rho^n$ for $n\in[64,448)$, three
+sentences per $n$, and fitted linear probes~\cite{alain2016probes} that predict
+$n\bmod m$ from the hidden state of the last token. Probes are trained on $n<333$ and
+tested on $n\ge 333$. This extrapolation split matters: with a random split a probe
+can exploit the model's approximate encoding of the length itself, which does not
+determine residues of unseen lengths~\cite{hewitt2019control}. If the model knows
+exactly $n\bmod M$, where $M$ is its tokenizer's modulus for the pattern (measured
+for this template), the best achievable accuracy is $\gcd(m,M)/m$.
+
+\Cref{fig:probe} shows layer \ProbeLayer, fixed in advance; all layers are in the
+supplement. The mean absolute deviation from $\gcd(m,M)/m$ over all models, patterns
+and moduli is \ProbeMAE. The contrast between the two models is the point: GPT-2's
+merge list never merges spaces ($M=1$), and its probe for space runs modulo $3$
+reaches \ProbeGptSpaceThree; Pythia's added whitespace tokens give $M=24$, and the
+same probe reaches \ProbePythiaSpaceThree. For hyphens GPT-2 has $M=64$: the probe
+reads $n\bmod 32$ at \ProbeGptDashThirtytwo{} but $n\bmod 3$ only at
+\ProbeGptDashThree. Neither model has learned to count long runs beyond what the
+tokenizer hands it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/fig_probe.pdf}
+\caption{Linear-probe accuracy for $n\bmod m$ (dots) at layer \ProbeLayer{} of GPT-2
+(blue) and Pythia-160m (orange), on run lengths longer than any seen in training, and
+the prediction $\gcd(m,M)/m$ (dashes), where $M$ is the modulus the model's tokenizer
+exposes for the pattern.}
+\label{fig:probe}
+\end{figure*}

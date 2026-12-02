@@ -1,0 +1,22 @@
+{
+ "r50k_base": {
+  "chunks": 35776,
+  "distinct_chunks": 3592,
+  "mismatches": 0
+ },
+ "p50k_base": {
+  "chunks": 35776,
+  "distinct_chunks": 3592,
+  "mismatches": 0
+ },
+ "cl100k_base": {
+  "chunks": 33925,
+  "distinct_chunks": 3999,
+  "mismatches": 0
+ },
+ "o200k_base": {
+  "chunks": 34463,
+  "distinct_chunks": 4000,
+  "mismatches": 0
+ }
+}

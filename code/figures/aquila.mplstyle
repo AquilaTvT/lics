@@ -1,0 +1,34 @@
+# Figure style for the paper (two-column IEEE, 3.5in columns).
+# Palette slots follow a CVD-validated order: blue, orange, aqua (checked with
+# an OKLab separation validator; orange/aqua need direct labels on white).
+font.family        : serif
+font.serif         : STIXGeneral, DejaVu Serif
+mathtext.fontset   : stix
+font.size          : 8
+axes.titlesize     : 8
+axes.labelsize     : 8
+xtick.labelsize    : 7
+ytick.labelsize    : 7
+legend.fontsize    : 7
+legend.frameon     : False
+axes.spines.top    : False
+axes.spines.right  : False
+axes.linewidth     : 0.6
+axes.edgecolor     : 444444
+axes.labelcolor    : 191919
+xtick.color        : 444444
+ytick.color        : 444444
+xtick.major.width  : 0.6
+ytick.major.width  : 0.6
+xtick.major.size   : 2.5
+ytick.major.size   : 2.5
+axes.grid          : True
+axes.grid.axis     : y
+grid.color         : e6e6e6
+grid.linewidth     : 0.5
+lines.linewidth    : 1.4
+lines.markersize   : 4
+axes.prop_cycle    : cycler('color', ['257de0', 'f47230', '00b894', 'f2a600', '6a4ce2'])
+savefig.bbox       : tight
+savefig.pad_inches : 0.02
+pdf.fonttype       : 42

@@ -1,0 +1,18 @@
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Tokenizer & Algorithm & agree & counters & max & moduli $\ne 2^j$ (source) \\
+\midrule
+GPT-2/3 (r50k) & BPE, token rank & 107/107 & 97 & 64 & -- \\
+Codex (p50k) & BPE, token rank & 107/107 & 98 & 64 & -- \\
+GPT-4 (cl100k) & BPE, token rank & 107/107 & 102 & 128 & 3 (regex) \\
+GPT-4o (o200k) & BPE, token rank & 107/107 & 104 & 128 & 3 (regex) \\
+GPT-2 (HF) & BPE, pair rank & 107/107 & 97 & 64 & -- \\
+Pythia/NeoX & BPE, pair rank & 107/107 & 102 & 256 & 24 (added) \\
+Phi-2 & BPE, pair rank & 107/107 & 99 & 64 & 9, 31 (added) \\
+Qwen2.5 & BPE, pair rank & 107/107 & 90 & 128 & -- \\
+OLMo-2 & BPE, pair rank & 107/107 & 102 & 128 & 3 (regex) \\
+SmolLM2 & BPE, pair rank & 107/107 & 82 & 64 & -- \\
+Mistral & BPE, pair rank & 107/107 & 82 & 16 & -- \\
+Llama-2 & BPE, pair rank & 106/107 & 74 & 16 & -- \\
+\bottomrule
+\end{tabular}

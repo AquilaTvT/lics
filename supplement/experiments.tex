@@ -60,7 +60,7 @@ from the rank table (bytes read as Latin-1 characters) and cut $\texttt{x}\rho^{
 with the encoding's own regular expression. For Hugging Face tokenizers we use the
 \texttt{merges} list (pair rank) and the tokenizer's normaliser and pre-tokenizer.
 If one chunk covers the run, the pattern as it appears inside the chunk (after
-byte-level or meta-space mapping) is fed to Algorithm~\ref{main-alg:spectrum}; if the
+byte-level or meta-space mapping) is fed to Algorithm~\mref{alg:spectrum}; if the
 run is cut into bounded chunks, the prediction is the period of the cut in copies of
 $\rho$; if the pre-tokenizer deletes the run (whitespace splitting), the prediction is
 $1$. Added tokens (Hugging Face matches them by leftmost-longest search before

@@ -1,23 +1,29 @@
 The probes are correlational. To see the tokenizer act causally we trained the same
 small causal transformer (two layers, width 64, relative position bias clipped at 16,
 no absolute positions) from scratch under different tokenizers, on lengths
-$n\le 96$, and tested on $97\le n\le 384$ (\cref{fig:train}). On runs
-$\tok{x}\tok{a}^n$ with five heads for $n\bmod m$, extrapolation accuracy follows
-$\gcd(m,M)/m$ for every tokenizer: residues the tokenizer exposes are learned
-perfectly and extrapolate, the others stay at chance. The mean absolute deviation from
-the prediction is \TrainMAE{} over \TrainRuns{} training runs. On random words over
+$n\le 96$, and tested on $97\le n\le 384$ (\cref{fig:train}, three seeds each). On
+runs $\tok{x}\tok{a}^n$ with five heads for $n\bmod m$, accuracy on residues the
+tokenizer does not expose stays at $\gcd(m,M)/m$, the level reachable from the exposed
+part $n\bmod\gcd(m,M)$, for every tokenizer. Exposed residues are learned and extrapolate: $n\bmod 2,4,8$ under the BPE
+doubling chain (mean accuracy \TrainBPEExposed) and $n\bmod 2,3,6$ under greedy
+matching with $\{\tok a,\dots,\tok a^6\}$ (\TrainGreedySixExposed). One case falls
+short of the bound: with $\{\tok a,\tok{aaa}\}$ the residue modulo $3$ is encoded only
+by whether the run ends in one or two single-letter tokens, and the model reaches
+\TrainGreedyThreeModThreeID{} in distribution but \TrainGreedyThreeModThree{} under
+extrapolation. The tokenizer makes the residue first-order visible; learning the
+visible rule by gradient descent is a separate matter. Over all \TrainRuns{} runs the
+mean absolute deviation from $\gcd(m,M)/m$ is \TrainMAE. On random words over
 $\{a,b\}$, only greedy matching with all bigrams makes length parity learnable
 (\TrainParityGreedy{} under extrapolation); with characters (\TrainParityChars) and
-with a BPE schedule containing all bigrams and their doublings
-(\TrainParityBPE) the model stays at chance, as \cref{cor:transformers} predicts for
-every BPE schedule.
+with a BPE schedule containing all bigrams and their doublings (\TrainParityBPE) the
+model stays at chance, as \cref{cor:transformers} predicts for every BPE schedule.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{generated/fig_train.pdf}
-\caption{Extrapolation accuracy of small transformers trained from scratch (bars:
-mean of three seeds; dashes: prediction $\gcd(m,M)/m$). Left: residues of the run
-length under four tokenizers with moduli $M=1,8,3,6$. Right: length parity; dots are
-individual seeds.}
+\caption{Extrapolation accuracy of small transformers trained from scratch on lengths
+up to 96 and tested on lengths 97 to 384 (bars: mean of three seeds; dashes:
+prediction $\gcd(m,M)/m$). Left: residues of the run length under four tokenizers
+with moduli $M=1,8,3,6$. Right: length parity; dots are individual seeds.}
 \label{fig:train}
 \end{figure*}

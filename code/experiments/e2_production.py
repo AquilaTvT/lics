@@ -29,6 +29,11 @@ from tokcount.words import canonical_pattern, primitive_root  # noqa: E402
 PATTERNS = [chr(c) for c in range(33, 127)] + [" ", "\n", "\t"] + \
     ["ab", "ha", "xo", "01", "10", "..", "-=", "lo", "ab ", "na"]
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "e2_production.csv")
+# Measurement window (n0, span).  The default lies far beyond every token length.
+# The Hugging Face WordPiece implementation is quadratic in the word length, so for
+# BERT (longest token 18 characters) we use a shorter window that is still more than
+# ten times longer than any token.
+WINDOW = {"bert": (200, 300)}
 
 
 # ----------------------------------------------------------- chunk geometry
@@ -214,7 +219,8 @@ def run_hf(name, patterns, writer, quick):
                 pred, source = per, "pretokenizer-chunker"
             else:
                 pred, source = 1, "removed"
-        meas = measured_modulus(h.encode, rho, span=400 if quick else 700)
+        n0, span = WINDOW.get(name, (1300, 700))
+        meas = measured_modulus(h.encode, rho, n0=n0, span=min(span, 400) if quick else span)
         writer.writerow([name, mtype, repr(rho), meas, pred, source, int(meas == pred)])
 
 
@@ -251,7 +257,10 @@ def main():
         return
     if args.only:
         names = args.only.split(",")
-    with open(OUT if not args.only else OUT.replace(".csv", "_%s.csv" % args.only.replace(",", "_")), "w", newline="") as f:
+    out = OUT if not args.only else OUT.replace(".csv", "_%s.csv" % args.only.replace(",", "_"))
+    if args.quick:
+        out = out.replace(".csv", "_quick.csv")
+    with open(out, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["tokenizer", "algorithm", "pattern", "measured", "predicted", "source", "agree"])
         for name in names:

@@ -1,32 +1,19 @@
-\documentclass[conference,10pt]{IEEEtran}
-\IEEEoverridecommandlockouts
-\usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{mathtools}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{multirow}
-\usepackage{xcolor}
+% What the Tokenizer Counts -- LIPIcs version (LICS 2027 format: LIPIcs, at most 22
+% pages excluding references; a clearly marked appendix may follow).
+%   main.tex        paper only; the appendix is the separate supplement
+%   submission.tex  paper followed by the full appendix (single PDF for submission)
+\RequirePackage{xr-hyper}
+\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{lipics/lipics-v2021}
 \usepackage{tikz}
-\usetikzlibrary{positioning,calc,decorations.pathreplacing}
-\usepackage{xr-hyper}
-\usepackage[hidelinks]{hyperref}
-\externaldocument[supp-]{../supplement/supplement}
-\usepackage[capitalise,noabbrev]{cleveref}
+\usetikzlibrary{positioning,calc}
+\usepackage{booktabs}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\usepackage{microtype}
+\usepackage{mathtools}
 
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\newtheorem{example}[theorem]{Example}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\ifdefined\withappendix\else
+  \externaldocument[supp-]{../supplement/supplement}
+\fi
 
 \newcommand{\Sig}{\Sigma}
 \newcommand{\Del}{\Delta}
@@ -41,528 +28,70 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\ZZ}[1]{\mathbb{Z}_{#1}}
-
 \newcommand{\tok}[1]{\texttt{#1}}
 \newcommand{\pass}{\mu}
 \newcommand{\prim}{\operatorname{root}}
+% references into the appendix (same document) or into the separate supplement
+\ifdefined\withappendix
+  \newcommand{\sref}[1]{\ref{#1}}
+  \newcommand{\mref}[1]{\ref{#1}}
+\else
+  \newcommand{\sref}[1]{\ref{supp-#1}}
+\fi
+\theoremstyle{plain}
+\newtheorem*{headline}{Theorem}
 \input{generated/numbers.tex}
 
+\bibliographystyle{plainurl}
+
+\title{What the Tokenizer Counts: The Group Theory of Subword Segmentation}
+\titlerunning{What the Tokenizer Counts}
+
+\author{Anonymous author(s)}{Affiliation withheld in this version}{}{}{}
+\authorrunning{Anonymous}
+\Copyright{Anonymous}
+
+\ccsdesc[500]{Theory of computation~Formal languages and automata theory}
+\ccsdesc[300]{Theory of computation~Finite Model Theory}
+\ccsdesc[300]{Computing methodologies~Natural language processing}
+\keywords{subword tokenization, byte-pair encoding, transducers, finite monoids,
+wreath products, first-order logic, star-free languages, transformers}
+
+\supplement{Code, data and figure scripts: tokcount package (supplementary archive).}
+
+\nolinenumbers
+\hideLIPIcs
+
 \begin{document}
-
-\title{What the Tokenizer Counts:\\ The Group Theory of Subword Segmentation}
-
-\author{\IEEEauthorblockN{Anonymous Author(s)}
-\IEEEauthorblockA{Submission under review}}
 
 \maketitle
 
 \begin{abstract}
 Results on what transformers can compute are stated for sequences of tokens, but a
-language model reads characters through a subword tokenizer. We show that this
-preprocessing step changes the answer in a precise algebraic way. A tokenizer is a
+language model reads characters through a subword tokenizer. A tokenizer is a
 finite-state transducer, and the finite groups inside its transition monoid are
 modular counters that it computes on the model's behalf. For byte-pair encoding we
 prove a rigidity theorem: for every merge schedule, every such group is cyclic of
-order a power of two and is attached to a short pattern whose runs the merges
-repeatedly pair up. The resulting \emph{spectrum} is computable in polynomial time
-from the merge list; a BPE tokenizer is counter-free exactly when no self-merge is
-live; and what a star-free model, such as a masked hard-attention transformer, sees
-through BPE is exactly first-order logic with run positions counted modulo the
-spectrum. Greedy longest-match segmentation, the core of WordPiece, behaves in the
-opposite way: it can realise every finite group, including $A_5$, so the tokenizer
-alone can lift a star-free recogniser to an $\mathrm{NC}^1$-complete language. We
-check the theory exhaustively on \EoneLists{} small merge schedules and on fifteen
-production tokenizers, where the moduli predicted from static tokenizer data match
-the measured ones on all \ProdPairs{} tokenizer--pattern pairs: every modulus produced
-by a BPE schedule is a power of two, and the other moduli come from digit-chunking
-regular expressions, added-token matching, Unigram segmentation, and one merge list
-that is not a schedule, as the theory predicts. Linear probes of GPT-2 and Pythia hidden states
-recover a run length modulo $m$ about as well as the tokenizer exposes it, close to
-the predicted accuracy $\gcd(m,M)/m$.
+order a power of two and is generated by a short pattern whose runs the merges
+repeatedly pair up. This spectrum is computable in polynomial time from the merge
+list, a BPE tokenizer is counter-free exactly when none of its self-merges is live,
+and what a star-free model (such as a masked hard-attention transformer) sees through
+BPE is exactly first-order logic with run positions counted modulo the spectrum.
+Greedy longest-match segmentation, the core of WordPiece, behaves in the opposite way:
+it realises every finite group, including $A_5$, and so lifts a star-free recogniser
+to an $\mathrm{NC}^1$-complete language. On fifteen production tokenizers the moduli
+predicted from static data match the measured ones in all \ProdPairs{} cases, and
+probes of GPT-2 and Pythia show that the models know a run length modulo $m$ about as
+well as their tokenizers expose it.
 \end{abstract}
 
-\section{Introduction}
-
-Formal language theory has become the standard way to ask what a transformer can and
-cannot compute. Masked hard-attention transformers recognise exactly the star-free
-languages~\cite{yang2024masked}; fixed-precision soft-attention transformers
-correspond to a past-time fragment of temporal logic~\cite{li2025fixed}; encoders
-with hard attention sit inside $\mathrm{AC}^0$ and their softmax relatives inside
-uniform $\mathrm{TC}^0$~\cite{hahn2020theoretical,merrill2023parallelism,barcelo2024logical,chiang2023tighter};
-see~\cite{strobl2024survey} for a survey. In all of these results the input alphabet
-is a set of \emph{tokens}. A deployed language model never reads characters
-directly. It reads the output of a subword tokenizer: byte-pair encoding
-(BPE)~\cite{gage1994bpe,sennrich2016bpe,radford2019gpt2}, greedy longest
-match (WordPiece)~\cite{schuster2012wordpiece,devlin2019bert,song2021fastwordpiece},
-or Unigram segmentation~\cite{kudo2018subword}. What the composite system computes on
-characters depends on both parts.
-
-A two-line example shows that the tokenizer can do real work. Suppose a BPE tokenizer
-has learned the merges $\tok{a}\cdot\tok{a}\to\tok{aa}$ and
-$\tok{aa}\cdot\tok{aa}\to\tok{aaaa}$. A run of $n$ letters \tok{a} is then
-segmented as $(\tok{aaaa})^{\lfloor n/4\rfloor}$ followed by a short tail that spells
-$n \bmod 4$ (\cref{fig:teaser}). A star-free recogniser can read the tail, so the
-composite system recognises $\{a^n : n\equiv 0 \pmod 4\}$, a language with a
-non-trivial group in its syntactic monoid that the model alone provably cannot
-recognise. The tokenizer has counted for the model. Production vocabularies are full
-of such merges: GPT-2's tokenizer cuts a run of hyphens into blocks of $64$ and so
-exposes the run length modulo $64$ (\cref{sec:production}).
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=0.52cm,y=0.5cm,every node/.style={font=\scriptsize}]
-\foreach \i in {1,...,13}{\draw[fill=gray!8] (\i-1,2) rectangle (\i,2.8);\node at (\i-0.5,2.4){\texttt{a}};}
-\node[anchor=east] at (-0.2,2.4){chars};
-\draw[fill=blue!12] (0,1) rectangle (4,1.8);\node at (2,1.4){\texttt{aaaa}};
-\draw[fill=blue!12] (4,1) rectangle (8,1.8);\node at (6,1.4){\texttt{aaaa}};
-\draw[fill=blue!12] (8,1) rectangle (12,1.8);\node at (10,1.4){\texttt{aaaa}};
-\draw[fill=orange!35] (12,1) rectangle (13,1.8);\node at (12.5,1.4){\texttt{a}};
-\node[anchor=east] at (-0.2,1.4){BPE};
-\draw[fill=green!12] (0,0) rectangle (3,0.8);\node at (1.5,0.4){\texttt{aaa}};
-\draw[fill=green!12] (3,0) rectangle (6,0.8);\node at (4.5,0.4){\texttt{aaa}};
-\draw[fill=green!12] (6,0) rectangle (9,0.8);\node at (7.5,0.4){\texttt{aaa}};
-\draw[fill=green!12] (9,0) rectangle (12,0.8);\node at (10.5,0.4){\texttt{aaa}};
-\draw[fill=orange!35] (12,0) rectangle (13,0.8);\node at (12.5,0.4){\texttt{a}};
-\node[anchor=east] at (-0.2,0.4){greedy};
-\node[anchor=west] at (13.2,1.4){$13\bmod 4$};
-\node[anchor=west] at (13.2,0.4){$13\bmod 3$};
-\end{tikzpicture}
-\caption{The tail of a segmented run spells the run length modulo the length of the
-repeated block. Top: characters. Middle: BPE with merges
-$\tok{a}\tok{a}\to\tok{aa}$, $\tok{aa}\tok{aa}\to\tok{aaaa}$. Bottom: greedy longest
-match with vocabulary $\{\tok{a},\tok{aaa}\}$. BPE can only produce blocks of
-$2^j$ copies (\cref{thm:2adic}); greedy matching can produce any block length.}
-\label{fig:teaser}
-\end{figure}
-
-This paper asks which counters a tokenizer can contain, whether the answer depends on
-the segmentation algorithm, how to compute the counters of a given tokenizer, and
-exactly what a model sees through it. Our answers:
-
-\emph{Framework (\cref{sec:framework}).} A tokenizer is a section of the spelling
-morphism from tokens to characters. When it is computed by a subsequential transducer,
-its \emph{counters} are the non-trivial maximal subgroups of the transition monoid of
-the minimal transducer. By the wreath product principle, every group that a star-free
-model can exploit through the tokenizer divides one of its counters
-(\cref{thm:transfer}). Segmentation as such is unconstrained: some sequential
-tokenizer realises any regular language (\cref{prop:universal-seq}). So whatever
-limits a real tokenizer's counting comes from its algorithm.
-
-\emph{BPE is 2-adic (\cref{sec:bpe}).} For every merge schedule (a merge list in
-which each merge uses tokens created earlier), every counter of the BPE tokenizer is
-cyclic of order $2^j$ and is generated by a pattern $\rho$ no longer than the longest
-token (\cref{thm:2adic,thm:structure}). The pairs $(\rho, 2^j)$ form the
-\emph{spectrum} of the merge list; we compute it in polynomial time by following the
-steady state of $\rho^{\Z}$ through the merges. A BPE tokenizer is counter-free if
-and only if none of its self-merges $x\cdot x\to xx$ is \emph{live}. Through BPE, a
-star-free model sees exactly $\FO[<]$ extended by run-position predicates modulo the
-spectrum (\cref{thm:logic}). Consequently no BPE tokenizer lets such a model count
-modulo an odd number, or compute the parity of the input length.
-
-\emph{Greedy longest match is universal (\cref{sec:greedy}).} The algorithm behind
-WordPiece and behind added-token matching in Hugging Face tokenizers realises every
-finite group (\cref{thm:universal}). For $A_5$ a vocabulary of \AfiveTokens{} tokens
-over \AfiveLetters{} letters suffices, and the tokenizer then lifts a star-free recogniser to an
-$\mathrm{NC}^1$-complete language. No BPE tokenizer does this, unconditionally.
-
-\emph{Evidence (\cref{sec:experiments}).} We machine-check the structure theorems on
-all \EoneLists{} merge schedules over $\{a,b\}$ with at most five merges and on random
-larger ones. On fifteen production tokenizers the moduli predicted from merge lists,
-pre-tokenizer rules, added tokens and Unigram scores match the measured ones on all
-\ProdPairs{} tokenizer--pattern pairs. The one place where a production merge list
-violates the hypothesis of our theorems (Llama-2's spaces) shows exactly the greedy
-behaviour that the theory predicts for it. Probing GPT-2 and Pythia shows that the models'
-hidden states carry a run length modulo $m$ about as far as the tokenizer exposes it;
-and small transformers trained from scratch learn exactly the residues their
-tokenizer exposes.
-
-\emph{Who should care.} Every expressivity theorem about transformers needs a
-tokenization correction; we give it in closed form for the tokenizer family used by
-most current models. Tokenizer designers can read the counters off the merge table and
-remove or add them on purpose. For algebraic automata theory, BPE is a family of
-transducers in very wide use with a clean group-theoretic invariant, and it separates
-sharply from greedy segmentation.
-
-\section{Preliminaries}\label{sec:prelim}
-
-\emph{Words.} For a finite alphabet $A$, $A^*$ is the free monoid, $\varepsilon$ the
-empty word, $|w|$ the length. A non-empty word is \emph{primitive} if it is not
-$u^k$ with $k\ge 2$; every non-empty $w$ is $\prim(w)^k$ for a unique primitive
-$\prim(w)$~\cite{lothaire1997}. Words $uv$ and $vu$ are \emph{conjugate}. We use two
-classical facts. \emph{Fine--Wilf}~\cite{fine1965}: a word with periods $p$ and $q$
-and length at least $p+q-\gcd(p,q)$ has period $\gcd(p,q)$; in particular a primitive
-word $\rho$ occurs in $\rho^n$ only at positions that are multiples of $|\rho|$.
-\emph{Lyndon--Sch\"utzenberger}~\cite{lyndon1962}: if $x^a y^b = z^c$ with
-$a,b,c\ge 2$ then $x,y,z$ are powers of one word.
-
-\emph{Monoids and languages.} A language $L\subseteq A^*$ is recognised by a finite
-monoid $N$ if $L=\eta^{-1}(F)$ for a morphism $\eta:A^*\to N$ and $F\subseteq N$; the
-syntactic monoid $M(L)$ divides every such $N$. $N$ \emph{divides} $N'$ if $N$ is a
-quotient of a submonoid of $N'$. A monoid is \emph{aperiodic} if it has no
-non-trivial subgroup. A finite group divides a finite monoid iff it divides one of
-its maximal subgroups~\cite{rhodes2009q}. By
-Sch\"utzenberger and McNaughton--Papert~\cite{schutzenberger1965,mcnaughton1971},
-$L$ is star-free iff $M(L)$ is aperiodic iff $L$ is definable in $\FO[<]$. We write
-$\SF(A)$ for this class. For a prime $p$, a regular language is definable in
-$\FO[<]$ with modular quantifiers of modulus $p$ iff every subgroup of $M(L)$ is a
-$p$-group~\cite{stt1995,straubing1994}; we write $\FO[<,\MOD_p]$. The wreath product
-of transformation monoids is denoted $N\wr T$~\cite{eilenberg1976,straubing1994}. If
-every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of
-$N\wr T$, since $p$-groups are closed under extensions; if $N$ is aperiodic, every
-group dividing $N\wr T$ divides $T$~\cite{straubing1994,rhodes2009q}.
-
-\emph{Transducers.} A subsequential transducer from $A$ to $B$ is a deterministic
-finite automaton $(Q,q_0,\delta)$ over $A$ with an output word $\lambda(q,a)\in B^*$
-on each transition, an initial output, and a final output $\varphi(q)$ at each state.
-Its transition monoid is the monoid of maps $Q\to Q$ generated by the letters
-(acting on the right). Every function computed by such a transducer has a unique
-minimal onward transducer~\cite{choffrut1977,mohri1997}; it is a quotient of every
-trim transducer computing the function, so its transition monoid divides theirs. The
-\emph{wreath product principle}~\cite{straubing1994}: if $f:A^*\to B^*$ is computed by
-a subsequential transducer with transition monoid $T$ and $L\subseteq B^*$ is
-recognised by $N$, then $f^{-1}(L)$ is recognised by $N\wr T$.
-
-\section{Tokenizers as transducers}\label{sec:framework}
-
-Fix a character alphabet $\Sig$ (bytes, in practice) and a finite token alphabet
-$\Del$ with a \emph{spelling} map $\spell:\Del\to\Sig^+$, extended to a morphism
-$\Del^*\to\Sig^*$. We assume $\Sig\subseteq\Del$ with $\spell(a)=a$, as in every
-byte-level vocabulary. The length of a token $t$ is $|\spell(t)|$.
-
-\begin{definition}
-A \emph{tokenizer} is a function $\tk:\Sig^*\to\Del^*$ with
-$\spell(\tk(w))=w$ for all $w$. For a class $\mathcal C$ of token languages, the
-\emph{character-level shadow} of $\mathcal C$ through $\tk$ is
-$\mathcal C^{\tk}=\{\tk^{-1}(L): L\in\mathcal C(\Del)\}$.
-\end{definition}
-
-If a model architecture recognises the token languages in $\mathcal C$, the composite
-system recognises the character languages in $\mathcal C^{\tk}$. Tokenization never
-loses power for robust classes:
-
-\begin{proposition}\label{prop:nothing-lost}
-If $\mathcal C$ is closed under inverse morphisms (e.g.\ $\mathcal C=\SF$), then
-$\mathcal C(\Sig)\subseteq \mathcal C^{\tk}$ for every tokenizer $\tk$.
-\end{proposition}
-\begin{proof}
-For $K\in\mathcal C(\Sig)$, $\spell^{-1}(K)\in\mathcal C(\Del)$ and
-$\tk^{-1}(\spell^{-1}(K))=K$ because $\spell\circ\tk$ is the identity.
-\end{proof}
-
-\begin{definition}
-$\tk$ is \emph{sequential} if it is computed by a subsequential transducer. Let
-$\Tm_{\tk}$ be the transition monoid of its minimal transducer. The \emph{counters} of
-$\tk$ are the non-trivial maximal subgroups of $\Tm_{\tk}$; $\tk$ is
-\emph{counter-free} if $\Tm_{\tk}$ is aperiodic.
-\end{definition}
-
-\begin{theorem}[Transfer]\label{thm:transfer}
-Let $\tk$ be sequential and $L\in\SF(\Del)$. Every group dividing
-$M(\tk^{-1}(L))$ divides a counter of $\tk$. Hence
-(a) if $\tk$ is counter-free then $\SF^{\tk}=\SF(\Sig)$, and
-(b) if every counter of $\tk$ is a $p$-group then
-$\SF^{\tk}\subseteq\FO[<,\MOD_p](\Sig)$.
-\end{theorem}
-\begin{proof}
-By the wreath product principle $\tk^{-1}(L)$ is recognised by $N\wr\Tm_{\tk}$ with
-$N=M(L)$ aperiodic, so every group dividing $M(\tk^{-1}(L))$ divides
-$\Tm_{\tk}$, hence a maximal subgroup of it. For (a), $M(\tk^{-1}(L))$ is then
-aperiodic, and $\supseteq$ is \cref{prop:nothing-lost}. Part (b) follows from the
-characterisation of $\FO[<,\MOD_p]$.
-\end{proof}
-
-The theorem bounds the counting a tokenizer can hand to a star-free model by the
-groups of the tokenizer. Without restrictions on the segmentation algorithm the bound
-is vacuous:
-
-\begin{proposition}\label{prop:universal-seq}
-For every regular $K\subseteq\Sig^*$ there is a sequential tokenizer $\tk_K$ with
-tokens $\Sig\cup\Sig^2$ such that $K\cap\Sig^{\ge2} = \tk_K^{-1}(\Del^*\Sig)\cap\Sig^{\ge 2}$.
-\end{proposition}
-\begin{proof}
-Run a DFA for $K$ and output letters with a delay of two. At the end, emit the last
-two letters as one token if the state is rejecting and as two tokens otherwise. The
-token language $\Del^*\Sig$ (``the last token is a letter'') is star-free.
-\end{proof}
-
-So what a tokenizer counts is a property of its algorithm. We now treat the two
-algorithms used in practice.
-
-\section{Byte-pair encoding counts in powers of two}\label{sec:bpe}
-
-\subsection{Merge schedules}
-
-\begin{definition}
-A \emph{merge schedule} is a sequence $S=(t_1,P_1),\dots,(t_k,P_k)$ with
-$V_0=\Sig$, $V_i=V_{i-1}\cup\{t_i\}$, where $P_i$ is a non-empty set of pairs
-$(x,y)\in V_{i-1}^2$ with $\spell(x)\spell(y)=\spell(t_i)$. Step $i$ acts on
-$V_{i-1}^*$ by the function $\pass_i$ that scans from left to right and, whenever the
-next two tokens form a pair of $P_i$, replaces them by $t_i$ and continues after them;
-otherwise it copies one token. The \emph{BPE tokenizer} of $S$ is
-$\tk_S=\pass_k\circ\dots\circ\pass_1$ on $\Sig^*$, letters read as tokens. We write
-$\tk_{\le i}=\pass_i\circ\dots\circ\pass_1$.
-\end{definition}
-
-Pair-rank schedules ($|P_i|=1$) are the merge lists of~\cite{sennrich2016bpe} and of
-Hugging Face \texttt{tokenizers}; token-rank schedules ($P_i$ = every split of $t_i$
-into two earlier tokens) describe \texttt{tiktoken}~\cite{tiktoken}.
-Implementations repeatedly merge the leftmost adjacent pair of least rank. When every
-$t_i$ is new, merging never creates a pair of smaller rank, and this procedure
-computes $\tk_S$ (Proposition~\ref{supp-s:pq} of the supplement; see also~\cite{berglund2023formalizing}). On
-the four \texttt{tiktoken} vocabularies the two agree on all
-\SemDistinctMin--\SemDistinctMax{} distinct chunks of a fixed text sample
-(\cref{sec:production}). The condition $P_i\subseteq V_{i-1}^2$ is a real
-restriction: a merge list exported from another format may use a token before the
-merge that creates it, and then the implementation computes something else
-(\cref{sec:production}).
-
-A self-merge is a pair $(x,x)\in P_i$. Self-merges are common. GPT-2's merge list
-contains $\tok{-}\cdot\tok{-}$, $\tok{--}\cdot\tok{--}$, $\tok{----}\cdot\tok{----}$,
-and the doublings to blocks of 16, 32 and 64 hyphens, at ranks 182, 394, 726, 1527,
-3624 and 9841.
-
-\begin{lemma}[One step]\label{lem:step}
-$\pass_i$ is computed by a sequential transducer whose states are $\bot$ and the
-left members of pairs in $P_i$. Every subgroup of its transition monoid has order at
-most $2$, and order $2$ occurs only if $P_i$ contains a self-merge.
-\end{lemma}
-\begin{proof}
-The state is the pending token: on input $y$ from state $p$, the transducer outputs
-$t_i$ and goes to $\bot$ if $(p,y)\in P_i$; otherwise it outputs $p$ (if $p\ne\bot$)
-and goes to $y$ if $y$ is a left member and to $\bot$ else (outputting $y$). Every
-letter $y$ maps all states into $\{\bot,y\}$, so a group of transformations acts
-faithfully on at most two points. Suppose a word $y_1\cdots y_r$ swaps $\bot$ and a
-state $s$. Tracking the two points shows $(s,y_1),(y_1,y_2),\dots,(y_{r-1},y_r)\in
-P_i$ with $y_r=s$ and $r$ odd. All these pairs spell $t_i$, so consecutive tokens have
-lengths summing to $|t_i|$; around an odd cycle this forces every length to be
-$|t_i|/2$ and every token to equal the first half of $t_i$. Hence $(s,s)\in P_i$.
-\end{proof}
-
-\begin{theorem}[BPE is 2-adic]\label{thm:2adic}
-For every merge schedule $S$, every counter of $\tk_S$ is a $2$-group. Consequently
-$\SF^{\tk_S}\subseteq\FO[<,\MOD_2]$: no BPE tokenizer lets a star-free model
-recognise a language whose syntactic monoid contains a group of odd order $>1$, such
-as $\{a^n: n\equiv 0\pmod 3\}$.
-\end{theorem}
-\begin{proof}
-The cascade of the step transducers computes $\tk_S$; its transition monoid divides
-the iterated wreath product of the step monoids, all of whose subgroups are $2$-groups
-by \cref{lem:step}. The minimal transducer is a quotient of the trim cascade.
-Conclude with \cref{thm:transfer}(b).
-\end{proof}
-
-\Cref{thm:2adic} already explains why production BPE vocabularies show only
-power-of-two moduli. The finer structure needs a look at periodic inputs.
-
-\subsection{Steady states and the spectrum}
-
-Write a \emph{necklace} for a cyclic token word, given by one period. For a primitive
-$\rho\in\Sig^+$ we follow the token sequence that the schedule produces in the
-interior of long runs $\rho^n$.
-
-\begin{definition}\label{def:spectrum}
-Let $\rho$ be primitive. Put $\gamma_0(\rho)$ = the letters of $\rho$ and $e_0=1$. For
-$i=1,\dots,k$: if $\gamma_{i-1}=[x]$ is a single token with $(x,x)\in P_i$, step $i$
-is \emph{live} for $\rho$, $\gamma_i=[t_i]$ and $e_i=2e_{i-1}$. Otherwise
-$\gamma_i$ is the primitive period of $\pass_i$ applied to the bi-infinite periodic
-sequence $\gamma_{i-1}^{\Z}$ and $e_i=e_{i-1}$. The \emph{spectrum} of $S$ is
-$\Spec(S)=\{(\rho,e_k(\rho)) : \rho \text{ a Lyndon word}, e_k(\rho)>1\}$, and
-$M_S(\rho)=e_k(\rho)$.
-\end{definition}
-
-In the non-live case every chain of overlapping $P_i$-pairs inside
-$\gamma_{i-1}^{\Z}$ is bounded (\cref{lem:stability}), so $\pass_i$ acts identically
-on every period and the definition is sound; one period of $\gamma_i$ spells
-$(\rho')^{e_i}$ for a conjugate $\rho'$ of $\rho$. Only words $\rho$ with
-$\rho^{e}=\spell(x)$ for a self-merge $(x,x)$ can have a live step, and then
-$|\rho|$ is at most the largest token length. In the example of \cref{fig:teaser},
-$\Spec=\{(\tok{a},4)\}$.
-
-\begin{lemma}[Stability]\label{lem:stability}
-Let $\rho$ be primitive, $x,z\in\Sig^*$ and $i\le k$. There are constants $c,n_0$ such
-that for every $n\ge n_0$
-\[\tk_{\le i}(x\rho^nz)=A_n\,\gamma^{m_n}\,B_n,\]
-where $\gamma$ is a fixed rotation of $\gamma_i(\rho)$, $m_n\ge n/e_i-c$, and the
-token words $A_n,B_n$ have length at most $c$ and depend on $n$ only through
-$n\bmod e_i(\rho)$. Moreover every maximal chain of overlapping $P_{i+1}$-pairs in
-$\tk_{\le i}(w)$, for any $w$, either has length bounded by a constant or is a run
-$x^m$ of a single token with step $i+1$ live for $\prim(\spell(x))$.
-\end{lemma}
-\begin{proof}[Proof sketch]
-Induction on $i$. Overlapping pairs $(u,v),(v,w)\in P_{i+1}$ spell the same token, so
-$uv=vw$ and $u,v,w$ are powers of one primitive word $\sigma$. A long chain therefore
-spells a long $\sigma$-periodic factor. Inside $x\rho^nz$ such a factor of length at
-least $|\sigma|+|\rho|$ has periods $|\sigma|$ and $|\rho|$, so by Fine--Wilf
-$\sigma$ is conjugate to $\rho$ and the chain lies in the interior, which is
-$\gamma_i$-periodic. If $\gamma_i$ has two or more tokens, all lengths along the
-chain are determined by the period and an odd-cycle argument as in \cref{lem:step}
-shows that pairing is the same in every period. If $\gamma_i=[x]$, the chain is a run
-$x^m$; left-to-right pairing starts at a position fixed by $A_n$ and produces
-$t_{i+1}^{\lfloor m/2\rfloor}x^{m\bmod 2}$, where the parity of $m$ depends only on
-$n\bmod 2e_i$. The full proof is in the supplement.
-\end{proof}
-
-\begin{theorem}[Structure of BPE counters]\label{thm:structure}
-Let $S$ be a merge schedule with largest token length $\ell$.
-\begin{enumerate}
-\item[(a)] If $\prim(w)$ is not conjugate to a pattern of $\Spec(S)$ (in particular if
-$|\prim(w)|>\ell$), then $w$ acts aperiodically: $[w]^{N}=[w]^{N+1}$ in $\Tm_{\tk_S}$
-for large $N$.
-\item[(b)] Every counter of $\tk_S$ is cyclic of order dividing $M_S(\rho)$ for some
-$(\rho,M_S(\rho))\in\Spec(S)$, and $\ZZ{M_S(\rho)}$ is a counter for every such
-$\rho$.
-\item[(c)] $\tk_S$ is counter-free iff no step is live, iff $\SF^{\tk_S}=\SF(\Sig)$.
-\item[(d)] $\Spec(S)$ is computable in time $O(k^2\ell)$ for pair-rank and
-$O(k^2\ell^2)$ for token-rank schedules.
-\end{enumerate}
-\end{theorem}
-\begin{proof}
-(a) The state of the cascade after reading $y\sigma^n$ is determined by the last
-tokens produced at each step. By \cref{lem:stability} these depend on $n$ only through
-$n\bmod e_k(\sigma)$, which is $1$ when no step is live for $\sigma$. So
-$y\sigma^n$ and $y\sigma^{n+1}$ reach the same state for large $n$, for each of the
-finitely many $y$. The same holds in the quotient $\Tm_{\tk_S}$.
-
-(b) By (a), a word represents a non-identity element of a group only if its primitive
-root is conjugate to a spectrum pattern, hence has length at most $\ell$. Let $G$ be a
-counter and suppose $g=[\rho^a]$ and $h=[\sigma^b]$ are non-identity elements with
-$\rho\ne\sigma$ primitive (conjugates allowed). Raising $a,b$ by multiples of the
-group exponent, we may take them large. By Lyndon--Sch\"utzenberger
-$\rho^a\sigma^b$ is not a proper power, so its primitive root is itself and longer
-than $\ell$; by (a) $gh$ is aperiodic, and being a group element, $gh=1$. Likewise
-$g^2h=1$, so $g=1$, a contradiction. Hence every non-identity element of $G$ is a power
-of $[\rho]$ for one primitive $\rho$, the unique idempotent of the cyclic monoid
-generated by $[\rho]$ is the identity of $G$, and $G$ is the cyclic maximal subgroup
-of that monoid. By \cref{lem:stability}, $[\rho]^{n+M}=[\rho]^n$ for large $n$ with
-$M=M_S(\rho)$, so $|G|$ divides $M$. Conversely, the language
-$\{\rho^n : n\equiv 0 \pmod M\}$ lies in $\SF^{\tk_S}$ by \cref{thm:logic} below
-(whose proof uses only \cref{lem:stability}); were the cycle of $[\rho]$ on the states
-reached by $\rho^n$ shorter than $M$, membership along $n+tj$, $j<M$, would be
-eventually constant for every star-free token language. So $[\rho]$ generates
-$\ZZ{M}$.
-
-(c) The first equivalence is (b). If a step is live for $\rho$, then
-$(\rho\rho)^*\in\SF^{\tk_S}$ by \cref{thm:logic}, and it is not star-free. The
-converse is \cref{thm:transfer}(a).
-
-(d) Each step updates a necklace of at most $\ell$ tokens; there are at most $k$
-candidate patterns (one per self-merge).
-\end{proof}
-
-\Cref{alg:spectrum} spells out the computation. It reads only the merge list.
-
-\begin{algorithm}[t]
-\caption{Spectrum of a merge schedule}\label{alg:spectrum}
-\begin{algorithmic}[1]
-\For{each self-merge $(x,x)$ in $S$}
-\State $\rho\gets$ Lyndon word conjugate to $\prim(\spell(x))$; $\gamma\gets[\rho_1,\dots,\rho_{|\rho|}]$; $e\gets1$
-\For{$i=1$ \textbf{to} $k$}
-\If{$\gamma=[y]$ \textbf{and} $(y,y)\in P_i$} $\gamma\gets[t_i]$; $e\gets 2e$
-\ElsIf{some cyclically adjacent pair of $\gamma$ is in $P_i$}
-\State $\gamma\gets$ primitive period of $\pass_i(\gamma\gamma\cdots\gamma)$ read in the middle
-\EndIf
-\EndFor
-\If{$e>1$} \textbf{output} $(\rho,e)$ \EndIf
-\EndFor
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{What a model sees through BPE}
-
-For a primitive $\rho$, $d\ge 1$ and $c<d$, let $R_{\rho,d,c}(p)$ hold at a position
-$p$ of $w$ if an occurrence of $\rho$ starts at $p$ and the number of occurrences
-starting at $p-|\rho|,p-2|\rho|,\dots$ without a gap is congruent to $c$ modulo $d$.
-These run-position predicates are definable in $\FO[<,\MOD_d]$. Let $\RunPos_S$ be the
-set of all $R_{\rho',d,c}$ with $\rho'$ conjugate to a spectrum pattern $\rho$ and
-$d\mid M_S(\rho)$.
-
-\begin{theorem}\label{thm:logic}
-For every merge schedule $S$: \quad $\FO[<]^{\tk_S}=\FO[<,\RunPos_S]$.
-\end{theorem}
-\begin{proof}[Proof sketch]
-For $\subseteq$, let $\mathrm{Start}^{(i)}_t(p)$ say that after step $i$ a token $t$
-starts at character position $p$. A token-level $\FO[<]$ sentence is equivalent on
-$\tk_S(w)$ to an $\FO[<]$ sentence over $w$ with these predicates, since token
-positions are character positions with bounded offsets. We show by induction on $i$
-that $\mathrm{Start}^{(i)}_t$ is $\FO[<,\RunPos_S]$-definable. A step without
-unbounded chains changes $\mathrm{Start}$ inside windows of bounded size. A live step
-pairs a run of $x$-tokens from its first token $r(p)$, which is $\FO$-definable from
-$\mathrm{Start}^{(i-1)}_x$; with $\spell(x)=\rho^{e}$, the token at $p$ is a left
-partner iff the number of $\rho$-occurrences between $r(p)$ and $p$ is $\equiv 0
-\pmod{2e}$, which compares the residues of $R_{\rho,2e,\cdot}$ at $p$ and at $r(p)$.
-Since $2e$ divides $M_S(\rho)$, only predicates of $\RunPos_S$ are used. Bounded
-chains are handled by bounded case distinctions (\cref{lem:stability}).
-For $\supseteq$, by \cref{lem:stability} the interior of a long $\rho$-run is covered
-by copies of the final steady token $X$ with $\spell(X)=\rho^{M}$, $M=M_S(\rho)$,
-preceded by at most $c$ tokens. The residue of a $\rho$-occurrence modulo $M$ is its
-offset inside its copy of $X$ plus the length of the bounded prefix, both readable by
-an $\FO[<]$ formula over tokens.
-\end{proof}
-
-\begin{corollary}\label{cor:transformers}
-Masked hard-attention transformers~\cite{yang2024masked} reading $\tk_S(w)$ recognise
-exactly the languages of $\FO[<,\RunPos_S]$. For every merge schedule $S$ and every
-$|\Sig|\ge2$, the length parity language $\{w : |w| \text{ even}\}$ and every language
-with a group of odd order $>1$ in its syntactic monoid lie outside $\SF^{\tk_S}$.
-\end{corollary}
-\begin{proof}
-The first claim combines \cref{thm:logic} with~\cite{yang2024masked}. For length
-parity, take $k>\ell$ even; $\prim(ab^k)$ is longer than every token, so
-$\tk_S^{-1}(L)\cap(ab^k)^*$ is eventually constant for star-free $L$ by
-\cref{thm:structure}(a), while $|(ab^k)^n|=n(k+1)$ alternates in parity. The odd
-case is \cref{thm:2adic}.
-\end{proof}
-
-\section{Greedy longest match is universal}\label{sec:greedy}
-
-Greedy longest match emits, at each position, the longest vocabulary token that is a
-prefix of the remaining input. It is the core of WordPiece~\cite{song2021fastwordpiece}
-and of the matching of added tokens in Hugging Face tokenizers. It is sequential: the
-state is the pending buffer, kept while it is a prefix of some token.
-
-\begin{theorem}\label{thm:universal}
-For every finite group $G$ there are an alphabet $\Sig$, a vocabulary $V$ and a
-star-free $L\subseteq V^*$ such that $G$ divides $M(\tk_V^{-1}(L))$, where $\tk_V$
-is greedy longest match. For $G=A_5$, seven letters and seventeen tokens suffice, and
-$\tk_V^{-1}(L)$ is $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$ reductions.
-\end{theorem}
-\begin{proof}
-Embed $G$ in a symmetric group acting on $\{1,\dots,n\}$ and fix generators
-$\sigma_g$, one fresh letter $g$ for each. Let $T=t_1\cdots t_n$ be $n$ further
-letters and put in $V$ every letter and, for each $g$ and $j$, the token
-\[X_{j,g}=t_{n-j+1}\cdots t_n\; g\; t_1\cdots t_{n-\sigma_g(j)}.\]
-Call $s_j=t_{n-j+1}\cdots t_n$ (pending buffer) state $j$. From state $j$, reading the
-block $gT$, the buffer grows to $X_{j,g}$, which no token extends; on the next letter
-$X_{j,g}$ is emitted and the buffer restarts at $t_{n-\sigma_g(j)+1}$, ending the
-block in state $\sigma_g(j)$. So the blocks act on the states as the generators. The
-emitted token names the state reached, so the star-free language ``the last $X$-token
-is some $X_{j,g}$ with $\sigma_g(j)=1$, followed by exactly one letter'' has a preimage
-whose syntactic monoid contains $G$. For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$
-this gives $5+2$ letters and $10+7$ tokens. Regular languages whose syntactic monoid
-contains a non-solvable group are $\mathrm{NC}^1$-complete~\cite{barrington1989}.
-\end{proof}
-
-By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]\subseteq\mathrm{AC}^0[2]$ for
-every BPE tokenizer, and $\mathrm{NC}^1$-complete languages are not in
-$\mathrm{AC}^0[2]$~\cite{razborov1987,smolensky1987}. So the separation between the
-two algorithms is unconditional. Greedy matching also counts globally: with every
-bigram in the vocabulary the last token reveals $|w|\bmod 2$, which no BPE tokenizer
-can (\cref{cor:transformers}). Universality is not an artefact of large alphabets: a
-random search over two-letter vocabularies with at most fourteen tokens finds
-$S_3$, $A_4$ and $S_4$ as counters (\cref{sec:exhaustive}).
-
-\emph{Unigram.} Unigram segmentation~\cite{kudo2018subword} chooses a
-segmentation of least total cost. On a long run of $\rho$ the optimum follows a cycle
-of least cost per character in the segmentation graph of $\rho^{\Z}$, so the exposed
-modulus is the number of copies of $\rho$ that this cycle spans; any integer is
-possible, e.g.\ with vocabulary $\{\tok{a},\tok{a}^q\}$ and $\mathrm{cost}(\tok{a}^q)<q\,
-\mathrm{cost}(\tok{a})$. Whether Unigram segmentation is always a rational function is
-open (\cref{sec:conclusion}).
+\input{sections/intro.tex}
+\input{sections/core.tex}
 
 \section{Experiments}\label{sec:experiments}
 
-All code, data and figure scripts are in the supplementary archive; every number below
-is produced by one script from raw outputs.
+All code, data and figure scripts are in the supplementary archive; every number in
+this section is produced by one script from raw outputs.
 
 \subsection{Machine checks of the structure theorems}\label{sec:exhaustive}
 \input{sections/e1.tex}
@@ -576,63 +105,33 @@ is produced by one script from raw outputs.
 \subsection{The tokenizer decides what a small model learns}\label{sec:train}
 \input{sections/e4.tex}
 
-\section{Related work}\label{sec:related}
-
-\emph{Transformer expressivity.} Characterisations of transformer variants by
-logics and circuit classes~\cite{hahn2020theoretical,merrill2023parallelism,chiang2023tighter,barcelo2024logical,yang2024masked,yang2024counting,li2025fixed}
-take the token alphabet as given; our transfer results apply to each of them.
-Liu et al.~\cite{liu2023shortcuts} use Krohn--Rhodes theory to explain how
-transformers simulate automata; we apply the same theory to the tokenizer. Mohri's
-rational transductors~\cite{mohri2026transductors} add a weighted-automaton side
-channel to a transformer to recover regular languages; \cref{prop:universal-seq} says
-that the tokenizer is already such a channel, and \cref{thm:2adic} says how narrow it
-is for BPE. Empirical failures of transformers on parity and modular counting are
-documented in~\cite{deletang2023chomsky,hahn2024sensitive}.
-
-\emph{Formal views of tokenization.} BPE has been formalised and compiled into
-deterministic transducers~\cite{berglund2023formalizing,berglund2024dfa,cognetta2024fst},
-and detokenization is a morphism under which regular and context-free languages are
-preserved~\cite{geng2024inverse}. Gastaldi et al.~\cite{gastaldi2025foundations}
-study tokenizers as stochastic maps and their consistency, Rajaraman et
-al.~\cite{rajaraman2024theory} the statistical benefit of tokenization on Markov
-sources, and~\cite{whittington2024npcomplete,kozma2024bpe} the complexity of finding
-optimal vocabularies. Vieira et al.~\cite{vieira2025characters} convert token-level
-models to character-level ones. None of these studies the groups of tokenizer
-transducers or their effect on expressivity. Empirically, tokenization affects
-counting and arithmetic~\cite{zhang2024counting,singh2024arith}; in particular
-left-to-right three-digit chunking, which \cref{sec:production} identifies as a
-$\ZZ3$ counter, hurts addition compared with right-to-left
-chunking~\cite{singh2024arith}.
-
-\emph{Algebraic theory of transductions.} Deciding aperiodicity of rational functions
-is PSPACE-complete~\cite{filiot2016aperiodicity}; the corresponding problem for
-merge schedules, which are succinct, is polynomial by \cref{thm:structure}(d).
-Continuity of rational functions with respect to varieties is studied
-in~\cite{reutenauer1995,cadilhac2017continuity}; \cref{thm:structure}(c) states
-continuity for $\SF$ for BPE tokenizers.
-
 \section{Conclusion and open problems}\label{sec:conclusion}
 
 A tokenizer is a small finite-state machine sitting in front of every language model,
 and it counts. For BPE the counting is rigid: cyclic, of order a power of two, along
 runs of short patterns, and computable from the merge list. For greedy longest match
-it is unrestricted. Practical consequences are direct. An expressivity result for
-tokens transfers to characters only after composing with the tokenizer's counters;
-those counters can be audited, and removed or added deliberately when designing a
-vocabulary (for example, chunking digits from the right instead of from the left
-removes the $\ZZ3$ phase that left chunking imposes on place values).
+it is unrestricted. An expressivity result for tokens transfers to characters only
+after composing with the tokenizer's counters; those counters can be audited, and
+removed or added deliberately when a vocabulary is designed.
 
-Open problems. (1) Is Unigram (Viterbi) segmentation with a fixed tie-breaking rule
-always a rational function, and is this decidable? The question is close to the open
-determinisability problem for min-plus automata. (2) Characterise the union of
-$\SF^{\tk_S}$ over all merge schedules $S$; \cref{thm:logic} describes each member,
-and we conjecture that the union is the class of languages whose syntactic monoids
-have only $2$-groups, each generated by words of bounded primitive root.
-(3) Extend the exact correspondence to soft-attention characterisations such as
+\subparagraph*{Open problems.} (1) Is Unigram (Viterbi) segmentation with a fixed
+tie-breaking rule always a rational function, and is this decidable? The question is
+close to the open determinisability problem for min-plus automata. (2) Characterise
+the union of $\SF^{\tk_S}$ over all merge schedules $S$; \cref{thm:logic} describes
+each member, and we conjecture that the union is the class of regular languages whose
+syntactic monoids have only $2$-groups, each generated by words of bounded primitive
+root. (3) Extend the exact correspondence to soft-attention characterisations such as
 $\mathrm{K}_t[\#]$~\cite{yang2024counting}, where counting quantifiers interact with
-tokenizer counters.
+tokenizer counters. (4) Merge lists exported between formats need not be schedules
+(\cref{sec:production}); what is the algebra of the priority-queue implementation on
+arbitrary merge lists?
 
-\bibliographystyle{IEEEtran}
 \bibliography{refs}
+
+\ifdefined\withappendix
+\appendix
+\input{../supplement/proofs.tex}
+\input{../supplement/experiments.tex}
+\fi
 
 \end{document}

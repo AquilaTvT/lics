@@ -246,7 +246,8 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     K = 3 if args.quick else args.K
     rows, tot, hist = e1a(K)
-    with open(os.path.join(DATA, "e1a_by_k.csv"), "w", newline="") as f:
+    sfx = "_quick" if args.quick else ""
+    with open(os.path.join(DATA, "e1a_by_k%s.csv" % sfx), "w", newline="") as f:
         keys = sorted({k for r in rows for k in r}, key=lambda s: (s != "k", s))
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
@@ -258,7 +259,7 @@ def main():
     print("E1c", cc, flush=True)
     drows, witness = e1d(rng, 300 if args.quick else 6000)
     print("E1d", drows, flush=True)
-    with open(os.path.join(DATA, "e1d_groups.csv"), "w", newline="") as f:
+    with open(os.path.join(DATA, "e1d_groups%s.csv" % sfx), "w", newline="") as f:
         keys = sorted({k for r in drows for k in r})
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
@@ -268,7 +269,7 @@ def main():
     print("A5", a5, flush=True)
     summary = dict(seed=args.seed, K=K, e1a_total=tot, e1a_group_names=hist, e1b=b, e1b_group_names=bhist,
                    e1c=cc, e1c_disagreements=ex, e1d_witnesses={k: v for k, v in witness.items()}, a5=a5)
-    with open(os.path.join(DATA, "e1_summary.json"), "w") as f:
+    with open(os.path.join(DATA, "e1_summary%s.json" % sfx), "w") as f:
         json.dump(summary, f, indent=1, default=str)
 
 

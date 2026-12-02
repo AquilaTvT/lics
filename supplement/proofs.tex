@@ -1,5 +1,5 @@
 % Full proofs; included by supplement.tex
-\section{Proofs for Section~\ref{main-sec:framework}}
+\section{Proofs for Section~\mref{sec:framework}}
 
 \begin{lemma}[group facts]\label{s:groupfacts}
 Let $N,T$ be finite transformation monoids.
@@ -24,7 +24,7 @@ minimal ideal contains a group that maps onto $G$, and that group lies in a maxi
 subgroup of $M$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{main-thm:transfer}]
+\begin{proof}[Proof of Theorem~\mref{thm:transfer}]
 Let $\mathcal T$ be the minimal subsequential transducer of $\tk$ with transition
 monoid $\Tm_\tk$, and $\eta:\Del^*\to N$ recognise $L$, $N$ aperiodic. Reading $w$,
 keep the pair (state $q$, value $\eta(\text{output so far})$); the update on letter $a$
@@ -34,11 +34,11 @@ $\tk^{-1}(L)$ is recognised by $N\wr\Tm_\tk$ and $M(\tk^{-1}(L))$ divides it. By
 Lemma~\ref{s:groupfacts}(i) and (iii) every group dividing $M(\tk^{-1}(L))$ divides a
 maximal subgroup of $\Tm_\tk$. (a) If $\Tm_\tk$ is aperiodic then so is
 $M(\tk^{-1}(L))$, hence $\tk^{-1}(L)$ is star-free; the reverse inclusion is
-Proposition~\ref{main-prop:nothing-lost}. (b) By Lemma~\ref{s:groupfacts}(ii) all
+Proposition~\mref{prop:nothing-lost}. (b) By Lemma~\ref{s:groupfacts}(ii) all
 subgroups of $M(\tk^{-1}(L))$ are $p$-groups, and~\cite{stt1995} applies.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{main-prop:universal-seq}]
+\begin{proof}[Proof of Proposition~\mref{prop:universal-seq}]
 Let $(Q,q_0,\delta,F)$ be a DFA for $K$. The transducer keeps the DFA state and the
 last two letters read (or fewer at the start). On a new letter it outputs the oldest
 buffered letter as a one-letter token. At the end, with buffer $ab$ and state $q$, it
@@ -47,7 +47,7 @@ The output spells the input, so this is a tokenizer, and for $|w|\ge 2$ the last
 is a letter iff $w\in K$. The language $\Del^*\Sig$ is star-free.
 \end{proof}
 
-\section{Proofs for Section~\ref{main-sec:bpe}}
+\section{Proofs for Section~\mref{sec:bpe}}
 
 \subsection{Pass semantics and implementations}
 
@@ -75,7 +75,7 @@ production vocabularies.
 
 \subsection{One step}
 
-\begin{proof}[Proof of Lemma~\ref{main-lem:step}]
+\begin{proof}[Proof of Lemma~\mref{lem:step}]
 The transducer is described in the main text; let $\mathcal L_i$ be the set of left
 members of pairs in $P_i$. For a letter $y$ (a token), the map $p\mapsto p\cdot y$
 sends every state into $\{\bot,y\}$ if $y\in\mathcal L_i$ and into $\{\bot\}$
@@ -93,15 +93,15 @@ $\spell(t_i)$, so $|y_{j}|+|y_{j+1}|=|t_i|$ around a cycle of odd length $r$; he
 all $|y_j|=|t_i|/2$, every $y_j$ is the first half of $t_i$, and $(s,s)\in P_i$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{main-thm:2adic}]
+\begin{proof}[Proof of Theorem~\mref{thm:2adic}]
 The functions $\pass_i$ compose to $\tk_S$, and the cascade of the step transducers
 (state $=$ tuple of states) computes $\tk_S$. The transition monoid of a cascade
 divides the iterated wreath product of the components' transition
-monoids~\cite{eilenberg1976}. By Lemma~\ref{main-lem:step} and
+monoids~\cite{eilenberg1976}. By Lemma~\mref{lem:step} and
 Lemma~\ref{s:groupfacts}(ii), all its subgroups are $2$-groups. Restricting to
 reachable states and passing to the minimal transducer (a quotient of the trim
 cascade, after making outputs onward, which does not change transitions) preserves
-this. Theorem~\ref{main-thm:transfer}(b) gives $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]$. A
+this. Theorem~\mref{thm:transfer}(b) gives $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]$. A
 language with a group of odd order $>1$ in its syntactic monoid is not in
 $\FO[<,\MOD_2]$ by~\cite{stt1995}.
 \end{proof}
@@ -127,7 +127,7 @@ two tokens, so the primitive word is the same along the chain.
 \end{proof}
 
 We now prove a strengthened form of the stability lemma. For a primitive $\rho$ let
-$\gamma_i=\gamma_i(\rho)$ and $e_i=e_i(\rho)$ be as in Definition~\ref{main-def:spectrum}.
+$\gamma_i=\gamma_i(\rho)$ and $e_i=e_i(\rho)$ be as in Definition~\mref{def:spectrum}.
 
 \begin{lemma}[Stability, full form]\label{s:stability}
 For every $i\le k$:
@@ -147,7 +147,12 @@ of one token with step $i+1$ live for $\prim(\spell(x))$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(S1) By induction. $\gamma_0$ spells $\rho$. A live step turns $[x]$ into $[t_i]$ with
+The four statements are proved together by induction on $i$: (S1) for $i$ uses (S3)
+for $i-1$, and (S3), (S4) for $i$ use (S1), (S2) for $i$. In (S2) we choose the
+decomposition so that $A$ does not end and $B_r$ does not start with a copy of
+$\gamma$; this makes it unique.
+
+(S1) $\gamma_0$ spells $\rho$. A live step turns $[x]$ into $[t_i]$ with
 $\spell(t_i)=\spell(x)^2$, doubling $e$. A non-live step on a single-token necklace
 $[x]$ changes nothing, since the only adjacencies are $(x,x)\notin P_i$. A non-live
 step on a necklace with at least two tokens preserves the spelled word of a period
@@ -169,18 +174,15 @@ $\sigma^{\alpha+\beta}$ would be primitive, a contradiction.
 Assume (S2) for $i-1$, giving $A\gamma^{m}B_r$ with $\gamma$ a rotation of
 $\gamma_{i-1}$.
 
-\emph{Live step.} Then $\gamma=[x]$, $(x,x)\in P_i$, and the word is $Ax^mB_r$.
-Inside $x^m$ the only pairs are $(x,x)$. A chain may start inside $A$ and continue
-into the run only through pairs $(a,x)\in P_i$ with $a\neq x$; such a pair spells
-$\spell(a)\spell(x)=\spell(t_i)=\spell(x)^2$, forcing $a=x$; so the chain of the run
-starts at a fixed position determined by $A$, independent of $n$. Left-to-right
-pairing turns the run into $t_i^{\lfloor m'/2\rfloor}x^{m'\bmod 2}$, where $m'=m$ or
-$m-1$ according to $A$. The parity of $m'$ depends on $m_n\bmod 2$, hence on
-$n\bmod 2e_{i-1}=n\bmod e_i$. The left part becomes $A'$ independent of $n$; the
-right part, consisting of the leftover $x^{m'\bmod 2}$ and $B_r$, is rewritten into
-$B'_{n\bmod e_i}$. The new periodic part is $t_i^{m''}$ with
-$m''=\lfloor m'/2\rfloor$, which is of the required affine form in $n$ on each residue
-class.
+\emph{Live step.} Then $\gamma=[x]$, $(x,x)\in P_i$, and the word is $Ax^mB_r$ with
+$x^m$ a maximal run. A pair of $P_i$ that involves $x$ is $(x,x)$: a pair $(a,x)$ or
+$(x,a)$ spells $\spell(t_i)=\spell(x)^2$, so $\spell(a)=\spell(x)$ and $a=x$ (tokens
+are identified with their spellings). Hence no chain crosses the ends of the run, the
+run is paired from its first token, and it becomes
+$t_i^{\lfloor m/2\rfloor}x^{m\bmod 2}$, while $A$ and $B_r$ are rewritten on their
+own into $A'$ and $B''_r$. The parity of $m=m_n$ depends on $n\bmod 2e_{i-1}=n\bmod
+e_i$, so $B'_{n\bmod e_i}=x^{m\bmod 2}B''_r$, and the new exponent
+$\lfloor m_n/2\rfloor$ is affine in $n$ with slope $1/e_i$ on each residue class.
 
 \emph{Non-live step.} If $\gamma=[x]$ with $(x,x)\notin P_i$, the run is untouched
 and only the boundaries change. Otherwise $|\gamma|\ge 2$ and by (S3) for $i-1$ all
@@ -226,7 +228,7 @@ $q_{n+e}$ agree on $z$. The sequence $(q_n)$ is eventually periodic; on its peri
 part, residual equality for every $z$ holds from some $n$ on, giving $q_{n+e}=q_n$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{main-thm:structure}]
+\begin{proof}[Proof of Theorem~\mref{thm:structure}]
 (a) Let $\sigma=\prim(w)$. If $\sigma$ is not conjugate to a spectrum pattern then
 $e_k(\sigma)=1$ (patterns with a live step are, up to conjugacy, exactly the spectrum
 patterns), and Lemma~\ref{s:states} applied to every reachable state (each is
@@ -252,24 +254,24 @@ $M=e_k(\rho)$, so $|G|$ divides $M$.
 
 Conversely let $(\rho,M)\in\Spec(S)$ and suppose that the eventual period $j$ of
 $n\mapsto q_0\cdot\rho^n$ is a proper divisor of $M$. For star-free $L$ with aperiodic
-recogniser $N$, the cascade of the proof of Theorem~\ref{main-thm:transfer} reads $\rho^n$
+recogniser $N$, the cascade of the proof of Theorem~\mref{thm:transfer} reads $\rho^n$
 as follows: the state component is $j$-periodic, and the output emitted during each
 further block $\rho^j$ is a fixed token word $Y$, so the $N$-component is
 $\eta(O_n)\eta(Y)^t$ after $t$ further blocks and is eventually constant in $t$. Hence
 membership of $\rho^{n+tj}$ in $\tk_S^{-1}(L)$ is eventually constant in $t$. But by
-Theorem~\ref{main-thm:logic} ($\supseteq$, which uses only (S1) and (S2)), the language
+Theorem~\mref{thm:logic} ($\supseteq$, which uses only (S1) and (S2)), the language
 $\{\rho^n : n\equiv 0\pmod M\}$, defined by ``the word lies in $\rho^*$ and the last
 $\rho$-occurrence satisfies $R_{\rho,M,M-1}$'', belongs to $\SF^{\tk_S}$, and its
 membership along $n+tj$ is not eventually constant. So $j=M$ and $[\rho]^{\omega+1}$
 generates a counter $\ZZ{M}$.
 
 (c) No live step means $\Spec(S)=\emptyset$, so by (b) there is no counter, and
-Theorem~\ref{main-thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
+Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
 $\rho$ then $M_S(\rho)\ge 2$ and, as in (b), $(\rho\rho)^*=\{\rho^n:n\equiv 0\pmod 2\}$
-lies in $\SF^{\tk_S}$ by Theorem~\ref{main-thm:logic}; it is not star-free since its
+lies in $\SF^{\tk_S}$ by Theorem~\mref{thm:logic}; it is not star-free since its
 syntactic monoid contains $\ZZ2$.
 
-(d) Algorithm~\ref{main-alg:spectrum} computes $\gamma_i(\rho)$ for each candidate
+(d) Algorithm~\mref{alg:spectrum} computes $\gamma_i(\rho)$ for each candidate
 $\rho$. A necklace has at most $|\rho|\le\ell$ tokens before the first live step and
 exactly one afterwards. One step costs $O(\ell)$ to test whether some cyclic adjacency
 is a pair of $P_i$ (pair-rank) or $O(\ell^2)$ (token-rank, testing the splits) and
@@ -279,7 +281,7 @@ per self-merge) and $k$ steps.
 
 \subsection{The logical characterisation}
 
-\begin{proof}[Proof of Theorem~\ref{main-thm:logic}]
+\begin{proof}[Proof of Theorem~\mref{thm:logic}]
 \emph{Tokens as character positions.} A token word $u=\tk_S(w)$ is determined by the
 predicates $\mathrm{Start}_t(p)$ (``a token $t$ of $u$ starts at position $p$ of
 $w$''). A token-level $\FO[<]$ sentence $\psi$ translates into a character-level
@@ -328,21 +330,21 @@ interval between $y$ and $p$ has period $|\rho'|$. Hence $R_{\rho',d,c}$ is
 expressible with the predicates $\mathrm{Start}_t$.
 \end{proof}
 
-\begin{proof}[Proof of Corollary~\ref{main-cor:transformers}]
-The first sentence combines Theorem~\ref{main-thm:logic} with the equality of masked
+\begin{proof}[Proof of Corollary~\mref{cor:transformers}]
+The first sentence combines Theorem~\mref{thm:logic} with the equality of masked
 hard-attention transformers (strict masking, no position embeddings) and
 $\FO[<]$~\cite{yang2024masked}. For length parity, let $k>\ell$ be even and
 $\sigma=ab^k$, which is primitive and longer than every token. By
-Theorem~\ref{main-thm:structure}(a), $[\sigma]$ is aperiodic, so for star-free $L$ the
+Theorem~\mref{thm:structure}(a), $[\sigma]$ is aperiodic, so for star-free $L$ the
 membership of $\sigma^n$ in $\tk_S^{-1}(L)$ is eventually constant in $n$ (the
 syntactic image of $\sigma^n$ in the recognising monoid $N\wr\Tm_{\tk_S}$ is eventually
 constant because both components are). But $|\sigma^n|=n(k+1)$ has the parity of $n$.
-The statement about odd groups is Theorem~\ref{main-thm:2adic}.
+The statement about odd groups is Theorem~\mref{thm:2adic}.
 \end{proof}
 
-\section{Proofs for Section~\ref{main-sec:greedy}}
+\section{Proofs for Section~\mref{sec:greedy}}
 
-\begin{proof}[Proof of Theorem~\ref{main-thm:universal}, details]
+\begin{proof}[Proof of Theorem~\mref{thm:universal}, details]
 Let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
 $\sigma_g$, $g\in\Gamma$, generate $G$. The vocabulary is $V=\Sig\cup\{X_{j,g}\}$ with
 $\Sig=\{t_1,\dots,t_n\}\cup\Gamma$. The buffer of greedy longest match after reading

@@ -96,22 +96,40 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--resume", action="store_true", help="keep finished (model, pattern) pairs of data/e3_probe.csv")
     args = ap.parse_args()
-    torch.set_num_threads(2)
+    torch.set_num_threads(int(os.environ.get("E3_THREADS", "2")))
     from transformers import AutoModelForCausalLM, AutoTokenizer
     rng = random.Random(args.seed)
     nv = 96 if args.quick else NV
     patterns = PATTERNS[:2] if args.quick else PATTERNS
     os.makedirs(DATA, exist_ok=True)
+    suffix = "_quick" if args.quick else ""
+    out_probe = os.path.join(DATA, "e3_probe%s.csv" % suffix)
+    out_moduli = os.path.join(DATA, "e3_moduli%s.csv" % suffix)
     rows, mrows = [], []
+    done = set()
+    if args.resume and os.path.exists(out_probe):
+        with open(out_probe, newline="") as f:
+            for r in csv.DictReader(f):
+                rows.append([r["model"], r["pattern"], int(r["layer"]), int(r["m"]), float(r["acc"]),
+                             float(r["acc_tokens_only"]), float(r["predicted"]), int(r["M"])])
+                done.add((r["model"], r["pattern"]))
+        for (mname, pat) in sorted(done):
+            M = next(r[7] for r in rows if r[0] == mname and r[1] == pat)
+            mrows.append([mname, pat, M])
     for mname, repo in MODELS.items():
         tok = AutoTokenizer.from_pretrained(repo)
         model = AutoModelForCausalLM.from_pretrained(repo, dtype=torch.float32).eval()
         for rho in patterns:
+            # the random stream is advanced exactly as in an uninterrupted run
+            ns = list(range(N0, N0 + nv))
+            if (mname, repr(rho)) in done:
+                sentences(rng, len(ns) * PREFIXES)
+                continue
             t0 = time.time()
             M = measured_template_modulus(tok, rho, "The bell rang.")
             mrows.append([mname, repr(rho), M])
-            ns = list(range(N0, N0 + nv))
             sents = sentences(rng, len(ns) * PREFIXES)
             texts, labels = [], []
             for i, n in enumerate(ns):
@@ -133,11 +151,11 @@ def main():
                     acc = probe(X[~te, layer], y[~te], X[te, layer], y[te])
                     rows.append([mname, repr(rho), layer, m, acc, base, pred, M])
             print("%s %r M=%s done in %.0fs" % (mname, rho, M, time.time() - t0), flush=True)
-            with open(os.path.join(DATA, "e3_probe.csv"), "w", newline="") as f:
+            with open(out_probe, "w", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(["model", "pattern", "layer", "m", "acc", "acc_tokens_only", "predicted", "M"])
                 w.writerows(rows)
-    with open(os.path.join(DATA, "e3_moduli.csv"), "w", newline="") as f:
+    with open(out_moduli, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "pattern", "M"])
         w.writerows(mrows)

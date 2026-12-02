@@ -70,7 +70,7 @@ def fmt_int(n):
 def fig_production(rows, macros):
     by = {(r["tokenizer"], r["pattern"]): r for r in rows}
     present = [t for t in TOKENIZER_ORDER if any(k[0] == t[0] for k in by)]
-    fig, ax = plt.subplots(figsize=(7.16, 3.3))
+    fig, ax = plt.subplots(figsize=(5.9, 3.4))
     ax.grid(False)
     for i, (tid, label, fam) in enumerate(present):
         for j, p in enumerate(GRID_PATTERNS):
@@ -140,7 +140,8 @@ def table_production(rows, macros):
         mx = max(meas) if meas else 0
         odd = sorted({(int(r["measured"]), r["source"]) for r in rs if r["measured"] and not is_pow2(int(r["measured"]))})
         src_short = {"regex-chunker": "regex", "pretokenizer-chunker": "regex", "added-tokens": "added",
-                     "unigram-rate": "Unigram", "wordpiece-greedy": "greedy", "bpe-spectrum": "BPE"}
+                     "unigram-rate": "Unigram", "wordpiece-greedy": "greedy", "bpe-spectrum": "BPE",
+                     "bpe-nonmonotone-greedy": "out-of-order merges"}
         oddtxt = ", ".join("%d" % m for m in sorted({m for m, _ in odd}))
         if odd:
             oddtxt += " (%s)" % ", ".join(sorted({src_short.get(s, s) for _, s in odd}))
@@ -160,6 +161,7 @@ def table_production(rows, macros):
     macros["ProdBPENonPow"] = str(sum(1 for r in bpe_rows if not is_pow2(int(r["measured"]))))
     macros["ProdBPECounters"] = fmt_int(sum(1 for r in bpe_rows if int(r["measured"]) > 1))
     macros["ProdMaxBPE"] = str(max(int(r["measured"]) for r in bpe_rows))
+    macros["ProdNonMonoRows"] = str(sum(1 for r in rows if r["source"] == "bpe-nonmonotone-greedy"))
 
 
 def table_production_full(rows):
@@ -215,12 +217,13 @@ def fig_probe(rows, mrows, macros):
     patterns = [p for p in [" ", "a", "-", "0", "!"] if any(k[1] == repr(p) for k in acc)]
     ms = sorted({k[3] for k in acc})
     n = len(patterns)
-    fig, axes = plt.subplots(1, n, figsize=(7.16, 1.85), sharey=True)
-    if n == 1:
-        axes = [axes]
+    fig, axs = plt.subplots(2, 3, figsize=(5.9, 3.5), sharey=True)
+    axes = list(axs.flat)[:n]
     xs = list(range(len(ms)))
     err = []
+    handles = {}
     for ax, p in zip(axes, patterns):
+        Ms = []
         for k, (mid, lab, col) in enumerate(models):
             keys = [(mid, repr(p), PROBE_LAYER, m) for m in ms]
             if not all(key in acc for key in keys):
@@ -228,18 +231,29 @@ def fig_probe(rows, mrows, macros):
             ys = [acc[key][0] for key in keys]
             pred = [acc[key][2] for key in keys]
             M = acc[keys[0]][3]
-            off = -0.13 if k == 0 else 0.13
+            Ms.append("%s %d" % ("GPT-2" if mid == "gpt2" else "Pythia", M))
+            off = -0.15 if k == 0 else 0.15
             ax.plot([x + off for x in xs], pred, linestyle="none", marker="_", markersize=7, color=col, mew=1.6)
-            ax.plot([x + off for x in xs], ys, linestyle="none", marker="o", markersize=3.2, color=col,
-                    markeredgecolor="white", markeredgewidth=0.4, label="%s (M=%d)" % (lab, M))
+            h = ax.plot([x + off for x in xs], ys, linestyle="none", marker="o", markersize=3.4, color=col,
+                        markeredgecolor="white", markeredgewidth=0.4)[0]
+            handles[lab] = h
             err.extend(abs(a - b) for a, b in zip(ys, pred))
-        ax.set_title("pattern '%s'" % ("space" if p == " " else p), fontsize=7.5)
+        ax.set_title("'%s'   (M: %s)" % ("space" if p == " " else p, ", ".join(Ms)), fontsize=7)
         ax.set_xticks(xs)
-        ax.set_xticklabels([str(m) for m in ms], fontsize=5.8)
-        ax.set_xlabel("modulus m", fontsize=7)
+        ax.set_xticklabels([str(m) for m in ms], fontsize=5.6)
         ax.set_ylim(-0.03, 1.05)
-        ax.legend(loc="upper right", fontsize=5.8, handletextpad=0.2, borderaxespad=0.1)
-    axes[0].set_ylabel("probe accuracy")
+    for ax in axs[1]:
+        ax.set_xlabel("modulus m", fontsize=7)
+    leg = list(axs.flat)[-1]
+    leg.axis("off")
+    from matplotlib.lines import Line2D
+    hs = [Line2D([], [], color=BLUE, marker="o", linestyle="none", markersize=4, label="GPT-2, probe"),
+          Line2D([], [], color=BLUE, marker="_", linestyle="none", markersize=8, mew=1.6, label="GPT-2, gcd(m,M)/m"),
+          Line2D([], [], color=ORANGE, marker="o", linestyle="none", markersize=4, label="Pythia-160m, probe"),
+          Line2D([], [], color=ORANGE, marker="_", linestyle="none", markersize=8, mew=1.6, label="Pythia-160m, gcd(m,M)/m")]
+    leg.legend(handles=hs, loc="center", fontsize=6.8, frameon=False)
+    axs[0][0].set_ylabel("probe accuracy")
+    axs[1][0].set_ylabel("probe accuracy")
     fig.savefig(os.path.join(OUT, "fig_probe.pdf"))
     plt.close(fig)
     if err:
@@ -263,7 +277,7 @@ def fig_probe_layers(rows):
     n = len(keys)
     cols = min(5, n)
     nrows = (n + cols - 1) // cols
-    fig, axes = plt.subplots(nrows, cols, figsize=(7.0, 1.55 * nrows + 0.3), squeeze=False)
+    fig, axes = plt.subplots(nrows, cols, figsize=(6.3, 1.55 * nrows + 0.3), squeeze=False)
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("div", ["#ec4647", "#efefef", "#257de0"])
     for ax, (mod, pat) in zip(axes.flat, keys):
@@ -303,7 +317,7 @@ def table_train(rows):
         ood = sum(float(r["acc_ood"]) for r in g) / len(g)
         pred = float(g[0]["predicted_ood"])
         target = ("$n\\bmod %d$" % m) if task == "run-residue" else "$|w|\\bmod 2$"
-        lines.append(r"%s & %s & %.2f & %.2f & %.2f \\" % (tok.replace("{", "\\{").replace("}", "\\}"), target, idm, ood, pred))
+        lines.append(r"%s & %s & %.2f & %.2f & %.2f \\" % (disp(tok, latex=True), target, idm, ood, pred))
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     with open(os.path.join(OUT, "tab_train.tex"), "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -317,6 +331,15 @@ def train_numbers(rows, macros):
     def mean(tok):
         v = [float(r["acc_ood"]) for r in par if r["tokenizer"] == tok]
         return "%.2f" % (sum(v) / len(v)) if v else "nan"
+    run = [r for r in rows if r["task"] == "run-residue"]
+    def cell(tok_prefix, ms):
+        v = [float(r["acc_ood"]) for r in run if r["tokenizer"].startswith(tok_prefix) and int(r["m"]) in ms]
+        return "%.2f" % (sum(v) / len(v)) if v else "nan"
+    macros["TrainBPEExposed"] = cell("BPE", (2, 4, 8))
+    macros["TrainGreedySixExposed"] = cell("greedy {a..", (2, 3, 6))
+    macros["TrainGreedyThreeModThree"] = cell("greedy {a,aaa}", (3,))
+    idv = [float(r["acc_id"]) for r in run if r["tokenizer"].startswith("greedy {a,aaa}") and int(r["m"]) == 3]
+    macros["TrainGreedyThreeModThreeID"] = "%.2f" % (sum(idv) / len(idv)) if idv else "nan"
     macros["TrainParityGreedy"] = mean("greedy all bigrams")
     macros["TrainParityBPE"] = mean("BPE all bigrams")
     macros["TrainParityChars"] = mean("chars")
@@ -343,6 +366,19 @@ def semantics_numbers(macros):
     macros["SemMismatches"] = str(sum(v["mismatches"] for v in d.values()))
 
 
+TOK_DISPLAY = {"greedy {a..a^6} (M=6)": ("greedy {a,...,a$^6$} (M=6)", r"greedy $\{a,\dots,a^6\}$ ($M=6$)"),
+               "greedy {a,aaa} (M=3)": ("greedy {a,aaa} (M=3)", r"greedy $\{a,aaa\}$ ($M=3$)"),
+               "BPE doubling (M=8)": ("BPE doubling (M=8)", r"BPE doubling ($M=8$)"),
+               "chars (M=1)": ("chars (M=1)", r"characters ($M=1$)"),
+               "chars": ("chars", "characters"),
+               "BPE all bigrams": ("BPE all bigrams", "BPE, all bigrams"),
+               "greedy all bigrams": ("greedy all bigrams", "greedy, all bigrams")}
+
+
+def disp(name, latex=False):
+    return TOK_DISPLAY.get(name, (name, name))[1 if latex else 0]
+
+
 # ---------------------------------------------------------------- Fig. 4
 def fig_train(rows, macros):
     run = [r for r in rows if r["task"] == "run-residue"]
@@ -352,7 +388,7 @@ def fig_train(rows, macros):
         if r["tokenizer"] not in toks:
             toks.append(r["tokenizer"])
     ms = sorted({int(r["m"]) for r in run})
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 1.9), gridspec_kw=dict(width_ratios=[3.2, 1.0]))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(5.9, 2.2), gridspec_kw=dict(width_ratios=[3.2, 1.1]))
     width = 0.8 / max(1, len(toks))
     colors = [INK2, BLUE, ORANGE, AQUA]
     for k, t in enumerate(toks):
@@ -362,7 +398,7 @@ def fig_train(rows, macros):
             means.append(sum(vals) / len(vals))
             preds.append(float(next(r["predicted_ood"] for r in run if r["tokenizer"] == t and int(r["m"]) == m)))
         xs = [i + (k - (len(toks) - 1) / 2) * width for i in range(len(ms))]
-        ax1.bar(xs, means, width * 0.92, color=colors[k % 4], label=t, linewidth=0)
+        ax1.bar(xs, means, width * 0.92, color=colors[k % 4], label=disp(t), linewidth=0)
         ax1.plot(xs, preds, linestyle="none", marker="_", color=INK, markersize=6, mew=1.2)
     ax1.set_xticks(range(len(ms)))
     ax1.set_xticklabels(["n mod %d" % m for m in ms])
@@ -443,8 +479,9 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "ProdAgree", "ProdTokenizers", "ProdBPEPairs", "ProdBPENonPow", "ProdBPECounters", "ProdMaxBPE",
             "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbeGptDashThree",
             "ProbeGptDashThirtytwo", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
-            "TrainParityChars", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
-            "NonMonoLlama", "MonoListsClean", "MonoListsAll"]
+            "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
+            "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
+            "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows"]
 
 
 def write_macros(macros):

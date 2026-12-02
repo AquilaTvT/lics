@@ -1,1 +1,34 @@
-% placeholder until E4 finishes
+\begin{table}[t]
+\centering
+\small
+\caption{E4: mean accuracy over three seeds, in distribution ($n\le 96$) and under extrapolation ($97\le n\le 384$), with the prediction $\gcd(m,M)/m$.}\label{tab:train}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+tokenizer & target & in distr. & extrapol. & predicted \\
+\midrule
+characters ($M=1$) & $n\bmod 2$ & 0.67 & 0.49 & 0.50 \\
+characters ($M=1$) & $n\bmod 3$ & 0.55 & 0.33 & 0.33 \\
+characters ($M=1$) & $n\bmod 4$ & 0.51 & 0.24 & 0.25 \\
+characters ($M=1$) & $n\bmod 6$ & 0.46 & 0.17 & 0.17 \\
+characters ($M=1$) & $n\bmod 8$ & 0.43 & 0.13 & 0.12 \\
+BPE doubling ($M=8$) & $n\bmod 2$ & 1.00 & 1.00 & 1.00 \\
+BPE doubling ($M=8$) & $n\bmod 3$ & 1.00 & 0.37 & 0.33 \\
+BPE doubling ($M=8$) & $n\bmod 4$ & 1.00 & 1.00 & 1.00 \\
+BPE doubling ($M=8$) & $n\bmod 6$ & 1.00 & 0.36 & 0.33 \\
+BPE doubling ($M=8$) & $n\bmod 8$ & 1.00 & 1.00 & 1.00 \\
+greedy $\{a,aaa\}$ ($M=3$) & $n\bmod 2$ & 0.98 & 0.48 & 0.50 \\
+greedy $\{a,aaa\}$ ($M=3$) & $n\bmod 3$ & 1.00 & 0.81 & 1.00 \\
+greedy $\{a,aaa\}$ ($M=3$) & $n\bmod 4$ & 0.97 & 0.23 & 0.25 \\
+greedy $\{a,aaa\}$ ($M=3$) & $n\bmod 6$ & 0.98 & 0.41 & 0.50 \\
+greedy $\{a,aaa\}$ ($M=3$) & $n\bmod 8$ & 0.98 & 0.12 & 0.12 \\
+greedy $\{a,\dots,a^6\}$ ($M=6$) & $n\bmod 2$ & 1.00 & 1.00 & 1.00 \\
+greedy $\{a,\dots,a^6\}$ ($M=6$) & $n\bmod 3$ & 1.00 & 1.00 & 1.00 \\
+greedy $\{a,\dots,a^6\}$ ($M=6$) & $n\bmod 4$ & 1.00 & 0.52 & 0.50 \\
+greedy $\{a,\dots,a^6\}$ ($M=6$) & $n\bmod 6$ & 1.00 & 1.00 & 1.00 \\
+greedy $\{a,\dots,a^6\}$ ($M=6$) & $n\bmod 8$ & 1.00 & 0.27 & 0.25 \\
+characters & $|w|\bmod 2$ & 0.51 & 0.50 & 0.50 \\
+BPE, all bigrams & $|w|\bmod 2$ & 0.56 & 0.48 & 0.50 \\
+greedy, all bigrams & $|w|\bmod 2$ & 1.00 & 1.00 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}

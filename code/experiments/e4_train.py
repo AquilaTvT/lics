@@ -202,7 +202,7 @@ def main():
             pred = 1.0 if name.startswith("greedy") else 0.5
             rows.append(["length-parity", name, sd, 2, res["id"][0], res["ood"][0], pred])
             print("parity %-22s seed %d  id %.2f ood %.2f (%.0fs)" % (name, sd, res["id"][0], res["ood"][0], time.time() - t0), flush=True)
-    with open(os.path.join(DATA, "e4_train.csv"), "w", newline="") as f:
+    with open(os.path.join(DATA, "e4_train%s.csv" % ("_quick" if args.quick else "")), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["task", "tokenizer", "seed", "m", "acc_id", "acc_ood", "predicted_ood"])
         w.writerows(rows)

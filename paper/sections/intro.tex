@@ -5,8 +5,8 @@ over a one-letter alphabet. Give it the same input after a tokenizer has paired
 adjacent letters from the left, and it suffices to inspect the last token. Which
 distinctions can the segmentation itself make available? This question arises
 whenever a model is characterised over tokens and its input is supplied as text.
-For example, strictly masked unique hard-attention transformers without position
-embeddings recognise exactly the star-free token languages~\cite{yang2024masked}.
+On nonempty inputs, for example, strictly masked unique hard-attention transformers
+without position embeddings recognise exactly the star-free token languages~\cite{yang2024masked}.
 
 Consider the BPE schedule that first merges $\tok{a}\cdot\tok{a}$ and then
 $\tok{aa}\cdot\tok{aa}$. The tokenization of $a^n$ consists of
@@ -79,11 +79,15 @@ copies precede a position within a run, modulo the spectrum entry for its
 pattern.
 \end{headline}
 
-By \cref{cor:comparison}, $\SF^{\tk_S}\subseteq\SF^{\tk_T}$ holds exactly when $M_S(\rho)$ divides
+Thus $\SF^{\tk_S}\subseteq\SF^{\tk_T}$ holds exactly when $M_S(\rho)$ divides
 $M_T(\rho)$ for every primitive pattern. If divisibility fails, the words
-$\rho^n$ already witness the difference. The comparison requires only the two
-spectra. Even when a particular run exposes parity, no such schedule exposes
-the parity of arbitrary word lengths over an alphabet of at least two letters.
+$\rho^n$ already witness the difference. For a schedule with total target
+spelling length $N$, we compute its spectrum in $O(N\log(2+N))$ time.
+The converse is
+constructive: prescribe a modulus on each of finitely many primitive rotation
+classes, and a single pair-rank schedule realises those powers of two with
+no other entries. Each doubling costs exactly one self-merge
+(\cref{cor:comparison,thm:realisation}).
 
 The algebraic upper bound starts with the pending token in a single merge
 pass. Every input token sends this register to one of at most two states.
@@ -101,13 +105,15 @@ Finite prefix codes already yield a sharp separation. Pin's theorem on the
 syntactic monoids of code stars~\cite{pin1978code} implies that every finite
 monoid divides the syntactic monoid of some greedy preimage of a star-free
 language. Indeed, greedily reading a concatenation of codewords recovers
-those codewords, so the token test need only insist that every token belongs
-to the code. A binary code of Sch\"utzenberger gives an
-$\mathrm{NC}^1$-complete preimage with eight vocabulary tokens.
-No BPE schedule with a star-free readout can recognise such a language.
-In \cref{thm:universal} we also give a direct buffer construction for a
-different readout: a test on the last two tokens suffices. We check its
-\AfiveTokens{}-token instance for $A_5$ in \cref{sec:exhaustive}.
+those codewords. In fact one can make a single end-marker token report
+whether the code parser ended at a boundary. Sch\"utzenberger's binary code
+already gives an $\mathrm{NC}^1$-complete preimage on eight vocabulary tokens
+with a test on the final token (\cref{thm:universal}). For comparison we trace
+a prescribed pair of generators of $A_5$ directly in the greedy buffer and
+check its five-state action in \cref{sec:exhaustive}. The same prefix-code argument
+locates the boundary of the BPE result. If an early rule can use a token
+produced at a later rank, a priority list of unequal pairs can already simulate
+the code on a fixed character encoding.
 
 \subparagraph*{Evidence.}
 We compare the spectrum with explicit transition monoids for all \EoneLists{}
@@ -119,10 +125,12 @@ these stages match the measured signature periods in all \ProdPairs{} cases
 and small models trained from scratch expose these distinctions to a readout.
 
 \subparagraph*{Related work.}
-Berglund and van der Merwe formalised BPE and studied its incremental and
-streaming evaluation~\cite{berglund2023formalizing}. Subsequent constructions
-compile tokenization into finite automata and
-transducers~\cite{berglund2024dfa,cognetta2024fst}.
+Berglund and van der Merwe formalised incremental and streaming
+BPE~\cite{berglund2023formalizing}. Later constructions recognise canonical
+token sequences and compute them by finite-state
+transduction~\cite{berglund2024dfa,cognetta2024fst}. Geng et
+al.~\cite{geng2024inverse} distinguish all token sequences spelling a text
+from the one selected by the tokenizer.
 Nidh\"ogg analyses boundary displacement under prepending and gives the unary
 doubling example used in \cref{fig:teaser}~\cite[Appendix~D]{nidhogg2026ripple}.
 On single-pair dictionaries in which every producer precedes every consumer,
@@ -132,14 +140,17 @@ $t\mid t$ exactly when arbitrarily long powers tile by $t$. This condition
 decides whether prepending can displace covering spans arbitrarily far.
 Our spectrum records the order at each primitive pattern and determines the
 entire star-free inverse-image class, including for passes with several splits
-of one target. For arbitrary rational functions given by
-bimachines, deciding aperiodicity is PSPACE-complete~\cite{filiot2016aperiodicity}.
-Our algorithm exploits the ordered passes and runs in polynomial time when
-token spellings are part of the input. Continuity under inverse images of
-regular-language varieties is studied in~\cite{reutenauer1995,cadilhac2017continuity}.
+of one target. Reutenauer and Sch\"utzenberger characterised aperiodic
+transductions by divisibility of language periods under inverse
+images~\cite{reutenauer1995}. Cadilhac, Carton and Paperman studied which
+varieties a rational function preserves under inverse images~\cite{cadilhac2017continuity}.
+Deciding whether an arbitrary bimachine has an equivalent aperiodic bimachine
+is PSPACE-complete~\cite{filiot2016aperiodicity}. Here the ordered passes
+allow us to compute the spectrum directly from the spelled-out schedule.
 
-Token-level expressivity has been characterised by logics and circuit
-classes~\cite{hahn2020theoretical,chiang2023tighter,yang2024masked,yang2024counting,li2025fixed,strobl2024survey}.
+On token sequences, restrictions on attention and precision give different
+expressivity bounds~\cite{hahn2020theoretical,chiang2023tighter,yang2024counting,strobl2024survey}
+and, for particular models, exact logical characterisations~\cite{yang2024masked,li2025fixed}.
 Liu et al.~\cite{liu2023shortcuts} use finite semigroup decompositions to
 study how transformers simulate automata. Here the group action takes place
 during segmentation. Other work studies tokenizers as stochastic maps,

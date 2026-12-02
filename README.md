@@ -4,7 +4,10 @@ An ordered BPE schedule has a finite spectrum of primitive patterns and dyadic m
 It determines every nontrivial maximal subgroup of the minimal transducer and which
 character languages a star-free token readout recognises. Pointwise divisibility
 of the moduli decides inclusion between the language classes of two schedules.
-Greedy longest match can encode any finite permutation action.
+Every finite spectrum can also be realised by a fresh-target pair-rank schedule.
+The construction attains the minimum number of self-merges and the minimum
+possible maximum token length. Under greedy longest match a last-token test
+can already have an NC¹-complete character preimage.
 
 | deliverable | file |
 |---|---|

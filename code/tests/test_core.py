@@ -1,14 +1,17 @@
 """Unit tests for the core library.  Run with:  python -m pytest -q code/tests"""
 import random
+from itertools import product
 
 import pytest
 
 from tokcount import DEFAULT_SEED
-from tokcount.bpe import BPE, BPEStream
+from tokcount.bpe import BPE, BPEStream, Step, binary_priority_code
 from tokcount.maxmatch import MaxMatch, block_action, permutation_vocabulary
 from tokcount.monoid import generate, is_aperiodic, nontrivial_groups
-from tokcount.spectrum import bpe_spectrum, chain_index, predicted_run_modulus, steady_state
+from tokcount.spectrum import (bpe_spectrum, chain_index, predicted_run_modulus,
+                               productive_normal_form, productive_spectrum, steady_state, synthesize_spectrum)
 from tokcount.transducer import minimal, run
+from tokcount.words import canonical_pattern
 
 
 def random_schedule(rng, alphabet="ab", k=6, p_self=0.35, max_len=10):
@@ -78,6 +81,61 @@ def test_predicted_modulus_for_powers():
     assert predicted_run_modulus(spec, "aa") == 8
     assert predicted_run_modulus(spec, "aaaaaa") == 8
     assert predicted_run_modulus(spec, "b") == 1
+
+
+def test_realise_every_small_binary_spectrum():
+    patterns = ("a", "b", "ab", "aab", "abb")
+    for moduli in product((1, 2, 4), repeat=len(patterns)):
+        profile = dict(zip(patterns, moduli))
+        schedule = synthesize_spectrum("ab", profile)
+        active = {p: m for p, m in profile.items() if m > 1}
+        assert productive_spectrum(schedule) == bpe_spectrum(schedule) == active
+        available = set("ab")
+        for step in schedule.steps:
+            (x, y), = step.pairs
+            assert x in available and y in available and step.target not in available
+            available.add(step.target)
+        self_passes = sum(step.is_self_merge for step in schedule.steps)
+        assert self_passes == sum(m.bit_length() - 1 for m in active.values())
+        assert len(schedule.steps) - self_passes <= sum(len(p) - 1 for p in active)
+        assert schedule.max_token_length == max([1] + [len(p) * m for p, m in active.items()])
+        for token in available:
+            assert schedule.encode_reference(token) == [token]
+
+
+@pytest.mark.parametrize("profile", [{"aa": 2}, {"ba": 2}, {"c": 2}, {"": 2},
+                                     {"ab": 3}, {"ab": 0}, {"ab": True}])
+def test_synthesis_rejects_invalid_profiles(profile):
+    with pytest.raises(ValueError):
+        synthesize_spectrum("ab", profile)
+
+
+def test_productive_pairs_recover_outputs_and_spectrum():
+    rng = random.Random(DEFAULT_SEED + 6)
+    words = ["".join(w) for size in range(7) for w in product("ab", repeat=size)]
+    for _ in range(80):
+        vocab, steps = ["a", "b"], []
+        for _ in range(12):
+            target = rng.choice(vocab) + rng.choice(vocab)
+            if len(target) > 12:
+                continue
+            splits = [(target[:i], target[i:]) for i in range(1, len(target))
+                      if target[:i] in vocab and target[i:] in vocab]
+            steps.append(Step(target, frozenset(rng.sample(splits, rng.randint(1, len(splits))))))
+            if target not in vocab:
+                vocab.append(target)
+        original = BPE(("a", "b"), steps)
+        normal = productive_normal_form(original)
+        assert len(normal.steps) == len(normal.vocab) - 2
+        assert all(original.encode(w) == normal.encode_reference(w) for w in words + vocab)
+        profile = {}
+        for step in normal.steps:
+            (x, y), = step.pairs
+            assert original.encode(step.target) == [step.target]
+            if x == y:
+                pattern, _ = canonical_pattern(x)
+                profile[pattern] = 2 * profile.get(pattern, 1)
+        assert profile == bpe_spectrum(original) == productive_spectrum(original)
 
 
 def test_maxmatch_stream_matches_batch():
@@ -188,3 +246,37 @@ def test_binary_prefix_code_generator_blocks():
             for padding in range(5):
                 tokens = tokenizer.encode(word + "x" * padding)
                 assert all(t in code for t in tokens) == ((successor + padding) % 5 == 0)
+                prefixed = tokenizer.encode("xxxxx" + word + "x" * padding)
+                assert (prefixed[-1] in code) == ((successor + padding) % 5 == 0)
+
+
+def test_greedy_readout_at_a_code_boundary():
+    code = {"a", "ba", "bba", "bbb"}
+    tokenizer = MaxMatch(code | {"b#", "bb#"}, "ab#")
+    marked = code | {"#", "b#", "bb#"}
+    encoding, merges = binary_priority_code(marked)
+    priority = BPE.from_merges("01", merges)
+
+    def encode_letters(word):
+        return "".join(encoding[a] for a in word)
+
+    for size in range(9):
+        for letters in product("ab", repeat=size):
+            word = "".join(letters)
+            # This complete prefix code returns to its root on a or every third b.
+            trailing_b = len(word) - len(word.rstrip("b"))
+            assert (tokenizer.encode(word + "#")[-1] == "#") == (trailing_b % 3 == 0)
+            coded = encode_letters(word + "#")
+            tokens = priority.encode_reference(coded)
+            assert tokens == [encode_letters(t) for t in tokenizer.encode(word + "#")]
+            assert (tokens[-1] == encoding["#"]) == (trailing_b % 3 == 0)
+    # On this same rule list a single sweep runs the extension rules too early.
+    assert priority.encode(encoding["#"]) != [encoding["#"]]
+    assert all(left != right for left, right in merges)
+    available, missing = set(priority.alphabet), []
+    for left, right in merges:
+        missing.extend(token for token in (left, right) if token not in available)
+        available.add(left + right)
+    assert missing == ["01"]
+    restored = BPE.from_merges("01", merges[-1:] + merges[:-1])
+    assert productive_spectrum(restored) == {}

@@ -1,4 +1,4 @@
-"""E4: the tokenizer decides what a small transformer can learn to count.
+"""E4: residue and parity accuracy under different tokenizers.
 
 Two tasks, each trained from scratch under several tokenizers (3 seeds each):
 
@@ -9,9 +9,9 @@ Two tasks, each trained from scratch under several tokenizers (3 seeds each):
 (b) global parity: input a random word over {a,b} of length n, predict n mod 2.
     Train n in [1, 96], test n in [97, 384].  Tokenizers: characters, a BPE
     schedule containing all bigrams and their doublings, and greedy longest match
-    with all bigrams.  By the corollary on transformers no BPE schedule exposes
-    length parity; greedy bigram matching does (the last token is a single letter
-    exactly when |w| is odd).
+    with all bigrams.  No star-free readout of an ordered BPE schedule recognises
+    binary length parity on all words. With greedy bigram matching, the last
+    token of a nonempty word is a single letter exactly when its length is odd.
 
 Model: causal transformer, 2 layers, width 64, 4 heads, clipped relative position
 bias (|i-j| <= 16), readout from the last position.

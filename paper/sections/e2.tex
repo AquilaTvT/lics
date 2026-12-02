@@ -1,8 +1,9 @@
 We took the four OpenAI vocabularies distributed with \texttt{tiktoken}~\cite{tiktoken}
 and eleven tokenizers of open models from the Hugging Face hub: GPT-2, Pythia
 (GPT-NeoX)~\cite{biderman2023pythia}, Phi-2, Qwen2.5, OLMo-2, SmolLM2, Mistral and
-Llama-2 (all BPE), BERT (WordPiece)~\cite{devlin2019bert}, and T5 and XLM-R
-(Unigram)~\cite{raffel2020t5,conneau2020xlmr}. This selection covers token-rank and pair-rank BPE, two converted merge lists,
+Llama-2 (all BPE), BERT~\cite{devlin2019bert} (WordPiece), and
+T5~\cite{raffel2020t5} and XLM-R~\cite{conneau2020xlmr}
+(both Unigram in the released tokenizers). This selection covers token-rank and pair-rank BPE, two converted merge lists,
 greedy continuation pieces and scored segmentation. It includes encodings with
 different whitespace and digit rules. We use all 94 non-space printable ASCII
 characters, three whitespace characters and ten short strings including
@@ -11,19 +12,18 @@ beyond single-character runs.
 
 \subparagraph*{Measured modulus.} We encode $\tok{x}\rho^n\tok{x}$ for
 $1300\le n<2000$. For BERT we lift the 100-character word limit and use
-$200\le n<500$ to measure the underlying WordPiece algorithm. We compress
-the longest periodic stretch of each token sequence to one period, retaining
-its prefix and suffix. The measured modulus is the least positive shift below
-half the window width for which these signatures agree at every overlapping
-length. Compression discards the number of repeated blocks. The uncompressed
-tokens of a spelling-preserving tokenizer determine the entire input.
+$200\le n<500$ to measure the underlying WordPiece algorithm. Each signature
+retains the tokens on either side of the longest periodic stretch and one copy
+of its period. The measured modulus is the least positive shift below half
+the window width for which the signatures agree at every overlapping length.
 
 \subparagraph*{Prediction.} On a separate run of 600 copies we apply the
 normaliser and pre-tokenizer to locate the interior chunk boundaries. A
 bounded cut contributes its own period in copies of the pattern, as with the
 three-digit rule. For an unbroken run inside a BPE chunk, write the mapped
 pattern as a $k$th power of a primitive word conjugate to $\sigma$. The
-prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$. Other branches use the
+prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking this
+necklace through the merge passes. Other branches use the
 period of greedy matching over added tokens or WordPiece continuation pieces,
 or the span of a minimum-cost-per-character cycle for Unigram. The last
 quantity is a predictor of the chosen segmentation. An optimal cycle alone
@@ -49,7 +49,7 @@ was \ProdMaxBPE{}, for Pythia's hyphens. The remaining \ProdOtherPairs{} predict
 Unigram cycles, \ProdChunkPairs{} chunk-boundary periods, \ProdWordpiecePairs{}
 WordPiece runs, \ProdNonMonoRows{} cases with out-of-order merges,
 \ProdRemovedPairs{} removed runs and \ProdAddedPairs{} added-token cases.
-Digit chunking produced modulus three for GPT-4, GPT-4o and OLMo-2. The
+Digit chunking produced modulus three for cl100k, o200k and OLMo-2. The
 whitespace added tokens of Pythia and Phi-2 gave moduli 9, 24 and 31.
 These sources matter even when the deployed system is described as using BPE.
 
@@ -58,7 +58,8 @@ These sources matter even when the deployed system is described as using BPE.
 \caption{Signature periods $p$ measured on 107 patterns per tokenizer.
 Matched/tested counts the pairs for which the predictor and measurement agree.
 The next two columns count patterns with $p>1$ and give the largest observed period.
-The last column identifies the source assigned by the predictor.}
+The last column lists periods that are not powers of two and the source
+assigned to them by the predictor.}
 \label{tab:production}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -72,6 +73,6 @@ The last column identifies the source assigned by the predictor.}
 whitespace (sp and nl denote space and newline), letters, a digit,
 punctuation and two-letter words. The row labels identify the tokenizer's
 segmentation algorithm. A period can also arise before segmentation, as
-with GPT-4's three-digit chunks or Pythia's added space token.}
+with cl100k's three-digit chunks or Pythia's added space token.}
 \label{fig:production}
 \end{figure}

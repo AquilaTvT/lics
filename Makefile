@@ -5,6 +5,14 @@
 #   make pdf       paper (main.pdf), paper + appendix (submission.pdf), supplement, notes
 #   make release   code + data bundle in release/
 PY ?= python3
+PAPER_ENGINE ?= $(if $(shell command -v latexmk),latexmk,tectonic)
+ifeq ($(PAPER_ENGINE),tectonic)
+PDFLATEX = tectonic --keep-intermediates --keep-logs $(TECTONIC_FLAGS)
+XELATEX = $(PDFLATEX)
+else
+PDFLATEX = latexmk -pdf -interaction=nonstopmode -halt-on-error
+XELATEX = latexmk -xelatex -interaction=nonstopmode -halt-on-error
+endif
 
 .PHONY: all test data figures pdf release clean
 
@@ -28,12 +36,12 @@ figures:
 	cp code/figures/out/* supplement/generated/
 
 pdf: figures
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-	cd supplement && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error submission.tex
-	cd docs && latexmk -xelatex -interaction=nonstopmode -halt-on-error process.tex
-	cd docs && latexmk -xelatex -interaction=nonstopmode -halt-on-error nextsteps.tex
+	cd paper && $(PDFLATEX) main.tex
+	cd supplement && $(PDFLATEX) supplement.tex
+	cd paper && $(PDFLATEX) main.tex
+	cd paper && $(PDFLATEX) submission.tex
+	cd docs && $(XELATEX) process.tex
+	cd docs && $(XELATEX) nextsteps.tex
 
 release: figures
 	$(PY) code/tools/make_release.py

@@ -66,21 +66,25 @@
 \maketitle
 
 \begin{abstract}
-Which character languages can a star-free recogniser distinguish after byte-pair
-encoding (BPE)? We associate a finite spectrum with each ordered merge schedule.
-It records the primitive patterns whose long runs undergo repeated pairing and
-the power of two up to which the schedule counts their copies. We prove that this
-spectrum determines both the nontrivial maximal subgroups of the minimal
-transducer and the character languages visible to the recogniser. Each rotation of a spectrum pattern contributes one cyclic group of its recorded order. The languages are exactly those definable in first-order logic with
-order and predicates for positions within runs, taken modulo the corresponding
-spectrum entries. In particular, one schedule preserves every distinction visible
-through another exactly when the corresponding moduli divide pointwise. Both
-spectra can be computed in time polynomial in the explicitly spelled schedules.
-A classical binary prefix code gives the contrasting case for greedy longest
-match: with eight vocabulary tokens, a star-free readout recognises an
-$\mathrm{NC}^1$-complete character language. On fifteen tokenizers, predictions that account for
-preprocessing and segmentation agree with the measured periods on all
-\ProdPairs{} tokenizer--pattern pairs in the tested windows.
+Byte-pair encoding can expose the parity of a run to a star-free recogniser.
+We characterise the character languages such a recogniser can define after an
+ordered merge schedule. Its finite \emph{spectrum} lists the primitive patterns
+that the schedule counts and assigns each a modulus $M$, a power of two.
+The languages are exactly those definable in first-order logic with order and
+predicates for the number of consecutive pattern copies preceding a position,
+taken modulo $M$. In the transition monoid of the minimal transducer, each
+rotation of the pattern gives one cyclic group of order $M$. These are all the
+nontrivial maximal subgroups.
+
+For total target spelling length $N$, we compute the spectrum in
+$O(N\log(2+N))$ time. Pointwise divisibility decides inclusion between the
+language classes. Conversely, we construct a schedule for any prescribed finite
+spectrum, minimising both the number of self-merges and the maximum token length.
+Even over two letters, moving one rule to the end of a list without self-pairs
+can let a priority-queue tokenizer simulate a prefix code and
+recognise an $\mathrm{NC}^1$-complete language by testing the last token.
+Across fifteen production tokenizers, predictions that account for preprocessing
+and segmentation agree with all \ProdPairs{} measured periods in the tested windows.
 \end{abstract}
 
 \input{sections/intro.tex}
@@ -104,15 +108,15 @@ periodic inputs in deployed tokenizers and in two model experiments.
 \subsection{Length extrapolation under four segmentation rules}\label{sec:train}
 \input{sections/e4.tex}
 
-\section{Conclusion and open problems}\label{sec:conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
-For an ordered BPE schedule, the spectrum determines which modular distinctions a
-star-free token language can make on characters. It distinguishes, for example,
-a schedule that exposes the parity of an $a$-run from one that exposes its length
-modulo four. Neither can expose the parity of arbitrary words over two letters.
-The greedy bigram vocabulary exposes length parity by leaving one
-unpaired letter on odd inputs. More generally, the permutation construction
-turns a test on the final tokens into a group computation.
+The spectrum classifies what a star-free recogniser can express through an
+ordered BPE schedule. It can also be used in reverse. A schedule can expose, for example,
+the length of an $a$-run modulo four and the number of $ab$ copies in a run
+modulo eight, with modulus one on every other primitive rotation class. These
+requirements need exactly five self-merges. No finite choice of patterns
+suffices for the parity of arbitrary words on two letters. Greedy matching
+with all bigrams exposes that parity in the length of the final token.
 
 The production measurements illustrate why the semantics of a merge schedule
 matter. All \ProdBPECounters{} nontrivial periods among the \ProdBPEPairs{}
@@ -121,12 +125,11 @@ greedy whitespace rule produced periods outside this family. A probe trained
 on the resulting tokens tests whether a representation makes a residue easy to
 read. Its accuracy depends on the readout and the distribution of lengths.
 
-Two questions follow from the classification. Which finite assignments of dyadic moduli to primitive patterns can be realised
-by a single fresh-target pair-rank schedule? And which groups
-occur when a priority-queue merge list may refer to operands created at a later
-rank? The first question concerns interference between patterns. The second
-asks which part of the classification survives without the cascade of ordered
-passes.
+The two production lists with forward references illustrate why the operand-order
+hypothesis matters. Moving a single producing rule to the end of an otherwise
+ordered list can give a priority-queue tokenizer the power to follow a prefix
+code. A test on its last token can then have any prescribed finite monoid as
+a divisor of its syntactic monoid, even though every rule merges unequal tokens.
 
 \bibliography{refs}
 

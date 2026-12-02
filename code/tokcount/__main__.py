@@ -15,7 +15,7 @@ import sys
 
 from . import DEFAULT_SEED, _AQUILA, __version__
 from .bpe import BPE
-from .spectrum import bpe_spectrum
+from .spectrum import productive_spectrum
 
 
 def _show(c: str) -> str:
@@ -48,7 +48,7 @@ def _aquila() -> None:
               ("aquila", "aquila"), ("aquilaaquila", "aquilaaquila")]
     bpe = BPE.from_merges("aquil", merges)
     print("aquila: %d merges, spectrum %s (patterns are stored as their least rotation)"
-          % (len(merges), bpe_spectrum(bpe)))
+          % (len(merges), productive_spectrum(bpe)))
     print("        default seed %d = %s" % (DEFAULT_SEED, "+".join(str(ord(c)) for c in _AQUILA)))
     print("        'aquila'*7 ->", bpe.encode("aquila" * 7))
 
@@ -72,7 +72,7 @@ def main(argv=None) -> int:
         ap.print_help()
         return 1
     bpe = _load(args)
-    spec = bpe_spectrum(bpe)
+    spec = productive_spectrum(bpe)
     print("steps: %d   live patterns: %d" % (len(bpe.steps), len(spec)))
     for rho, M in sorted(spec.items(), key=lambda kv: (-kv[1], kv[0]))[: args.top]:
         print("  %-24s modulus %d" % (_show(rho), M))

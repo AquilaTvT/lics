@@ -1,6 +1,6 @@
 """E3: what a pretrained language model knows about the length of a run.
 
-Inputs are  <random sentence> + " x" + rho * n  with n uniform in [N0, N0 + NV).
+Inputs are  <random sentence> + " x" + rho * n  with three prefixes per n in [N0, N0 + NV).
 We read the hidden state of the last token in every layer and fit a linear
 probe for n mod m (m in MODULI).  Train and test use disjoint values of n
 (70/30 split of the n-values), so the probe is evaluated on previously unseen lengths.
@@ -9,7 +9,7 @@ Prediction: if the model knows exactly what its tokenizer exposes,
 i.e. n mod M where M is the measured modulus of the tokenizer for this template,
 the reference accuracy is gcd(m, M) / m under uniform residues modulo lcm(m,M).
 
-Outputs: data/e3_probe.csv (model, pattern, layer, m, acc, baseline_tokens, predicted)
+Outputs: data/e3_probe.csv (model, pattern, layer, m, acc, acc_tokens_only, predicted, M)
          data/e3_moduli.csv (model, pattern, M)
 Usage:   python experiments/e3_probe.py [--quick]
 """
@@ -20,7 +20,10 @@ import os
 import random
 import sys
 import time
+from collections import defaultdict
+from itertools import product
 from math import gcd
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 import torch
@@ -36,6 +39,7 @@ PATTERNS = [" ", "a", "!", "0", "-"]
 MODULI = [2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 24, 32]
 N0, NV, PREFIXES = 64, 384, 3
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
+SCORE_COLUMNS = ["model", "pattern", "layer", "m", "acc", "acc_tokens_only", "predicted", "M"]
 
 WORDS = ("the river carried old maps past the quiet harbour while seven clerks argued about "
          "a missing ledger and the lamp above the door flickered twice before the bell rang "
@@ -91,6 +95,38 @@ def token_features(lasttoks, vocab_index):
     return X
 
 
+def completed_pairs(path, patterns):
+    """An interrupted older run can leave only part of the last group on disk."""
+    groups = defaultdict(list)
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            groups[row["model"], row["pattern"]].append(row)
+    grid = set(product(range(13), MODULI))
+    rows, mrows = [], []
+    for model, pattern in product(MODELS, map(repr, patterns)):
+        group = groups[model, pattern]
+        if len(group) != len(grid):
+            continue
+        try:
+            cells = {(int(r["layer"]), int(r["m"])) for r in group}
+            periods = {int(r["M"]) for r in group}
+            scores = [float(r[k]) for r in group for k in ("acc", "acc_tokens_only", "predicted")]
+        except (TypeError, ValueError):
+            continue
+        if cells == grid and len(periods) == 1 and min(periods) > 0 and all(0 <= x <= 1 for x in scores):
+            rows.extend([[r[k] for k in SCORE_COLUMNS] for r in group])
+            mrows.append([model, pattern, periods.pop()])
+    return rows, mrows
+
+
+def save_csv(path, columns, rows):
+    with NamedTemporaryFile("w", newline="", dir=os.path.dirname(path), delete=False) as f:
+        writer = csv.writer(f)
+        writer.writerow(columns)
+        writer.writerows(rows)
+    os.replace(f.name, path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -98,7 +134,6 @@ def main():
     ap.add_argument("--resume", action="store_true", help="keep finished (model, pattern) pairs of data/e3_probe.csv")
     args = ap.parse_args()
     torch.set_num_threads(int(os.environ.get("E3_THREADS", "2")))
-    from transformers import AutoModelForCausalLM, AutoTokenizer
     rng = random.Random(args.seed)
     nv = 96 if args.quick else NV
     patterns = PATTERNS[:2] if args.quick else PATTERNS
@@ -107,25 +142,21 @@ def main():
     out_probe = os.path.join(DATA, "e3_probe%s.csv" % suffix)
     out_moduli = os.path.join(DATA, "e3_moduli%s.csv" % suffix)
     rows, mrows = [], []
-    done = set()
     if args.resume and os.path.exists(out_probe):
-        with open(out_probe, newline="") as f:
-            for r in csv.DictReader(f):
-                rows.append([r["model"], r["pattern"], int(r["layer"]), int(r["m"]), float(r["acc"]),
-                             float(r["acc_tokens_only"]), float(r["predicted"]), int(r["M"])])
-                done.add((r["model"], r["pattern"]))
-        for (mname, pat) in sorted(done):
-            M = next(r[7] for r in rows if r[0] == mname and r[1] == pat)
-            mrows.append([mname, pat, M])
+        rows, mrows = completed_pairs(out_probe, patterns)
+    done = {(mname, pat) for mname, pat, _ in mrows}
     for mname, repo in MODELS.items():
-        tok = AutoTokenizer.from_pretrained(repo)
-        model = AutoModelForCausalLM.from_pretrained(repo, dtype=torch.float32).eval()
+        model = None
         for rho in patterns:
             # the random stream is advanced exactly as in an uninterrupted run
             ns = list(range(N0, N0 + nv))
             if (mname, repr(rho)) in done:
                 sentences(rng, len(ns) * PREFIXES)
                 continue
+            if model is None:
+                from transformers import AutoModelForCausalLM, AutoTokenizer
+                tok = AutoTokenizer.from_pretrained(repo)
+                model = AutoModelForCausalLM.from_pretrained(repo, dtype=torch.float32).eval()
             t0 = time.time()
             M = measured_template_modulus(tok, rho, "The bell rang.")
             mrows.append([mname, repr(rho), M])
@@ -150,14 +181,8 @@ def main():
                     acc = probe(X[~te, layer], y[~te], X[te, layer], y[te])
                     rows.append([mname, repr(rho), layer, m, acc, base, pred, M])
             print("%s %r M=%s done in %.0fs" % (mname, rho, M, time.time() - t0), flush=True)
-            with open(out_probe, "w", newline="") as f:
-                w = csv.writer(f)
-                w.writerow(["model", "pattern", "layer", "m", "acc", "acc_tokens_only", "predicted", "M"])
-                w.writerows(rows)
-    with open(out_moduli, "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["model", "pattern", "M"])
-        w.writerows(mrows)
+            save_csv(out_probe, SCORE_COLUMNS, rows)
+    save_csv(out_moduli, ["model", "pattern", "M"], mrows)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,29 @@ from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 Pair = Tuple[str, str]
 
 
+def binary_priority_code(code: Iterable[str]) -> Tuple[Dict[str, str], List[Pair]]:
+    """Return a binary character encoding and priority merges for a finite prefix code.
+
+    The seed pair (0,1) has lowest priority. Every higher rule extends a trie
+    prefix by one bit, starting with 01 + 1. The list has one forward reference.
+    """
+    code = sorted(set(code))
+    if not code or any(not word for word in code):
+        raise ValueError("the code must contain one or more nonempty words")
+    if any(b.startswith(a) for a, b in zip(code, code[1:])):
+        raise ValueError("codewords must be prefix-free")
+    letters = sorted({char for word in code for char in word})
+    width = max(1, (len(letters) - 1).bit_length())
+    encoding = {char: "011" + format(i, f"0{width}b") for i, char in enumerate(letters)}
+    prefixes = set()
+    for word in code:
+        encoded = "".join(encoding[char] for char in word)
+        prefixes.update(encoded[:i] for i in range(3, len(encoded) + 1))
+    merges = [(prefix[:-1], prefix[-1]) for prefix in sorted(prefixes, key=lambda p: (len(p), p))]
+    merges.append(("0", "1"))
+    return encoding, merges
+
+
 @dataclass
 class Step:
     target: str

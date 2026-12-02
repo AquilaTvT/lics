@@ -2,12 +2,12 @@
 
 E1a  every pair-rank merge list over {a,b} with at most K merges (K=5: 308,816 lists):
      the minimal transducer's maximal subgroups are cyclic 2-groups, the monoid is
-     aperiodic iff the spectrum is empty, and the largest group order equals the
-     largest spectrum modulus (2-adic theorem, structure theorem).
+     aperiodic iff the spectrum is empty, and the group orders and their
+     multiplicities agree with the spectrum (including the largest order).
 E1b  random pair-rank and token-rank schedules over 2-3 letters with up to 10 steps.
 E1c  period locality (stability lemma, structure theorem (a)): for random schedules and random
-     x, sigma, z, the period of n -> tokenization of x sigma^n z equals the spectrum
-     prediction M / gcd(M, k), and is 1 when the root of sigma is not live.
+     x, sigma, z, compare the period of compressed signatures of x sigma^n z
+     on a finite window with M / gcd(M, k), taking M=1 for an inactive root.
 E1d  greedy longest match: every vocabulary over {a,b} with tokens of length 2..3,
      plus 6000 random vocabularies (2-3 letters, up to 14 tokens of length <= 6).
      The A5 vocabulary of the universality theorem is verified separately.
@@ -33,7 +33,7 @@ from tokcount.bpe import BPE, BPEStream  # noqa: E402
 from tokcount.maxmatch import MaxMatch, block_action, permutation_vocabulary  # noqa: E402
 from tokcount.monoid import generate, is_aperiodic, maximal_subgroups  # noqa: E402
 from tokcount.production import core_signature  # noqa: E402
-from tokcount.spectrum import bpe_spectrum, predicted_run_modulus  # noqa: E402
+from tokcount.spectrum import bpe_spectrum, predicted_run_modulus, productive_spectrum  # noqa: E402
 from tokcount.transducer import minimal  # noqa: E402
 from tokcount.words import canonical_pattern, primitive_root  # noqa: E402
 
@@ -62,6 +62,8 @@ def analyse(bpe):
     M = generate(m.trans, m.n, limit=400000)
     groups = [g for g in maximal_subgroups(M) if g.order > 1]
     spec = bpe_spectrum(bpe)
+    if productive_spectrum(bpe) != spec:
+        raise AssertionError("target parsing and periodic necklaces give different spectra")
     return m.n, len(M), groups, spec, is_aperiodic(M)
 
 

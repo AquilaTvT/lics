@@ -3,9 +3,10 @@ which each merge creates a new token, \EoneLists{} schedules in total. For each 
 built the minimal subsequential transducer (onward normalisation and partition
 refinement), generated its transition monoid and listed its maximal subgroups. In all
 \EoneOK{} cases (i) every maximal subgroup is cyclic of order a power of two, (ii)
-the monoid is aperiodic exactly when \cref{alg:spectrum} returns an empty spectrum
-(\EoneAperiodic{} schedules), and (iii) the largest group order equals the largest
-spectrum modulus. A fourth check compares the complete multiset of nontrivial maximal-subgroup orders
+the monoid is aperiodic exactly when the necklace computation
+of \cref{def:spectrum} gives an empty spectrum
+(\EoneAperiodic{} schedules), and (iii) for every nonempty spectrum the largest
+group order equals its largest modulus. A fourth check compares the complete multiset of nontrivial maximal-subgroup orders
 with the spectrum, counting $|\rho|$ copies of each $M_S(\rho)$. All schedules pass.
 The same four checks hold for \EoneBLists{} random schedules over
 two and three letters with up to ten steps, \EoneBTokenRank{} of them token-rank. For

@@ -2,10 +2,10 @@
 
 Code and data for the paper *What Tokenizers Count: The Spectrum of Byte-Pair Encoding*.
 
-The BPE schedules and greedy vocabularies in the library define subsequential transducers. The finite
-groups inside its transition monoid are modular counters that it computes for the
-language model behind it. This package builds the minimal transducer of a tokenizer,
-finds those groups, computes the counting spectrum of a byte-pair-encoding merge list
+The BPE schedules and greedy vocabularies in the library define subsequential transducers.
+The transition monoid of each minimal transducer records how character strings act on
+its states. This package builds the minimal transducer of a tokenizer,
+finds its maximal subgroups, computes the counting spectrum of a byte-pair-encoding merge list
 directly from the merge list, and measures run-length moduli of production
 tokenizers.
 
@@ -24,33 +24,37 @@ python -m tokcount spectrum --hf openai-community/gpt2 --top 20
 python -m tokcount spectrum --merges merges.txt
 ```
 
-prints every pattern whose runs the merge list keeps halving, with the modulus 2^j up
-to which the token sequence reveals the run length. Example (GPT-4's vocabulary):
-space runs modulo 128, `#`, `-`, `=`, `_` and others modulo 64.
+The command reports the number of live pattern classes and prints the largest
+moduli first (30 entries by default). Each modulus gives the run-length residue
+available to a star-free token readout under ordered merge passes. In GPT-4's
+merge table, spaces have modulus 128 and `#`, `-`, `=` and `_` have modulus 64.
 
 ## Library
 
 ```python
 from tokcount.bpe import BPE, BPEStream
-from tokcount.spectrum import bpe_spectrum
+from tokcount.spectrum import productive_spectrum, synthesize_spectrum
 from tokcount.transducer import minimal
 from tokcount.monoid import generate, maximal_subgroups
 
 bpe = BPE.from_merges("ab", [("a", "a"), ("aa", "aa")])
 print(bpe.encode("a" * 13))           # ['aaaa', 'aaaa', 'aaaa', 'a']
-print(bpe_spectrum(bpe))              # {'a': 4}
+print(productive_spectrum(bpe))       # {'a': 4}
 m = minimal(BPEStream(bpe))           # minimal subsequential transducer
 groups = maximal_subgroups(generate(m.trans, m.n))
 print(sorted({g.name for g in groups if g.order > 1}))   # ['Z4']
+
+schedule = synthesize_spectrum("ab", {"a": 4, "ab": 8})
+print(productive_spectrum(schedule))  # {'a': 4, 'ab': 8}
 ```
 
 | module | contents |
 |---|---|
-| `tokcount/bpe.py` | merge schedules (pair rank, token rank), pass semantics, priority-queue reference, streaming cascade |
+| `tokcount/bpe.py` | merge schedules, ordered passes, streaming cascade, priority-queue reference and prefix-code construction |
 | `tokcount/maxmatch.py` | greedy longest match; the vocabulary that embeds any permutation group |
 | `tokcount/transducer.py` | reachable part, onward normalisation, minimisation |
 | `tokcount/monoid.py` | transition monoids, aperiodicity, maximal subgroups and their isomorphism types |
-| `tokcount/spectrum.py` | steady states of runs, live self-merges, the spectrum (Algorithm 1 of the paper) |
+| `tokcount/spectrum.py` | spectrum by isolated target parsing (Algorithm 1) or periodic necklaces, productive pairs, synthesis from prescribed moduli |
 | `tokcount/production.py` | loaders for tiktoken and Hugging Face tokenizers, measured and predicted moduli |
 | `tokcount/words.py` | primitive roots, Lyndon representatives, necklaces |
 
@@ -61,18 +65,27 @@ print(sorted({g.name for g in groups if g.order > 1}))   # ['Z4']
 | `experiments/e1_exhaustive.py` | machine checks of the structure theorems | `data/e1_summary.json`, `data/e1a_by_k.csv`, `data/e1d_groups.csv` | ~15 min |
 | `experiments/e2_production.py` | fifteen production tokenizers | `data/e2_production.csv` | ~40 min |
 | `experiments/e2b_semantics.py` | pass semantics vs. official tiktoken | `data/e2b_semantics.json` | ~10 min |
+| `experiments/e2c_monotone.py` | forward references in the eight pair-rank merge lists | `data/e2_monotone.json` | |
+| `experiments/check_production_spectra.py` | independent spectrum comparison on twelve pinned BPE tables | checks `data/production_spectra.csv` | |
 | `experiments/e3_probe.py` | probes of GPT-2 and Pythia-160m | `data/e3_probe.csv`, `data/e3_moduli.csv` | ~60 min |
 | `experiments/e4_train.py` | training small transformers | `data/e4_train.csv` | ~60 min |
 | `figures/make_figures.py` | all figures, tables and quoted numbers | `figures/out/` | seconds |
 
 The four main experiment drivers accept `--quick` for a smoke test. All randomness is seeded with
 `tokcount.DEFAULT_SEED`. Figures are drawn only from the files in `data/`, and
-`figures/out/numbers.tex` holds the numerical summary macros as a LaTeX macro.
+`figures/out/numbers.tex` holds the numerical summaries as LaTeX macros.
 
 ## Data files
 
 * `e2_production.csv`: tokenizer, algorithm, pattern (Python repr), measured modulus,
   predicted modulus, source of the prediction, agreement flag.
+* `production_spectra.csv` records a separate static check. Its SHA-256 values
+  identify the four public tiktoken rank files and eight Hugging Face tokenizer
+  files. The latter also have repository revisions. From `code/`, run
+  `python experiments/check_production_spectra.py` to compare the complete
+  spectra and check Pythia's space period with and without preprocessing.
+  To use local copies, pass `--input-dir DIR` with files named after the
+  tokenizer column (`.tiktoken` for rank files, `.json` for Hugging Face).
 * `e3_probe.csv`: model, pattern, layer, modulus m, probe accuracy, accuracy of a
   probe that reads only the last eight token identities, prediction gcd(m, M)/m, M.
 * `e4_train.csv`: task, tokenizer, seed, modulus, in-distribution and extrapolation

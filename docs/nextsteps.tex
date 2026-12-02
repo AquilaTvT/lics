@@ -27,8 +27,9 @@ make figures
 \end{verbatim}
 \texttt{make figures} 将数值宏、表格和矢量图写入
 \texttt{code/figures/out/}，再复制给正文及附录。
-TikZ 示意图随正文一起编译。完整排版需要 \texttt{latexmk}、pdf\LaTeX、
-BibTeX、Xe\LaTeX、LIPIcs 模板所需宏包及\texttt{ctex} 宏包与 Fandol 字体。
+TikZ 示意图随正文一起编译。可用 Tectonic，或使用 \texttt{latexmk} 搭配
+pdf\LaTeX、BibTeX 和 Xe\LaTeX。两种方式均需 LIPIcs 模板所用的宏包、
+\texttt{ctex} 与 Fandol 字体。归档中的 PDF 用 Tectonic 编译。
 在同一环境中运行：
 \begin{verbatim}
 make pdf
@@ -98,6 +99,10 @@ WordPiece 续接词匹配 69 行，Unigram 代价率 206 行。共 \ProdAgree{} 
 对 Mistral 和 Llama-2 两张越序表，各有 10 个模式用贪心候选，各有 97 个
 模式用谱预测。这 194 个谱预测的依据是与所测窗口相符；完整词表违反了调度次序前提。
 核对 JSON 与主 CSV 时应保留各自的计数单位。BERT 的 100 字符词长上限在实验中已提高。
+另可从 \texttt{code/} 运行
+\texttt{python experiments/check\_production\_spectra.py}。独立复核使用
+\texttt{production\_spectra.csv} 固定的 12 个 BPE 表，在这些表的逐轮语义上
+比较两条算法给出的完整谱，并重测 Pythia 的空格游程。
 
 \paragraph{E3。} \texttt{e3\_moduli.csv} 对应两种模型、五个模式，模板为
 固定前缀接各长度的游程。\texttt{e3\_probe.csv} 有
@@ -106,7 +111,7 @@ $2\times5\times12\times13=1560$ 条层级记录；同一模型、模式和目标
 按 $332\le n<448$ 测试，同一长度的三个前缀不会横跨训练和测试集。
 第 \ProbeLayer{} 层 120 项的平均绝对偏差为 \ProbeMAE；
 其中 $m\mid M$ 的 \ProbeExposedCount{} 项平均准确率为 \ProbeExposedMean
-（两位小数）。$\gcd(m,M)/m$ 来自仅观察均衡余数的理想条件；
+（三位小数）。$\gcd(m,M)/m$ 来自仅观察均衡余数的理想条件；
 有限测试块可以偏离这个参照值。
 
 \paragraph{E4。} \texttt{e4\_train.csv} 中游程的四种分词各拟合三个种子，
@@ -152,15 +157,16 @@ PYTHON
 \paragraph{注册标题。} What Tokenizers Count: The Spectrum of Byte-Pair Encoding
 
 \paragraph{注册用短摘要。}
-Which character languages can a star-free recogniser define after subword
-tokenization? For an ordered byte-pair merge schedule, we compute a finite
-spectrum assigning powers of two to primitive patterns. The spectrum records
-how often a merge doubles the block inside a periodic run. It determines both
-the cyclic counters of the minimal transducer and the first-order predicates
-available to the recogniser. One schedule's language class is contained in
-another's exactly when their moduli divide pointwise. For greedy longest matching,
-classical prefix codes already yield arbitrary group divisors. A permutation
-construction makes the accepting state readable from the last two tokens.
+Byte-pair encoding can expose the parity of a run to a star-free recogniser.
+We characterise the character languages visible after an ordered merge schedule
+by a finite spectrum of primitive rotation classes and dyadic moduli. The spectrum
+determines the cyclic counters of the minimal transducer and the first-order
+predicates available at positions within runs. Pointwise divisibility decides
+inclusion between language classes. Conversely, a single schedule realises any
+prescribed finite spectrum with the minimum possible number of self-merges.
+For greedy longest match, a classical binary prefix code gives an eight-token
+vocabulary for which a test on the last token recognises an $\mathrm{NC}^1$-complete
+character language.
 
 \paragraph{提交与公开版本。} 正式上传前核对标题、作者顺序、单位、联系方式、
 图表引用、参考文献页及附录起始位置，并逐项核对官方作者须知。
@@ -172,15 +178,23 @@ construction makes the accepting state readable from the last two tokens.
 
 \section{从已证结论出发的后续问题}
 
-\paragraph{调度的可实现性。} 谱的逐模式整除条件解决了两个给定调度的
-星自由逆像类包含问题。反方向的设计问题仍有内容：预先指定若干本原模式和
-倍增次数，是否存在同一合并顺序能同时实现这些相位？不同模式的合并会竞争
-相同的字符边界。单看子群阶数会丢失这个约束。
+\paragraph{构造与判定。} 给定各本原循环类的模数，可以合成一张有此谱的合并表；
+反过来，单独切分各轮的目标拼写即可求出已有调度的谱。两个入口用法如下：
+\begin{verbatim}
+from tokcount.spectrum import synthesize_spectrum, productive_spectrum
+s = synthesize_spectrum("ab", {"a": 4, "ab": 8})
+print(productive_spectrum(s))
+\end{verbatim}
+对同一个字符字母表，两个谱
+逐项取最大值，给出能涵盖两组星自由读出的最小可实现语言类。
+若把一条产生操作数的规则移到表尾，优先队列可以在编码输入上逐个读出前缀码字。
+因此，即使表内从无自合并，末 token 读出的句法幺半群也可含任意指定的有限幺半群因子。
 
 \paragraph{最优切分的权值和选优规则。} 有理数代价、包含全部单字符的词表
 以及边界掩码字典序选优，足以得到有理转导。最近若干前缀最优代价的归一化
 差值同时有界且离散，是证明的关键。允许不可通约实数代价时，离散性不再直接成立。
-另一个问题是怎样由给定词表及平局规则判定最优转导能否确定性地顺序执行。
+在本文规定的有理数代价和选优规则下，附录构造的函数转导机可用经典的
+孪生性质检验判定是否存在次序列实现。
 
 \paragraph{将探针结论向外推广。} 新任务可沿三个相互独立的方向改变条件：
 添加不同的预切分机制并复测周期，换模型并保留相同探针与长度划分，

@@ -20,7 +20,7 @@ that power is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
 $p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
 a subdirect product of $p$-groups) and $G'$ is a $p$-group, so $G$, an extension of
 $G'$ by $K$, is a $p$-group. Divisors are handled by (iii) and the fact that quotients
-of $p$-groups are $p$-groups. For (iii) see~\cite[Ch.~4]{rhodes2009q}: if $G$ is a
+of $p$-groups are $p$-groups. For (iii) see~\cite[Lemma~4.6.10]{rhodes2009q}: if $G$ is a
 quotient of a submonoid $M'$ of $M$, take a minimal submonoid mapping onto $G$; its
 minimal ideal contains a group that maps onto $G$, and that group lies in a maximal
 subgroup of $M$.
@@ -75,6 +75,45 @@ token and for token-rank vocabularies (one rank per token). Our test suite check
 equality on random schedules; experiment E2 checks it against \texttt{tiktoken} on the
 production vocabularies.
 
+\begin{lemma}[Token boundaries {\cite[Lemma~2(ii)]{berglund2023formalizing}}]\label{s:factor}
+If $U$ is a consecutive block of tokens in $\tk_{\le i}(w)$, then
+$\tk_{\le i}(\spell(U))=U$.
+\end{lemma}
+\begin{proof}
+The two endpoints of the block were token boundaries after every earlier
+pass, since a merge removes a boundary permanently. In one pass the scan
+therefore reaches the left endpoint with no pair crossing it. Starting the
+scan there makes the same choices until the right endpoint: an unpaired
+last token is copied in both scans. Restricting each of the first $i$
+passes to this interval proves the claim.
+\end{proof}
+
+\begin{lemma}[Repeated copies]\label{s:tile}
+Suppose $\tk_{\le i}(\spell(x)^2)=[x,x]$. Then
+$\tk_{\le i}(\spell(x)^m)=[x]^m$ for all $m\ge1$.
+\end{lemma}
+\begin{proof}
+The middle cut survives all $i$ passes. If $U_j$ is the parse of one copy at
+stage $j$, the parse of two copies there is $U_j U_j$, by
+Lemma~\ref{s:factor} applied at that stage to each side of the cut. In a
+pass taking $U_j U_j$ to $U_{j+1} U_{j+1}$, a scan starting at the first
+copy finishes it without merging across the cut. This includes its decision
+on the last token whenever it looks at the first token of the next copy.
+The same scan can therefore be repeated at each of $m-1$ internal cuts,
+and the final copy is scanned as in isolation. Induction on $j$, starting
+from the character spelling, proves the claim.
+\end{proof}
+
+For Theorem~\mref{thm:realisation}, maintain the invariant that every
+vocabulary token parses as a singleton on its own spelling. Letters satisfy
+it initially. If $u,v$ occur consecutively in the current output, the lemma
+gives the two-token parse $[u,v]$ on $\spell(u)\spell(v)$. The invariant
+excludes this spelling from the vocabulary. Appending the single rule
+$(u,v)$ gives the new spelling its singleton parse and preserves every old
+singleton parse. This applies to the unequal pairs and to each self-pair:
+stability supplies two consecutive copies even for a pair crossing the chosen
+origin of the periodic necklace.
+
 \subsection{One step}
 
 \begin{proof}[Proof of Lemma~\mref{lem:step}]
@@ -114,17 +153,6 @@ interval $[a,b]$ with $b>a$ such that $(u_j,u_{j+1})\in P_i$ for $a\le j<b$. The
 $\pass_i$ merges $(u_a,u_{a+1}),(u_{a+2},u_{a+3}),\dots$ inside each chain and nothing
 else, so its effect on a chain depends only on the chain and its length parity.
 
-\begin{lemma}[commuting chains]\label{s:commute}
-If $[a,b]$ is an overlap chain with $b-a\ge 3$, then all of $u_a,\dots,u_b$ are powers
-of one primitive word.
-\end{lemma}
-\begin{proof}
-Write the first four tokens as $u,v,w,z$. Since $uv=vw=wz$,
-$u$ and $w$ have the same length and are prefixes of the same word. Thus $u=w$,
-and $uv=vu$. Both are powers of the same primitive word. Since $wz=uv$, also
-$z=v$. Each subsequent token is forced by the preceding pair and the fixed target.
-\end{proof}
-
 We now prove a strengthened form of the stability lemma. For a primitive $\rho$ let
 $\gamma_i=\gamma_i(\rho)$ and $e_i=e_i(\rho)$ be as in Definition~\mref{def:spectrum}.
 
@@ -162,18 +190,6 @@ step on a necklace with at least two tokens preserves the spelled word of a peri
 (cut at an edge that is not in a chain). Its new necklace is primitive,
 since a proper power of token words would spell a proper power of characters.
 
-(S3) Suppose a chain in $\gamma_i^{\Z}$ is longer than $|\gamma_i|$. By periodicity
-every cyclic adjacency of $\gamma_i$ is a pair of $P_{i+1}$, so the chain is infinite
-and by Lemma~\ref{s:commute} all tokens of $\gamma_i$ are powers of one primitive
-$\sigma$. Their lengths satisfy $|u_j|+|u_{j+1}|=|t_{i+1}|$, so they alternate
-between two values $\alpha,\beta$ (in units of $|\sigma|$). If $|\gamma_i|$ is odd,
-$\alpha=\beta$ and all tokens are equal, so primitivity of the necklace forces
-$\gamma_i=[x]$ with $(x,x)\in P_{i+1}$. If $|\gamma_i|$ is even and $\ge 2$, the
-necklace is $[\sigma^\alpha,\sigma^\beta]$ with $\alpha\ne\beta$, spelling
-$\sigma^{\alpha+\beta}$ with $\alpha+\beta\ge 3$. By (S1) a necklace with two tokens has
-$e_i=1$ and spells one conjugate of the primitive word $\rho$, so
-$\sigma^{\alpha+\beta}$ would be primitive, a contradiction.
-
 (S2) Induction on $i$; $i=0$ is trivial with $A=x$, $\gamma=\rho$, $B=z$, $e_0=1$.
 Assume (S2) for $i-1$, giving $A\gamma^{m}B_r$ with $\gamma$ a rotation of
 $\gamma_{i-1}$.
@@ -208,13 +224,21 @@ discarded at each end are at most two old spelled periods. A factor too short
 to contain a complete interior can be covered by the two enlarged boundary
 windows. This proves (U) inductively.
 
-(S4) A chain of at least three pairs spells a power of a primitive word
-$\sigma$ by Lemma~\ref{s:commute}. There are only finitely many possible
-$\sigma$, since each is the root of a token. By (U), a sufficiently long chain
-therefore contains a full period of internal adjacencies of
-$\gamma_i(\sigma)^{\mathbb Z}$. By (S3) this is possible only for a live
-one-token necklace $[x]$. The only pair in $P_{i+1}$ involving $x$ is $(x,x)$,
-since the target spells $\spell(x)^2$. Thus the entire chain consists of $x$.
+(S3) By (S2), every cyclic adjacency of $\gamma_i$ appears after pass $i$
+on some finite input. By Lemma~\mref{lem:normal}, at most one pair from
+$P_{i+1}$ can occur there. If a chain covers all cyclic adjacencies, these
+are therefore repetitions of the same pair. Consecutive pairs share a
+token, so the necklace consists entirely of copies of one token $x$.
+Its primitive token period is then $[x]$ with $(x,x)\in P_{i+1}$.
+
+(S4) On any input all eligible pairs again have the same two labels.
+If the operands differ, no two eligible pairs can overlap. Otherwise each
+chain is a run of a token $x$. Write $\spell(x)=\sigma^a$ with $\sigma$
+primitive. By Lemmas~\ref{s:factor} and~\ref{s:tile}, the existence of the
+pair gives $\tk_{\le i}(\sigma^{am})=[x]^m$ for every $m\ge1$.
+By (S2) arbitrarily many periods of $\gamma_i(\sigma)$ occur in these
+outputs, so $\gamma_i(\sigma)=[x]$ and pass $i+1$ is live for $\sigma$.
+Thus every chain of two or more overlapping pairs is of the stated live form.
 \end{proof}
 
 \subsection{Structure of the counters}
@@ -304,18 +328,31 @@ $\rho$ then $M_S(\rho)\ge 2$ and, as in (b), $(\rho\rho)^*=\{\rho^n:n\equiv 0\pm
 lies in $\SF^{\tk_S}$ by Theorem~\mref{thm:logic}; it is not star-free since its
 syntactic monoid contains $\ZZ2$.
 
-(d) Take a word RAM with character and token identifiers fitting in a word.
-The input gives the expanded spellings and the split pairs as token identifiers;
-$k$ counts passes and $\ell$ is the maximum spelling length. Computing a root
-and its least rotation takes linear time in the spelling length (prefix-function
-and least-rotation algorithms). A target has at most one self-operand. For each
-of the at most $k$ candidates, inspect $k$ passes on at most $\ell$ token
-positions. Testing an adjacency takes constant time for a single pair and
-$O(\ell)$ by scanning the at most $\ell-1$ splits otherwise. At a missing edge
-the finite scan in the algorithm gives exactly the cyclic rewrite. After the first
-live step only a single token remains. These costs give the two bounds claimed.
-If only a straight-line merge description is supplied, $\ell$ can be exponential
-in $k$; the bounds concern the explicitly spelled representation.
+(d) The split lists have total size at most $N=\sum_i|\spell(t_i)|$ because
+each cut in a spelling determines at most one pair. We assume character
+and token identifiers fit in a machine word. A balanced search tree on
+ordered pairs stores the rank and target of each retained rule. By
+Proposition~\ref{s:pq}, its priority-queue parse agrees with the retained
+passes on every spelling. On a spelling of length $m$, keep a doubly linked
+list of current tokens and a heap of eligible adjacencies ordered by rank
+and left endpoint. Each merge deletes a boundary and creates at most two
+new adjacencies. With endpoint versions to discard stale entries, the $m-1$
+initial adjacencies and at most $m-1$ merges require $O(m)$ dictionary and
+heap operations in total. Their cost is $O(m\log(2+N))$. Check membership
+of the resulting pair in the current split list by scanning the list once.
+
+For each retained self-pair, a linear-time prefix-function scan~\cite{knuth1977matching}
+gives the shortest period of its operand. When the period divides the operand
+length, the first period spells its primitive root. Otherwise the operand is
+primitive. The least rotation of the root is computable in linear
+time~\cite{shiloach1981canonization}.
+A trie indexes these roots, with edges keyed by (node, character)
+in a balanced search tree. The total length of inserted roots is at most
+$N$, so grouping and incrementing their counts costs $O(N\log(2+N))$.
+Each resulting modulus fits in one word since the corresponding final
+token spells that many copies. The lists, heap, dictionaries, roots and
+output use $O(N)$ space in all. A straight-line description alone can
+encode exponentially long spellings; the bound uses the expanded input.
 \end{proof}
 
 \subsection{The logical characterisation}
@@ -348,8 +385,8 @@ $\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
 $\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\rho^{e}$ (here $e=e_{i-1}(\rho)$ by
 (S1), up to replacing $\rho$ by the conjugate starting at $r(p)$). The $x$-tokens of
 the run start at $r(p), r(p)+e|\rho|,\dots$, and an $x$-token at $p$ with an $x$ successor is a left partner
-iff $(p-r(p))/(e|\rho|)$ is even, i.e.\ iff the number of $\rho$-occurrences between
-$r(p)$ and $p$ is $\equiv 0\pmod{2e}$. All these occurrences lie in one maximal chain
+iff $(p-r(p))/(e|\rho|)$ is even, i.e.\ iff the number of $\rho$-starts in
+$[r(p),p)$ is $\equiv 0\pmod{2e}$. All these occurrences lie in one maximal chain
 of consecutive $\rho$-occurrences, so this holds iff
 $\bigvee_{c}\,(R_{\rho,2e,c}(p)\wedge R_{\rho,2e,c}(r(p)))$. Since step $i$ is live,
 $2e=e_i(\rho)$ divides $e_k(\rho)=M_S(\rho)$, so these predicates are in $\RunPos_S$.
@@ -380,9 +417,10 @@ contexts on both sides of the chain.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\mref{cor:transformers}]
-The first sentence combines Theorem~\mref{thm:logic} with the equality of masked
-hard-attention transformers (strict masking, no position embeddings) and
-$\FO[<]$~\cite{yang2024masked}. For length parity, let $k>\ell$ be even and
+The first sentence combines Theorem~\mref{thm:logic} with the characterisation
+of strictly masked unique hard attention on nonempty token words without
+position embeddings~\cite{yang2024masked}. Nonempty character inputs produce
+nonempty token words. For length parity, let $k>\ell$ be even and
 $\sigma=ab^k$, which is primitive and longer than every token. By
 Theorem~\mref{thm:structure}(a), $[\sigma]$ is aperiodic, so for star-free $L$ the
 membership of $\sigma^n$ in $\tk_S^{-1}(L)$ is eventually constant in $n$ (the
@@ -438,13 +476,47 @@ the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. Fo
 $A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
 letters and $7+10=17$ tokens. Regular languages whose syntactic monoid contains a
 non-solvable group are $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
-reductions~\cite{barrington1989,barrington1988}.
+reductions~\cite[Theorem~7]{barrington1992regular}.
 \end{proof}
 
 \begin{proposition}\label{s:parity}
 With vocabulary $\{a,b,aa,ab,ba,bb\}$, greedy longest match outputs pairs followed by
 at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cup\{\varepsilon\}$.
 \end{proposition}
+
+\begin{proof}[Proof of Proposition~\mref{prop:priority}, details]
+For a given finite monoid choose a finite complete prefix code $C\subseteq A^+$
+as in~\cite[Theorem~1.1 and Corollary~1.5]{pin1978code}. The prefix code
+$D$ from the main proof parses $w\#$, $w\in A^*$, into the complete
+$C$-codewords of $w$ followed by $p\#$, where $p$ is its residual proper
+prefix. Indeed no codeword of $C$ prefixes a proper prefix, and the fresh
+marker prevents two distinct words $p\#$ from being prefix-comparable.
+The fixed-length letter encoding $h$ preserves the prefix-code property.
+
+At the start only $(0,1)$ has two singleton operands. Every encoded
+codeword starts with $01$, so its first two bits form the leftmost seed
+even when $01$ occurs inside the fixed-length binary encodings. While
+that token spells a proper prefix of the codeword, precisely its next
+tree edge can grow it, and every such rule has priority over $(0,1)$.
+Previously completed tokens are leaves, and all untouched input to its
+right is still in single characters. This invariant proves the asserted
+tokenization, including the case $w=\varepsilon$. All right-hand sides are
+distinct because every nonroot trie node has one parent. All encoded
+codewords share the prefix $011$. Hence the only forward reference is the
+left operand of $(01,1)$, whose producer is the last rule.
+
+Let $L$ be the preimage on the full input alphabet of the test for final
+token $h(\#)$. This is regular: global-priority tokenization is
+subsequential for every finite pair dictionary~\cite[Cor.~5]{nidhogg2026ripple}.
+Let $\eta$ be the syntactic morphism of $L$. If
+$\eta(h(s))=\eta(h(t))$ for $s,t\in A^*$, then for any $x,y\in A^*$
+the words $h(xsy\#)$ and $h(xty\#)$ have the same $L$-membership.
+Consequently $xsy\in C^*$ iff $xty\in C^*$, so $s,t$ have the same
+syntactic image for $C^*$. This gives a surjection from the submonoid
+$\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a nonsolvable
+group as the prescribed divisor, which yields an $\mathrm{NC}^1$-complete
+regular $L$~\cite[Theorem~7]{barrington1992regular}.
+\end{proof}
 
 \begin{proposition}[Minimum-cost segmentation]\label{s:unigram}
 With a finite spelling vocabulary containing all letters, rational token costs,
@@ -476,6 +548,9 @@ smaller optimal competitor and taking the complement within the optimal
 annotations selects exactly one annotation per input. A finite transducer
 guesses this annotation, checks it, and emits each marked token. Its accepted
 relation is the graph of the selected function.
+This construction is effective. Applying the subsequentiality test for a
+functional transducer~\cite{beal2003squaring} decides whether the selected
+segmentation can be computed by a subsequential transducer.
 
 For failure of subsequentiality, take tokens $x,a,xa,aa$ with costs $1,2,2,2$
 respectively. The cost of any parse is its spelled length plus the number of

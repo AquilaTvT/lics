@@ -33,10 +33,10 @@ DEVIATION = LinearSegmentedColormap.from_list(
 INK, INK2 = "#191919", "#666666"
 
 TOKENIZER_ORDER = [
-    ("r50k_base", "GPT-2/3 (r50k)", "BPE, token rank"),
-    ("p50k_base", "Codex (p50k)", "BPE, token rank"),
-    ("cl100k_base", "GPT-4 (cl100k)", "BPE, token rank"),
-    ("o200k_base", "GPT-4o (o200k)", "BPE, token rank"),
+    ("r50k_base", "r50k", "BPE, token rank"),
+    ("p50k_base", "p50k", "BPE, token rank"),
+    ("cl100k_base", "cl100k", "BPE, token rank"),
+    ("o200k_base", "o200k", "BPE, token rank"),
     ("gpt2", "GPT-2 (HF)", "BPE, pair rank"),
     ("pythia", "Pythia/NeoX", "BPE, pair rank"),
     ("phi2", "Phi-2", "BPE, pair rank"),
@@ -267,10 +267,11 @@ def fig_probe(rows, macros):
     gaps = [abs(v[0] - v[1]) for k, v in acc.items() if k[2] == PROBE_LAYER]
     macros["ProbeTokGap"] = "%.3f" % (sum(gaps) / len(gaps))
     exposed = [v[0] for k, v in acc.items() if k[2] == PROBE_LAYER and v[2] == 1.0]
-    macros["ProbeExposedMean"] = "%.2f" % (sum(exposed) / len(exposed))
+    macros["ProbeExposedMean"] = "%.3f" % (sum(exposed) / len(exposed))
     macros["ProbeExposedCount"] = str(len(exposed))
     macros["ProbeGptSpaceThree"] = "%.2f" % get("gpt2", " ", 3)[0]
     macros["ProbePythiaSpaceThree"] = "%.2f" % get("pythia-160m", " ", 3)[0]
+    macros["ProbePythiaDashThree"] = "%.2f" % get("pythia-160m", "-", 3)[0]
     macros["ProbeGptDashThree"] = "%.2f" % get("gpt2", "-", 3)[0]
     macros["ProbeGptDashThirtytwo"] = "%.2f" % get("gpt2", "-", 32)[0]
 
@@ -486,9 +487,10 @@ def e1_numbers(macros):
     macros["EoneBTokenRank"] = fmt_int(b.get("token_rank", 0))
     macros["EoneCCases"] = fmt_int(c["cases"])
     macros["EoneCAgree"] = fmt_int(c["agree"])
+    macros["EoneCNontrivial"] = fmt_int(c["nontrivial_pred"])
     macros["EoneCLong"] = fmt_int(c["long_root_cases"])
     g = d["e1a_group_names"]
-    macros["EoneGroupTypes"] = ", ".join(sorted(g, key=lambda s: int(s[1:]) if s[1:].isdigit() else 999))
+    macros["EoneGroupTypes"] = ", ".join(group_tex(n) for n in sorted(g, key=lambda s: int(s[1:])))
     rows = read_csv("e1d_groups.csv")
     sizes = {r["search"]: int(r["vocabularies"]) for r in rows}
     if len(rows) != 2 or sizes != {"exhaustive_len2-3_ab": 4096, "random": 6000}:
@@ -517,10 +519,10 @@ def e1_numbers(macros):
 
 
 REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRank", "EoneCCases", "EoneCAgree",
-            "EoneCLong", "EoneGroupTypes", "EoneDExhaustiveVocab", "EoneDExhaustiveGroups", "EoneDRandomVocab",
+            "EoneCLong", "EoneCNontrivial", "EoneGroupTypes", "EoneDExhaustiveVocab", "EoneDExhaustiveGroups", "EoneDRandomVocab",
             "EoneDRandomNonabelian", "EoneDRandomAll", "AfiveOrder", "AfiveTokens", "AfiveLetters", "ProdPairs",
             "ProdAgree", "ProdTokenizers", "ProdBPEPairs", "ProdBPENonPow", "ProdBPECounters", "ProdMaxBPE",
-            "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbeGptDashThree",
+            "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbePythiaDashThree", "ProbeGptDashThree",
             "ProbeGptDashThirtytwo", "ProbeTokGap", "ProbeExposedMean", "ProbeExposedCount", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",

@@ -227,32 +227,39 @@ def run_hf(name, patterns, writer, quick):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--only", default=None)
-    ap.add_argument("--update", default=None, help="recompute these tokenizers and replace their rows in the main CSV")
+    subset = ap.add_mutually_exclusive_group()
+    subset.add_argument("--only", default=None)
+    subset.add_argument("--update", default=None, help="recompute these tokenizers and replace their rows in the main CSV")
     args = ap.parse_args()
+    if args.quick and args.update:
+        ap.error("--update requires the full measurement window and pattern set; use --quick --only for a separate CSV")
     patterns = PATTERNS[:20] if args.quick else PATTERNS
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     names = TIKTOKEN + ["gpt2", "pythia", "phi2", "qwen2.5", "olmo2", "smollm2", "mistral", "llama2",
                         "bert", "t5", "xlmr"]
     if args.update:
         import io
-        keep = [r for r in csv.reader(open(OUT)) if r and r[0] not in args.update.split(",")]
+        requested = args.update.split(",")
+        if len(set(requested)) != len(requested) or any(name not in names for name in requested):
+            ap.error("--update expects distinct tokenizer names from the production set")
+        with open(OUT, newline="") as f:
+            keep = [r for r in csv.reader(f) if r and r[0] not in requested]
         buf = io.StringIO()
         w = csv.writer(buf)
-        for name in args.update.split(","):
+        for name in requested:
             if name in TIKTOKEN:
                 run_tiktoken(name, patterns, w, args.quick)
             else:
                 run_hf(name, patterns, w, args.quick)
         new = list(csv.reader(io.StringIO(buf.getvalue())))
-        with open(OUT, "w", newline="") as f:
+        from tempfile import NamedTemporaryFile
+        with NamedTemporaryFile("w", newline="", dir=os.path.dirname(OUT), delete=False) as f:
             ww = csv.writer(f)
             ww.writerow(keep[0])
-            names_all = TIKTOKEN + ["gpt2", "pythia", "phi2", "qwen2.5", "olmo2", "smollm2", "mistral", "llama2",
-                                    "bert", "t5", "xlmr"]
             rows = keep[1:] + new
-            rows.sort(key=lambda r: names_all.index(r[0]) if r[0] in names_all else 99)
+            rows.sort(key=lambda r: names.index(r[0]))
             ww.writerows(rows)
+        os.replace(f.name, OUT)
         print("updated", args.update)
         return
     if args.only:

@@ -9,8 +9,9 @@ were 1--96 and extrapolation lengths 97--384 (\cref{fig:train}).
 \caption{Accuracy at test lengths 97--384 after training at lengths 1--96.
 Circles show individual seeds, diamonds their mean, and horizontal marks the
 reference. In (a) the target is $n\bmod m$ and the reference is $\gcd(m,M)/m$.
-In (b) the inputs are random binary words. The reference for length parity
-is $1/2$ for characters and BPE and $1$ for greedy bigram matching (gr.).}
+In (b) the inputs are random binary words. For characters and BPE the mark at
+$1/2$ gives chance accuracy on the balanced parity task. For greedy bigram
+matching (gr.) the final token determines parity.}
 \label{fig:train}
 \end{figure}
 

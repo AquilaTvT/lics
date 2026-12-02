@@ -1,218 +1,190 @@
-\documentclass[UTF8,a4paper,11pt]{ctexart}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{xr-hyper}
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,enumitem}
 \usepackage[hidelinks]{hyperref}
-\externaldocument[main-]{../paper/main}
-\externaldocument[supp-]{../supplement/supplement}
 \setlist{itemsep=2pt,topsep=3pt}
 \input{../paper/generated/numbers.tex}
-\newcommand{\tok}[1]{\texttt{#1}}
-\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,framerule=0.3pt,
-  rulecolor=\color{gray!60},backgroundcolor=\color{gray!6},breaklines=true,
-  xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt}
-\title{《分词器在数什么》后续工作手册\\[4pt]\large 复现、投稿、扩展实验与开放问题：一步一步的操作说明}
+\title{分词器在数什么：字节对编码的谱\\[3pt]\large 复现与投稿手册}
 \author{}
 \date{}
-
 \begin{document}
 \maketitle
-\tableofcontents
-\newpage
 
-\section{这份手册怎么用}
+\section{从保存的记录重建论文}
 
-本手册写给接手这个项目的人，哪怕之前没接触过形式语言或分词器也能照着做。它分成五部分：
-\begin{enumerate}
-\item 准备环境（第 \ref{sec:env} 节）；
-\item 一键复现论文中的全部数字、表格和图（第 \ref{sec:repro} 节）；
-\item 检查结果是否正确（第 \ref{sec:check} 节，给出每个实验的期望数值）；
-\item 投稿 LICS 的准备清单（第 \ref{sec:submit} 节）；
-\item 可以继续做的扩展实验与理论问题（第 \ref{sec:ext}、\ref{sec:open} 节），以及审稿可能提出的问题和回应（第 \ref{sec:rebuttal} 节）。
-\end{enumerate}
+仓库根目录的 \texttt{paper/submission.pdf} 包含正文、参考文献和附录。
+\texttt{paper/main.pdf} 是独立正文，\texttt{supplement/supplement.pdf}
+是独立附录。用 \texttt{code/data/} 中保存的 CSV 与 JSON 即可重画图表，
+无需下载模型。原实验为 CPU 运行，软件版本载于 \texttt{code/ENVIRONMENT.txt}。
 
-仓库结构：
-\begin{lstlisting}
-lics/
-  paper/        论文源码 main.tex（正文）、submission.tex（正文+附录）、refs.bib、
-                sections/、generated/（自动生成的表格与数字）、lipics/（LIPIcs 模板）
-  supplement/   补充材料 supplement.tex、proofs.tex、experiments.tex
-  docs/         研究过程说明 process.tex、本手册 nextsteps.tex
-  code/         Python 包 tokcount/、实验 experiments/、作图 figures/、测试 tests/、数据 data/
-  release/      单独打包的代码与数据 tokcount-code-data.zip
-  Makefile      一键构建
-\end{lstlisting}
-
-\section{准备环境}\label{sec:env}
-
-\subsection{硬件}
-不需要 GPU。全部实验在 4 核 CPU、16\,GB 内存的机器上可以跑完，总耗时约 2--3 小时（并行运行时更快）。磁盘需要约 3\,GB（主要是两个预训练模型和 PyTorch）。
-
-\subsection{Python}
-需要 Python 3.10 及以上（我们用的是 3.13）。建议新建虚拟环境：
-\begin{lstlisting}
+在仓库根目录建立 Python 环境：
+\begin{verbatim}
 python3 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
-pip install -r code/requirements.txt
-\end{lstlisting}
-\texttt{requirements.txt} 列出了 numpy、torch（CPU 版即可）、tiktoken、tokenizers、transformers、huggingface\_hub、scikit-learn、matplotlib、regex、pytest。只装 CPU 版 PyTorch 可以这样：
-\begin{lstlisting}
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-\end{lstlisting}
+python -m pip install -r code/requirements.txt
+make test
+make figures
+\end{verbatim}
+\texttt{make figures} 将数值宏、表格和矢量图写入
+\texttt{code/figures/out/}，再复制给正文及附录。
+TikZ 示意图随正文一起编译。完整排版需要 \texttt{latexmk}、pdf\LaTeX、
+BibTeX、Xe\LaTeX、LIPIcs 模板所需宏包及\texttt{ctex} 宏包与 Fandol 字体。
+在同一环境中运行：
+\begin{verbatim}
+make pdf
+make release
+\end{verbatim}
+\texttt{make pdf} 依次处理英文稿、补充材料和中文说明。源码之间有交叉引用，
+单独编译第一遍时可能尚未读取另一份文稿生成的辅助文件。
+\texttt{make release} 生成代码数据压缩包及 SHA-256 清单。
+\texttt{make all} 用已存数据生成图表、文稿与归档；如需重跑采样、探针和训练，
+使用下一节的命令。
 
-\subsection{网络}
-E2 和 E3 需要下载公开文件：\texttt{tiktoken} 的词表（来自 \texttt{openaipublic.blob.core.windows.net}）以及 Hugging Face 上的分词器和两个小模型（GPT-2、Pythia-160m）。这些都是公开、无需登录的仓库。下载一次后会缓存在 \texttt{\~{}/.cache/} 下，之后可以离线运行。如果网络受限，可以在有网络的机器上先运行一次，把 \texttt{\~{}/.cache/huggingface} 和 \texttt{\~{}/.cache/tiktoken}（或 \texttt{TIKTOKEN\_CACHE\_DIR} 指定的目录）复制过来。
+\section{重跑原始实验}
 
-\subsection{\LaTeX}
-论文和补充材料用 \texttt{pdflatex}，两份中文文档用 \texttt{xelatex}（需要 \texttt{ctex} 宏包和中文字体，例如 Noto CJK）。在 Ubuntu 上：
-\begin{lstlisting}
-sudo apt-get install texlive-latex-extra texlive-publishers texlive-science \
-  texlive-fonts-recommended texlive-xetex texlive-lang-chinese fonts-noto-cjk latexmk
-\end{lstlisting}
+E1 和 E4 可在本地运行；E2 和 E3 还需要相应词表和模型文件，或这些文件的本地缓存。
+四个 \texttt{tiktoken} 编码和 11 个 Hugging Face 分词器的名字见
+\texttt{code/tokcount/production.py}，两个探针模型见
+\texttt{code/experiments/e3\_probe.py}。\texttt{TIKTOKEN\_CACHE\_DIR}
+可显式指定词表缓存位置。包版本、模型文件的版本以及标准库源码都会影响复现，
+特别是 E2b 的标准库文本样本随 Python 版本变化。
 
-\section{一键复现}\label{sec:repro}
+完整重算会在 \texttt{code/data/} 下写入结果。如需比较两次运行，请在单独工作副本执行
+\texttt{make data}，再运行 \texttt{make figures}。各项也可从 \texttt{code/}
+目录分别运行：
+\begin{verbatim}
+python experiments/e1_exhaustive.py
+python experiments/e2_production.py
+python experiments/e2b_semantics.py
+python experiments/e2c_monotone.py
+python experiments/e3_probe.py
+python experiments/e4_train.py
+\end{verbatim}
+E1、E2 主实验、E3、E4 的 \texttt{--quick} 选项另存缩小规模的结果。
+E2b 比较四个编码的实现；E2c 检查八个合并表中的操作数创建次序，这两个脚本
+按固定清单运行。E1、E3、E4 接受 \texttt{--seed}，默认基础种子为 637；
+E4 完整运行使用连续三个种子。E2 主实验的 \texttt{--only gpt2}
+单独输出一个 CSV；\texttt{--update gpt2} 会替换主 CSV 中该名称的行。
+E3 的 \texttt{--resume} 从已完整保存的模型与模式组合继续运行。
 
-在仓库根目录：
-\begin{lstlisting}
-make test        # 单元测试，约 1 分钟
-make data        # 依次运行 E1-E4，约 2-3 小时
-make figures     # 从 code/data/ 生成全部图、表、数字宏
-make pdf         # 编译论文（main.pdf、submission.pdf）、补充材料和两份中文文档
-make release     # 打包代码与数据到 release/
-\end{lstlisting}
-也可以单独运行某个实验（每个脚本都有 \texttt{--quick} 选项做几分钟的冒烟测试）：
-\begin{lstlisting}
+要检查一个已有 BPE 词表的谱，在 \texttt{code/} 下可运行
+\begin{verbatim}
+python -m tokcount spectrum --tiktoken cl100k_base --top 20
+python -m tokcount spectrum --hf openai-community/gpt2 --top 20
+python -m tokcount spectrum --merges merges.txt
+\end{verbatim}
+该入口读取合并规则；整条流水线还可能包含正则分块、附加 token、归一化等步骤。
+比较具体实现时，应一起记录这些步骤以及输入模板。
+
+\section{复核数字}
+
+\paragraph{E1。} \texttt{e1a\_by\_k.csv} 逐行给出二字母表上 1 至 5 步、
+每步产生新 token 的词对调度，合计 \EoneLists{} 个；\texttt{e1\_summary.json}
+记录其中 \EoneAperiodic{} 个无计数器。\EoneBLists{} 个随机调度是另一组。
+\EoneCCases{} 是周期输入次数。\texttt{e1d\_groups.csv} 对贪心词表按群型计数，
+一个词表可含多种群型，所以各列不可相加作为词表总数。$A_5$ 的
+\AfiveLetters{} 字母、\AfiveTokens{} token 构造检查的是块作用及末端读出。
+任意群因子的存在性已由前缀码结果推出，其中 Schützenberger 的二字母实例
+给出八 token 的 $S_5$ 词表。参见
+\href{https://doi.org/10.1016/0304-3975(78)90050-6}{Pin，定理 1.1 及推论 1.3}。
+
+\paragraph{E2。} \texttt{e2\_production.csv} 有 $15\times107$ 条记录，
+\texttt{agree} 表示该行的有限窗口签名周期与候选模数相同。表中来源互斥：
+BPE 谱 \ProdBPEPairs{} 行，越序词对的贪心候选 \ProdNonMonoRows{} 行，
+附加 token 3 行，正则分块 28 行，其他预切分 79 行，游程消除 9 行，
+WordPiece 续接词匹配 69 行，Unigram 代价率 206 行。共 \ProdAgree{} 行相符。
+在另两份 JSON 中，\texttt{e2b\_semantics} 的单位是标准库样本中的不同片段，
+\texttt{e2\_monotone} 的单位是合并表中的规则。
+对 Mistral 和 Llama-2 两张越序表，各有 10 个模式用贪心候选，各有 97 个
+模式用谱预测。这 194 个谱预测的依据是与所测窗口相符；完整词表违反了调度次序前提。
+核对 JSON 与主 CSV 时应保留各自的计数单位。BERT 的 100 字符词长上限在实验中已提高。
+
+\paragraph{E3。} \texttt{e3\_moduli.csv} 对应两种模型、五个模式，模板为
+固定前缀接各长度的游程。\texttt{e3\_probe.csv} 有
+$2\times5\times12\times13=1560$ 条层级记录；同一模型、模式和目标模数
+所用的末八个 token 对照在各层复用。按 $64\le n<332$ 训练，
+按 $332\le n<448$ 测试，同一长度的三个前缀不会横跨训练和测试集。
+第 \ProbeLayer{} 层 120 项的平均绝对偏差为 \ProbeMAE；
+其中 $m\mid M$ 的 \ProbeExposedCount{} 项平均准确率为 \ProbeExposedMean
+（两位小数）。$\gcd(m,M)/m$ 来自仅观察均衡余数的理想条件；
+有限测试块可以偏离这个参照值。
+
+\paragraph{E4。} \texttt{e4\_train.csv} 中游程的四种分词各拟合三个种子，
+每次拟合五个输出头，得到 60 行；全局奇偶的三种分词各拟合三个种子，
+每次一个头，得到 9 行。因此 \TrainRuns{} 是模型拟合次数，
+\TrainMAE{} 是对全部 69 行计算的平均绝对偏差。反映两种计数单位的计算为
+\begin{verbatim}
 cd code
-python experiments/e1_exhaustive.py      # 约 15 分钟  -> data/e1_summary.json 等
-python experiments/e2_production.py      # 约 40 分钟  -> data/e2_production.csv
-python experiments/e3_probe.py           # 约 40 分钟  -> data/e3_probe.csv
-python experiments/e4_train.py           # 约 40 分钟  -> data/e4_train.csv
-python figures/make_figures.py           # 几秒       -> figures/out/
-\end{lstlisting}
-四个实验互相独立，可以在不同终端同时运行。所有随机性都由默认种子 637 控制（脚本参数 \texttt{--seed} 可改）。
+python - <<'PYTHON'
+import csv
+with open('data/e4_train.csv') as f:
+    rows = list(csv.DictReader(f))
+fits = {(r['task'], r['tokenizer'], r['seed']) for r in rows}
+print(len(rows), len(fits))
+PYTHON
+\end{verbatim}
+全局奇偶任务中，贪心二元组、BPE、字符三组的外推平均准确率分别为
+\TrainParityGreedy、\TrainParityBPE、\TrainParityChars。
+两层 softmax 模型在固定训练设置下的成绩不决定任意模型的可学习性。
 
-\paragraph{数字是怎样进入论文的。}\texttt{figures/make\_figures.py} 读取 \texttt{code/data/} 下的原始结果，生成 \texttt{figures/out/numbers.tex}（形如 \verb|\newcommand{\ProdAgree}{...}| 的宏）、表格 \texttt{tab\_*.tex} 和图 \texttt{fig\_*.pdf}。\texttt{make figures} 会把它们复制到 \texttt{paper/generated/} 和 \texttt{supplement/generated/}。正文里引用的是宏而不是手写数字，所以只要重跑实验和作图，论文中的数字会自动更新，不会前后矛盾。
+\section{LICS 2027 投稿}
 
-\section{结果检查：每个实验应该看到什么}\label{sec:check}
+官方征稿启事规定英文正文用 LIPIcs 格式，限 22 页，参考文献另计。
+详细证明可置于清楚标识的附录，程序委员会自行决定是否阅读。正文开头需向
+非本方向读者说明问题、结果、意义、与已有研究的关系及方法。
+本届采用单盲评审，作者为 Zihan Shen，单位为 Independent Researcher，
+地点为 Tokyo。以 HotCRP 的提交文件和会方的完整作者须知为准。
+\href{https://lics.siglog.org/lics27/cfp.php}{LICS 2027 官方征稿启事}。
 
-\begin{description}
-\item[单元测试] \texttt{make test} 全部通过（12 个测试）。其中包括：BPE 的逐轮语义与优先队列语义一致；最小转导机复现分词结果；倍增链的谱是 $\{(\tok{a},8)\}$；$A_5$ 词表的块作用正确。
-\item[E1] \texttt{data/e1\_summary.json} 中 \texttt{e1a\_total} 的 \texttt{lists} 为 \EoneLists，三个 \texttt{ok\_*} 计数都等于它；\texttt{e1b} 的三个 \texttt{ok\_*} 都等于 \EoneBLists；\texttt{e1c} 的 \texttt{agree} 等于 \texttt{cases}（\EoneCCases）；\texttt{a5.group\_order} 为 60。任何一个不相等都说明代码或理论有问题，需要停下来检查。
-\item[E2] \texttt{data/e2\_production.csv} 有 \ProdPairs{} 行（15 个分词器 $\times$ 107 个模式），\texttt{agree} 列全为 1。\texttt{source} 为 \texttt{bpe-spectrum} 的行中，\texttt{measured} 全是 2 的幂。
-\item[E3] \texttt{data/e3\_probe.csv} 中，第 \ProbeLayer{} 层的准确率与 \texttt{predicted} 列的平均绝对差约为 \ProbeMAE。
-\item[E4] \texttt{data/e4\_train.csv} 中，\texttt{acc\_ood} 与 \texttt{predicted\_ood} 接近（偏差在几个百分点内）；长度奇偶任务只有 \texttt{greedy all bigrams} 接近 1。
-\end{description}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+事项 & 官方日期（AoE）\\
+\midrule
+标题与约 100 词的短摘要 & 2027 年 1 月 14 日\\
+完整论文 & 2027 年 1 月 21 日\\
+作者回复 & 2027 年 3 月 25--28 日\\
+录用通知 & 2027 年 4 月 15 日\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\paragraph{如果 E2 有不一致的行怎么办。}最常见的原因是上游分词器文件更新了（Hugging Face 仓库可能被修改）。先看 \texttt{source} 列判断是哪一类预测，再用 \texttt{python -c "from tokcount.production import load\_hf; ..."} 手动切分 \texttt{'x'+rho*1300+'x'}，看稳态块是什么。必要时在 \texttt{production.py} 中固定仓库的 \texttt{revision}（提交哈希）。
+\paragraph{注册标题。} What Tokenizers Count: The Spectrum of Byte-Pair Encoding
 
-\section{投稿准备（LICS）}\label{sec:submit}
+\paragraph{注册用短摘要。}
+Which character languages can a star-free recogniser define after subword
+tokenization? For an ordered byte-pair merge schedule, we compute a finite
+spectrum assigning powers of two to primitive patterns. The spectrum records
+how often a merge doubles the block inside a periodic run. It determines both
+the cyclic counters of the minimal transducer and the first-order predicates
+available to the recogniser. One schedule's language class is contained in
+another's exactly when their moduli divide pointwise. For greedy longest matching,
+classical prefix codes already yield arbitrary group divisors. A permutation
+construction makes the accepting state readable from the last two tokens.
 
-以下信息来自 LICS 2027 的征稿启事（\url{https://lics.siglog.org/lics27/cfp.php}，2026 年 12 月核对）。正式提交前请再核对一次官网，以防更新。
+\paragraph{提交与公开版本。} 正式上传前核对标题、作者顺序、单位、联系方式、
+图表引用、参考文献页及附录起始位置，并逐项核对官方作者须知。
+每人可参与的投稿至多三篇；在所有作者均无既往 LICS 论文的投稿中，
+每人至多参与一篇。须在截稿后一周内将与正式提交一致的版本公开到 arXiv。
+提交文件使用合并版 \texttt{paper/submission.pdf}，独立正文可供日常阅读。
+代码及数据包位于 \texttt{release/tokcount-code-data.zip}；提供外部链接时
+请从未登录的读者视角核对是否可访问。
 
-\subsection{关键规则}
-\begin{itemize}
-\item \textbf{会议：}LICS 2027，加拿大蒙特利尔，2027 年 6 月 21--24 日。
-\item \textbf{格式：}LIPIcs 模板（我们已改用 \texttt{lipics-v2021}，类文件放在 \texttt{paper/lipics/}）。正文不超过 22 页，\emph{不含}参考文献；可以附一个明确标出的附录，审稿人自行决定是否阅读。
-\item \textbf{评审方式：}单盲，即投稿\emph{不匿名}，需要写真实作者与单位。目前 \texttt{paper/main.tex} 中作者栏是占位符，见下面第 \ref{sec:checklist} 小节。
-\item \textbf{引言要求：}论文开头应包含问题陈述、主要结果摘要、意义与相关性、相关工作、方法概述（主要思想）。我们的引言已按这五部分组织（The problem / Our results / Main ideas / Significance / Related work）。
-\item \textbf{投稿数量：}每人作为作者或合作者最多 3 篇；所有作者都从未在 LICS 发表过的投稿，每人最多 1 篇。
-\item \textbf{arXiv：}截稿后一周内，提交版本必须出现在 arXiv 上。
-\item \textbf{系统：}HotCRP。
-\item \textbf{时间（AoE）：}标题与短摘要（约 100 词）2027 年 1 月 14 日；全文 2027 年 1 月 21 日；作者回复 3 月 25--28 日；通知 4 月 15 日。
-\end{itemize}
+\section{从已证结论出发的后续问题}
 
-\subsection{要提交的文件}
-\begin{itemize}
-\item \texttt{paper/submission.pdf}：正文（15 页左右，含参考文献）后接完整附录（全部证明、实验细节、15 个分词器的完整数据表）。这是上传到 HotCRP 的单一 PDF。用 \texttt{make pdf} 生成。
-\item \texttt{paper/main.pdf}：只有正文，便于阅读和 arXiv 主文件。
-\item \texttt{release/tokcount-code-data.zip}：代码与数据（如需作为补充材料或放到公开仓库）。
-\end{itemize}
+\paragraph{调度的可实现性。} 谱的逐模式整除条件解决了两个给定调度的
+星自由逆像类包含问题。反方向的设计问题仍有内容：预先指定若干本原模式和
+倍增次数，是否存在同一合并顺序能同时实现这些相位？不同模式的合并会竞争
+相同的字符边界。单看子群阶数会丢失这个约束。
 
-\subsection{短摘要（注册标题时使用，约 100 词）}
-\begin{lstlisting}
-A language model reads text through a subword tokenizer, a finite-state transducer
-whose transition monoid contains finite groups: modular counters computed on the
-model's behalf. We prove that byte-pair encoding is 2-adic: for every merge schedule,
-every such group is cyclic of order a power of two and is attached to a short
-pattern; the spectrum is computable in polynomial time, and through BPE a star-free
-model sees exactly first-order logic with run positions modulo the spectrum. Greedy
-longest match realises every finite group. Fifteen production tokenizers confirm the
-predictions exactly.
-\end{lstlisting}
+\paragraph{最优切分的权值和选优规则。} 有理数代价、包含全部单字符的词表
+以及边界掩码字典序选优，足以得到有理转导。最近若干前缀最优代价的归一化
+差值同时有界且离散，是证明的关键。允许不可通约实数代价时，离散性不再直接成立。
+另一个问题是怎样由给定词表及平局规则判定最优转导能否确定性地顺序执行。
 
-\subsection{提交前清单}\label{sec:checklist}
-\begin{enumerate}
-\item 在 \texttt{paper/main.tex} 中把 \verb|\author{Anonymous author(s)}{...}| 替换为真实作者、单位、邮箱（以及可选的 ORCID），同时修改 \verb|\authorrunning|、\verb|\Copyright|。删除 \verb|\hideLIPIcs| 不需要（投稿阶段保留即可）。
-\item 运行 \texttt{make figures} 与 \texttt{make pdf}，确认 \texttt{paper/main.log} 中没有 ``undefined'' 引用，页数（不含参考文献）不超过 22 页。
-\item 检查所有图单独可读（坐标轴、图例、单位），所有数字都来自宏（在 \texttt{main.tex} 中搜索不到手写的实验数字）。
-\item 检查参考文献条目完整（年份、会议、页码），尤其是 2025--2026 年的新文献。
-\item 截稿后一周内把 \texttt{submission.pdf}（或正文加附录）上传 arXiv，类别 cs.LO，交叉 cs.CL、cs.FL。
-\item 如果打算公开代码，把 \texttt{release/tokcount-code-data.zip} 的内容放到一个公开仓库，并在论文的 \verb|\supplement{...}| 中填写链接。
-\end{enumerate}
-
-\section{可以继续做的扩展实验}\label{sec:ext}
-
-下面每一项都写成“目的 → 步骤 → 预期 → 产出”，可以独立完成。
-
-\subsection{扩大分词器覆盖面}
-\begin{itemize}
-\item \textbf{目的：}把 E2 从 15 个分词器扩展到 30 个以上（如 Llama-3、Gemma、DeepSeek、Mistral-Nemo 的 Tekken 等）。
-\item \textbf{步骤：}在 \texttt{code/tokcount/production.py} 的 \texttt{HF\_REPOS} 中加入仓库名；需要登录的仓库先 \texttt{huggingface-cli login} 并在模型页面同意许可；运行 \texttt{python experiments/e2\_production.py --only 新名字}。
-\item \textbf{预期：}纯 BPE 部分全是 2 的幂；Llama-3 系列使用与 GPT-4 类似的数字正则，应出现模 3。
-\item \textbf{产出：}补充材料第 E 节的表格加行。
-\end{itemize}
-
-\subsection{更大的预训练模型的探针}
-\begin{itemize}
-\item \textbf{目的：}检验 $\gcd(m,M)/m$ 规律在更大模型上是否仍成立（例如 Pythia-1.4B、Qwen2.5-1.5B）。
-\item \textbf{步骤：}在 \texttt{experiments/e3\_probe.py} 的 \texttt{MODELS} 中加入模型；CPU 上 1B 级模型较慢，建议减小 \texttt{NV} 或使用 GPU（把 \texttt{model} 移到 \texttt{cuda}）。
-\item \textbf{预期：}暴露的余数仍接近完美；未暴露的余数在长游程上接近 $\gcd(m,M)/m$。如果大模型在未暴露的余数上明显超过预测值，说明模型学会了真正的计数，这本身是值得报告的发现。
-\end{itemize}
-
-\subsection{数字切分方向与算术}
-\begin{itemize}
-\item \textbf{目的：}把“左分块引入 $\mathbb Z_3$ 相位”的理论解释落实为对照实验。
-\item \textbf{步骤：}复用 \texttt{e4\_train.py} 的模型，任务改为两个多位数相加；比较三种切分：逐位、从左 3 位分块、从右 3 位分块。训练位数 1--9，测试 10--15 位。
-\item \textbf{预期：}从右分块优于从左分块（与 Singh \& Strouse 2024 的观察一致）；逐位切分在长度外推上最稳定。
-\end{itemize}
-
-\subsection{设计“有意的计数器”}
-\begin{itemize}
-\item \textbf{目的：}展示理论的建设性用途：通过加入少量 token，让模型免费获得需要的模计数。
-\item \textbf{步骤：}在 E4 的设置中，为某个需要模 5 的任务向 BPE 词表添加贪心匹配的附加 token（长度 5 的块），比较训练前后的外推准确率。
-\end{itemize}
-
-\section{开放的理论问题与研究路线}\label{sec:open}
-
-\begin{enumerate}
-\item \textbf{Unigram 分词是不是有理函数？}固定平局规则后，Viterbi 最优切分是否总能由（双向）有限转导机计算？是否可判定？建议路线：先研究只有一个字母的情形（一元串上的最小代价切分），再研究“相位耦合”的反例构造；与 min-plus 自动机的可确定化问题（一般情形是开放问题）建立归约。
-\item \textbf{全体 BPE 的并集是什么？}我们猜想 $\bigcup_S \mathrm{SF}^{\tau_S}$ 恰好是这样的正则语言：语法幺半群的子群都是 2-群，并且每个群元素都能由本原根长度有界的词表示。需要证明“$\supseteq$”：给定这样的语言，构造合并表。难点是多个模式的合并链互相干扰。
-\item \textbf{软注意力的精确刻画。}对 $\mathrm{K}_t[\#]$、C-RASP 等计数逻辑，计数量词与分词器的计数器如何相互作用？目标是类似 $\mathrm{FO}[<]^{\tau_S}=\mathrm{FO}[<,\mathrm{RunPos}_S]$ 的等式。
-\item \textbf{贪心匹配的判定问题。}给定词表，判定贪心最长匹配是否无计数器的复杂度是多少？一般有理函数的非周期性判定是 PSPACE 完全的；词表是一种简洁表示，问题可能更难，也可能因结构而变易。
-\item \textbf{随机分词。}BPE-dropout 等随机分词把转导机换成概率转导机，群结构应换成概率意义下的不变量。
-\end{enumerate}
-
-\section{审稿可能提出的问题与准备好的回应}\label{sec:rebuttal}
-
-\begin{description}
-\item[“掩码硬注意力不是真实的 Transformer。”] 迁移定理（定理~\ref{main-thm:transfer}）对任何能用簇刻画的模型类都成立；精确等式我们只对星自由情形给出，是因为那里有现成的精确刻画。E3 用真实的预训练 softmax 模型检验了预言，E4 用 softmax 小模型检验了可学习性。
-\item[“真实实现不是逐轮 pass。”] 补充材料命题~\ref{supp-s:pq} 证明，在每次合并都产生新 token 的条件下（训练出来的词表满足），优先队列实现与逐轮语义完全相同；E2 对四个 tiktoken 词表与官方实现逐一核对。
-\item[“这些游程很少见。”] 空白、缩进、分隔线（\texttt{-----}、\texttt{=====}）、长数字、重复字符在代码和网页文本中非常常见；更重要的是，理论结论（例如 BPE 不可能提供奇数模计数、不可能提供长度奇偶）是对所有输入成立的。
-\item[“探针准确率不代表模型使用了这些信息。”] 同意，探针只说明信息可线性读出。E4 从零训练的实验提供了因果方向的证据：同一模型换分词器，能学会的余数恰好随分词器改变。
-\item[“$A_5$ 构造不自然。”] 构造的作用是证明上界不可改进、刻画两种算法的本质差别；随机搜索在两字母、十几个 token 的普通词表里就能找到 $S_3$、$S_4$，说明非交换计数器并不罕见。
-\end{description}
-
-\section{常见问题}
-\begin{description}
-\item[下载超时] 设置环境变量 \texttt{HF\_HUB\_ENABLE\_HF\_TRANSFER=0}，或换网络后重试；下载一次即缓存。
-\item[内存不足] E3 每次只前向一个序列，峰值内存约 2\,GB；如果仍不足，减小 \texttt{NV}。
-\item[结果和手册数字略有出入] E3、E4 涉及浮点和线程顺序，第三位小数可能变化；结论性的比较（是否接近 $\gcd(m,M)/m$）不应改变。E1、E2 是精确计算，必须完全一致。
-\item[想快速看看] 每个实验加 \texttt{--quick}，几分钟内给出缩小版结果。
-\end{description}
-
+\paragraph{将探针结论向外推广。} 新任务可沿三个相互独立的方向改变条件：
+添加不同的预切分机制并复测周期，换模型并保留相同探针与长度划分，
+或改变训练和测试的长度分布并测余数的实际频率。
+若某项准确率超过均衡参照，首先应区分有限长度分布、token 身份及模型表示提供的信息。
+现有实验给出了特定输入上的读出精度，尚未测量生产文本中的使用频率与任务收益。
 \end{document}

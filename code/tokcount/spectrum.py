@@ -26,16 +26,10 @@ from .bpe import BPE, Step
 from .words import canonical_pattern, primitive_root, reduce_necklace
 
 
-def _apply_periodic(neck: List[str], step: Step, copies: int = 8) -> List[str]:
-    seq = neck * copies
-    out = BPE.apply_step(seq, step)
-    # the interior of `out` is periodic; read one period off its middle
-    lo, hi = len(out) // 4, 3 * len(out) // 4
-    mid = out[lo:hi]
-    for d in range(1, len(mid) + 1):
-        if all(mid[k] == mid[k + d] for k in range(len(mid) - d)):
-            return reduce_necklace(mid[:d])
-    return reduce_necklace(mid)
+def _apply_periodic(neck: List[str], step: Step) -> List[str]:
+    """Rewrite one period, cutting at an edge no merge can cross."""
+    cut = next(i for i, token in enumerate(neck) if (neck[i - 1], token) not in step.pairs)
+    return BPE.apply_step(neck[cut:] + neck[:cut], step)
 
 
 def steady_state(bpe: BPE, rho: str, upto: int = None) -> Tuple[List[str], int, List[int]]:
@@ -65,25 +59,15 @@ def steady_state(bpe: BPE, rho: str, upto: int = None) -> Tuple[List[str], int, 
 def steady_state_fast(bpe: BPE, rho: str) -> Tuple[List[str], int, List[int]]:
     """Same result as ``steady_state`` but jumps directly to the next step that has
     a pair in the current necklace (useful for vocabularies with 10^5 merges)."""
-    if not hasattr(bpe, "_rank"):
-        bpe._rank = {}
-        for r, st in enumerate(bpe.steps):
-            for pr in st.pairs:
-                bpe._rank.setdefault(pr, r)
-    rank = bpe._rank
     neck = reduce_necklace(list(rho))
     e, last, live = 1, -1, []
     while True:
-        m = len(neck)
-        best = None
-        for k in range(m):
-            r = rank.get((neck[k], neck[(k + 1) % m]))
-            if r is not None and r > last and (best is None or r < best):
-                best = r
+        pairs = ((neck[i - 1], token) for i, token in enumerate(neck))
+        best = bpe.next_rank(pairs, last)
         if best is None:
             return neck, e, live
         step = bpe.steps[best]
-        if m == 1:
+        if len(neck) == 1:
             neck, e = [step.target], 2 * e
             live.append(best)
         else:

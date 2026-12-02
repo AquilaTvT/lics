@@ -1,189 +1,193 @@
-\documentclass[UTF8,a4paper,11pt]{ctexart}
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
 \usepackage[margin=2.4cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{enumitem}
-\usepackage{xcolor}
-\usepackage{xr-hyper}
+\usepackage{amsmath,amssymb,booktabs,enumitem}
 \usepackage[hidelinks]{hyperref}
-\externaldocument[main-]{../paper/main}
-\externaldocument[supp-]{../supplement/supplement}
 \setlist{itemsep=2pt,topsep=3pt}
 \input{../paper/generated/numbers.tex}
 \newcommand{\tok}[1]{\texttt{#1}}
-\title{《分词器在数什么》研究全过程说明\\[4pt]\large 从问题、方向选择、关键想法到理论与实验结论}
+\title{分词器在数什么：字节对编码的谱\\[3pt]\large 研究问题、证明与实验记录}
 \author{}
 \date{}
-
 \begin{document}
 \maketitle
-\tableofcontents
-\newpage
 
-\section{一页概览}
+\section{字符层的问题}
 
-\textbf{一句话：}语言模型读到的不是字符，而是分词器（tokenizer）切出来的 token；分词器本身是一个有限状态转导机，它的转移幺半群里藏着有限群，这些群就是分词器“替模型做的计数”。我们证明：字节对编码（BPE）不论合并表是什么，藏着的只能是阶为 $2^j$ 的循环群，而且只沿着短的重复模式计数；贪心最长匹配（WordPiece 的核心）则可以藏下任意有限群，包括 $A_5$。
+给定字符游程 $a^n$，两次自合并 $a\,a\to aa$、$aa\,aa\to aaaa$ 会产生
+$\lfloor n/4\rfloor$ 个长块。只看最后两个 token 就能分出四种余数。
+因此，即使后端识别器只能表达一阶逻辑，它也能从这个切分判定 $4\mid n$。
+同一个识别器直接读单字符时，无法在任意长的一元串上判定这个性质。
+问题由此落在分词算法本身：哪些字符语言能用切分后的一阶性质来定义？
 
-\textbf{为什么重要：}关于 Transformer 能算什么的理论结果（例如“掩码硬注意力 Transformer 恰好识别星自由语言”）都是在 token 字母表上陈述的。真实模型前面接着分词器，二者复合后在字符层面能算什么，取决于分词器的群结构。我们给出了 BPE 情形下的精确修正：透过 BPE，星自由模型看到的恰好是“一阶逻辑 + 模谱长度的游程位置谓词”。
+设 $\tau$ 将字符序列切成 token，拼回去得到原串。记
+\[\mathrm{SF}^{\tau}=\{\tau^{-1}(L): L\text{ 是 token 上的星自由语言}\}.\]
+若 $\tau$ 有次序列转导机，则其最小转导机的转移幺半群是一个内在对象。
+本文称其中的非平凡极大子群为计数器。圈积原理给出一条必要条件：
+$\mathrm{SF}^{\tau}$ 中语言的语法幺半群的每个非平凡群因子都整除某个计数器。
+这里的整除允许先取子群再取商。严格掩码、无位置嵌入的唯一硬注意力模型
+提供了星自由语言的一个实例。实验所用的 softmax 模型另有训练和精度假设。
 
-\textbf{证据：}
+研究初期也考虑过线性状态空间模型与递推序列、探针的一致性与 Stone 对偶、
+以及概念可辨识性与 Beth 可定义性。选择分词问题的依据是有一个可直接计算的对象：
+由词表及其规则决定的转导机。可以先从小机器中寻找结构，再用组合论解释这个结构。
+
+\section{从合并规则到不变量}
+
+\paragraph{局部替换。} 固定一轮合并，自左向右替换互不相交的相邻 token 对。
+按词对排名时，机器只须记住是否暂存了左操作数。按目标 token 排名时，
+同一轮可接受若干个拼写相同的切分；状态要记录暂存了哪个左操作数。
+读入一个 token 后，可能的状态至多剩两个。非平凡群只可能是二阶群。
+各轮转导机级联，其转移幺半群整除逐层圈积，因此整个调度只有 2-群。
+这一步还允许非交换的 2-群，单凭圈积上界无法得到循环性。
+
+\paragraph{周期输入。} 对本原词 $\rho$，逐轮考察无限周期输入的内部切分。
+当一个周期只剩 token $x$，且本轮可合并 $(x,x)$ 时，重复两次原块才能得到一个新块。
+称这一轮对该模式活跃。令 $M_S(\rho)$ 为调度 $S$ 的倍增因子，未倍增时取 1；
+循环移位相同的本原词共用一个模数。计算只需要考察自合并操作数的本原根。
+复杂度中的 $\ell$ 是最长 token 的\emph{展开拼写}长度。若输入只存对早先操作数的引用，
+连续倍增可使 $\ell$ 随规则数指数增长。
+
+\paragraph{极大子群。} 在足够长的 $\rho$ 游程内部，边缘扰动有界；
+能产生非平凡周期的词只能来自谱中有限多个本原词的幂及其循环移位。
+如果同一极大子群有两个来自不同本原词的非单位元，将足够长的代表词拼接，
+再用 Lyndon--Schützenberger 定理，得到一个本原根长于所有候选者的乘积。
+在群内应用这一论证两次便会与其中一个元素非平凡矛盾。
+每个活跃本原词的不同循环移位分别给出一个极大子群，阶均为其完整模数 $M_S(\rho)$。
+谱中省略了模数为 1 的项；谱为空等价于转导机无计数器。
+
+\paragraph{哪些语言被增加。} 在字符位置 $p$ 标记“从这里开始出现 $\rho$，
+在它前面连续相接的 $\rho$ 拷贝数模 $d$ 为 $c$”。把 $d\mid M_S(\rho)$
+的这些谓词加入一阶逻辑，恰好得到 $\mathrm{SF}^{\tau_S}$。
+证明需要两个方向：一方面从逐轮的 token 起点翻译出标记，另一方面从最终切分
+和有界的 token 内偏移恢复游程的余数。特别地，对同一个字符字母表上的调度
+$S,T$，前者的星自由逆像类包含在后者中，当且仅当每个本原模式都满足
+$M_S(\rho)\mid M_T(\rho)$。因此只有最大模数相同，还不足以比较两个调度：
+必须比较它们沿\emph{哪个模式}计数。
+
+\paragraph{前缀码与贪心匹配。}
+Pin 在 1978 年证明，对任意有限幺半群 $M$ 可取有限前缀码 $C$，
+使 $M$ 整除 $C^*$ 的语法幺半群。取贪心词表 $V=C\cup\Sigma$；
+若输入属于 $C^*$，前缀无歧义保证贪心扫描逐个读出码字。
+反过来，只要输出的每个 token 都是码字，拼回后输入便在 $C^*$ 中。
+所以只用“所有 token 都属于 $C$”这个星自由测试，经典结果就给出了任意有限群因子。
+该文推论 1.3 所载的 Schützenberger 二字母例子对应一个八 token 词表，
+可得到 $S_5$。参见 \href{https://doi.org/10.1016/0304-3975(78)90050-6}{Pin，定理 1.1 及推论 1.3}。
+
+本文的置换构造说明怎样把当前状态直接编码在贪心匹配的缓冲区中，
+用最后两个 token 判定指定状态。对 $A_5$，这一构造使用 \AfiveLetters{} 个字母、
+\AfiveTokens{} 个 token。E1 检查两个输入块在五个状态上诱导的置换确实生成
+阶为 \AfiveOrder{} 的群。这给出了有界末端读出对应 $\mathrm{NC}^1$ 完全字符语言
+的具体例子。BPE 调度的星自由逆像则在 $\mathrm{AC}^0[2]$ 内；
+当字母表至少含两个字母时，任何一个 BPE 调度都不能为星自由识别器
+提供任意输入的长度奇偶。这和一元游程可以显示模 4 相容。
+
+\paragraph{最小代价切分。} Unigram 对整串最小化各 token 的代价总和。
+若词表包含每个单字符、词价为有理数，且并列时按边界标记的字典序选取，
+则最优切分是有理转导。把代价放大为整数后，最近 $\ell$ 个前缀的最优代价值差有界：
+越过一个待比较位置的 token 至多长 $\ell$，用单字符修补的代价也有界。
+因此有穷状态足以检验一组边界是否沿最优边前进，再以字典序选定边界。
+本论证针对精确的加法与指定的平局规则。周期输入上比较每字符平均代价
+可给出候选模数；最小平均代价本身并不规定有限串上所有例外 token 的位置。
+
+\section{实验怎样检验这些结论}
+
+\paragraph{E1：枚举最小机器。} 对二字母表、每步按词对排名且生成新 token
+的调度，穷举 1 至 5 步，共 \EoneLists{} 个。其中 \EoneAperiodic{} 个无计数器。
+从可达的转导机出发，先归一化输出并最小化，再枚举状态变换及极大子群。
+另外检查 \EoneBLists{} 个随机调度（含 \EoneBTokenRank{} 个按目标排名的调度），
+以及 \EoneCCases{} 个带左右上下文的周期输入，其中 \EoneCLong{} 个的本原根
+长于最长 token。贪心对照覆盖 \EoneDExhaustiveVocab{} 个二字母短词表和
+\EoneDRandomVocab{} 个随机词表；后者中出现 \EoneDRandomNonabelian。
+搜索给出了具体见证，不能据此估计这些群在生产词表中的频率。
+
+\paragraph{E2：在具体流水线上定位周期。} 选取 4 个 \texttt{tiktoken} 编码及
+11 个 Hugging Face 分词器，覆盖按词对或目标排名的 BPE、WordPiece 核心、
+Unigram、预切分和附加 token。模式是 94 个可见 ASCII 字符、3 个空白字符和
+10 个短词。对 $\tok{x}\rho^n\tok{x}$，从输出中把最长重复段压缩成一个周期，
+再检测有限窗口内的最小正周期。一般窗口是 $1300\le n<2000$，
+BERT 使用 $200\le n<500$，并提高默认的 100 字符词长上限以测量其最长匹配。
+
+在 \ProdPairs{} 个配置与模式组合中，静态规则给出的预测有 \ProdAgree{} 个与
+窗口观测相符。标记为 \texttt{bpe-spectrum} 的 \ProdBPEPairs{} 行中，
+\ProdBPECounters{} 行的模数大于 1，最大为 \ProdMaxBPE。GPT-2 连字符的
+模数是 64，数字预切分可产生 3，空白附加 token 可产生 9、24 或 31。
+其余观测包括 WordPiece 和 Unigram。每类预测的依据不同：
+Unigram 使用候选最小代价率，空白删除直接给 1。该试验未估计
+这些模式在自然文本中的频率。
+
+导出规则的次序也影响解释。在 \MonoListsAll{} 个 Hugging Face BPE 表中，
+\MonoListsClean{} 个没有读到由后续步骤才生成的操作数，Mistral、Llama-2
+分别有 \NonMonoMistral{}、\NonMonoLlama{} 个这样的规则。
+Llama-2 空格游程中，先发生的插队合并会把最左块扩展到 16 个空格。
+这两张表各有 10 个模式在预测时改用面向该模式的贪心规则，共 \ProdNonMonoRows{} 行。
+两张表各自另外 97 个模式仍采用谱预测。两路预测均与所测窗口相符；这 194 个
+谱预测属于实验观测，因为两张完整合并表都违反了逐轮语义的次序前提。另在固定样本文本中，四个
+\texttt{tiktoken} 编码各取 \SemDistinctMin{} 至 \SemDistinctMax{} 个不同片段，
+逐轮语义与官方实现有 \SemMismatches{} 处输出差异。
+
+\paragraph{E3：线性读出。} 对 GPT-2 和 Pythia-160m，在随机前缀后接游程，
+用最后位置的隐藏状态预测 $n\bmod m$。选 5 个模式和 12 个模数，
+每个长度配 3 个前缀，训练长度为 64 至 331，测试为 332 至 447。
+若只观察 $n\bmod M$，且按 $\mathrm{lcm}(m,M)$ 的剩余类均衡取样，
+最优猜测的准确率是 $\gcd(m,M)/m$；这里用它作参照。
+第 \ProbeLayer{} 层有 120 个比较，实测与参照值的平均绝对偏差为 \ProbeMAE。
+其中满足 $m\mid M$ 的 \ProbeExposedCount{} 项平均准确率为 \ProbeExposedMean
+（四舍五入）。空格模 3 的准确率在 GPT-2 为 \ProbeGptSpaceThree，
+在 Pythia 为 \ProbePythiaSpaceThree。与只读末八个 token 身份的探针相比，
+两种准确率平均相差 \ProbeTokGap。测试反映指定读出器在这些长度上的表现。
+
+\paragraph{E4：固定架构下更换分词。} 两层因果 Transformer 在长度
+1 至 96 上训练，在 97 至 384 上测试。游程任务用四种分词器、三个种子和
+五个同时训练的输出头；随机二字母串的奇偶任务用三种分词器、三个种子和一个头。
+合计 $4\times3+3\times3=21$ 次拟合，对应 $4\times3\times5+3\times3=69$
+条按输出头和种子记录的结果。与各自参照值的平均绝对偏差 \TrainMAE{} 以这
+69 条为单位。相同种子的多个头共享训练，统计上不能当作独立重复。
+BPE 倍增链的模 2、4、8 输出头平均准确率为 \TrainBPEExposed；
+贪心词表 $\{a,aaa\}$ 的模 3 准确率从训练长度内的 \TrainGreedyThreeModThreeID{}
+降至外推的 \TrainGreedyThreeModThree。奇偶任务中，全二元组贪心、字符和
+BPE 的外推准确率依次为 \TrainParityGreedy、\TrainParityChars、\TrainParityBPE。
+理论刻画了哪些谓词可定义；此处另行观测指定模型能否把它们学出来。
+
+\section{修改记录与文献依据}
+
+最初的提交（\texttt{3eaf5df}）给出了代码和初稿。
+\texttt{883223f} 改用 LIPIcs 格式，补入训练结果和越序规则分析。
+\texttt{01a0a96} 补齐探针数据、合并版 PDF 与实验归档；
+\texttt{1afe66c} 使测试可以从仓库根目录调用。
+在研究过程中，周期段检验改为优先选择覆盖最多 token 的重复段；
+探针从随机留出长度改为短训长测；训练改为右填充、从最后一个真实位置读出。
+固定随机词表数取代按时间停止的做法，使枚举范围可以复核。
+
+\paragraph{与相邻工作的区别。} 已有 BPE 和最长匹配的有限状态构造解释了
+如何得到正确切分。Nidhögg 对有序词对规则研究左侧追加前缀后边界可移动多远，
+给出有效自配对与无界传播的关系；本文比较的是不同调度的一阶逆像类。
+两者都出现周期切分，结论所描述的量不同。
+参见 \href{https://doi.org/10.1162/COLI.a.23}{Cognetta--Okazaki}、
+\href{https://arxiv.org/abs/2611.13061}{Nidhögg}。
+整数权 min-plus 自动机的可确定化已有复杂度上界；
+求最优权值与输出词表中某个最优切分是不同的问题。
+参见 \href{https://doi.org/10.4230/LIPIcs.LICS.2026.5}{Almagor--Arbel--Sheinvald}。
+
+\paragraph{LICS 的写法与图。} 本次对照了 LICS 2026 论文集中的 17 篇正文，
+查阅引言和相关论证中的定义、例子、图与图注，并查看了 6 篇论文的排版页。
+样本对应卷 380 的文章号为 5、7、10、14、18、20、22、24、27、29、31、
+33、35、50、60、61、69。它们展示了几种不同的图的用途：
 \begin{itemize}
-\item 理论：迁移定理、BPE 的 2-adic 定理、结构定理（群是循环群、阶整除谱模数、可在多项式时间计算谱、无活跃自合并当且仅当无计数器）、逻辑刻画、贪心最长匹配的普适性定理（$A_5$ 只需 \AfiveLetters{} 个字母、\AfiveTokens{} 个 token）。
-\item 穷举验证：全部 \EoneLists{} 个小规模合并表、\EoneBLists{} 个随机合并表、\EoneCCases{} 个周期测试，全部与定理一致。
-\item 15 个生产级分词器（GPT-2/3、Codex、GPT-4、GPT-4o 的公开词表，以及 Pythia、Phi-2、Qwen2.5、OLMo-2、SmolLM2、Mistral、Llama-2、BERT、T5、XLM-R）：在 \ProdPairs{} 个（分词器，模式）对上，只用静态数据（合并表、预切分规则、附加 token、词表分数）预测的模数与实测模数一致 \ProdAgree{} 个。所有 BPE 模数都是 2 的幂；非 2 的幂的模数恰好来自理论指出的三个来源：数字按 3 位切分的正则、贪心匹配的附加 token、Unigram 分词。
-\item 预训练模型探针（GPT-2、Pythia-160m）与从零训练的小 Transformer：模型对游程长度模 $m$ 的掌握程度与预测值 $\gcd(m,M)/m$ 吻合，$M$ 是分词器对该模式的模数。
+\item \href{https://doi.org/10.4230/LIPIcs.LICS.2026.18}{Bianchini--Puppis，图 1}
+把转导机的一般模型和一个具体的分隔符输出实例并排，正文解释每条边怎样改变输出。
+\href{https://doi.org/10.4230/LIPIcs.LICS.2026.24}{Casares 等，例 3、图 1}
+先规定读图所需的层、父状态与迁移，再用一个树形实例解释定义。
+\item \href{https://doi.org/10.4230/LIPIcs.LICS.2026.29}{Clemente，图 1}
+用四个方框分别放置代数结构、系列类、表示及等价问题，正文随后按同一顺序展开。
+\href{https://doi.org/10.4230/LIPIcs.LICS.2026.20}{Bodirsky 等，图 1}
+让实线和虚线分别表示包含与复杂度等价，图注明确说明两种边的含义。
+\item \href{https://doi.org/10.4230/LIPIcs.LICS.2026.69}{Mandel、Mascle、Zetzsche，图 1}
+在证明需要消去规则时才画推导树，颜色和箭头指向证明操作的具体位置。
+本文首图的读者任务更小：在同一输入上找出两个分块尺度各自留下的尾部，
+再由第二个例子追踪一次活跃和一次不活跃的自合并。
 \end{itemize}
 
-\section{出发点：一个被忽视的环节}
-
-过去几年，“Transformer 能识别哪些形式语言”成了理论界的热门问题。代表性结果包括：掩码硬注意力 Transformer 恰好识别星自由语言（Yang、Chiang、Angluin，NeurIPS 2024）；固定精度的软注意力 Transformer 对应时序逻辑的一个过去时片段（Li、Cotterell，NeurIPS 2025）；硬注意力编码器在 $\mathrm{AC}^0$ 内，软注意力在一致 $\mathrm{TC}^0$ 内；等等。这些结果都有一个共同前提：输入字母表是 token。
-
-可是部署的模型从不直接读字符，它读的是分词器的输出。分词器常见三类：BPE（GPT 系列、Llama、Qwen 等）、贪心最长匹配（BERT 的 WordPiece，以及 Hugging Face 中“附加 token”的匹配）、Unigram（T5、XLM-R 等）。于是自然的问题是：\emph{分词器和模型复合以后，在字符层面能算什么？}
-
-一个两行的例子说明分词器会“替模型做事”。设 BPE 学到了合并 $\tok{a}\cdot\tok{a}\to\tok{aa}$ 和 $\tok{aa}\cdot\tok{aa}\to\tok{aaaa}$。$n$ 个 \tok{a} 组成的游程会被切成 $\lfloor n/4\rfloor$ 个 \tok{aaaa}，后面跟一个拼出 $n \bmod 4$ 的短尾巴。星自由的识别器只要看尾巴，就能识别 $\{a^n : 4\mid n\}$，而这个语言的语法幺半群含有非平凡群，模型单独是识别不了的。也就是说，\textbf{分词器替模型数了数}。我们后来在真实词表里发现，GPT-2 的分词器会把一串连字符切成 64 个一块，从而暴露游程长度模 64。
-
-于是我们把问题拆成四个：
-\begin{enumerate}
-\item 分词器里能藏哪些计数器？
-\item 答案取决于分词算法，还是只取决于词表？
-\item 给定一个分词器，能不能把它的计数器算出来？
-\item 模型透过分词器到底看到了什么？能不能给出精确的逻辑刻画？
-\end{enumerate}
-
-\section{方向是怎么选出来的}
-
-在定题之前，我们比较了几个都和“逻辑/自动机 + 神经网络”有关的方向，标准是：现象真实存在、问题新、能得到 LICS 水准的定理，并且能在真实系统上做精确验证、形成闭环。
-
-\begin{itemize}
-\item \textbf{线性状态空间语言模型的输出验证与 Skolem/Positivity 问题。}“模型会不会说出某个词”在最简单的线性模型上可以归约到线性递推序列的正性问题，联系很漂亮。但结论依赖精确实数运算，实际部署的有限精度会让问题变成有限状态问题，现实意义打折扣。最终放弃。
-\item \textbf{无监督“真值探针”的逻辑一致性约束与 Stone 对偶。}逻辑一致性只能确定“某个可能世界”，不能确定真实世界。想法有启发性，但主要定理基本是已知事实（超滤子、超平面排列计数）的重述，理论深度不够。放弃。
-\item \textbf{神经符号学习中的“推理捷径”与 Beth 可定义性。}概念可辨识性等价于隐式可定义性，捷径对应知识结构的自同态。想法简洁，但核心结论偏薄。放弃。
-\item \textbf{分词器的代数结构。}现象存在于每一个部署的模型中；有成熟的工具（Krohn--Rhodes 分解、圈积原理、Eilenberg 簇、Straubing--Thérien--Thomas 关于模计数量词的刻画）；能得到“刚性定理”这一类结构性结论；并且所有预言都可以在真实分词器上精确检验。最终选择这个方向。
-\end{itemize}
-
-\textbf{新颖性检查。}我们检索了两条文献线：(1) 分词的形式化（Berglund 与 van der Merwe 把 BPE 编译成有限转导机；Cognetta 与 Okazaki 把分词看作有限状态转导；Geng 等指出“反分词”是同态，从而正则/上下文无关性在逆像下保持；Gastaldi 等从随机映射的角度讨论一致性）；(2) Transformer 表达能力（上面列出的工作）。没有发现研究分词器转导机的群结构、并用它修正表达能力结论的工作。与我们最接近的是 Mohri 的 rational transductors（给 Transformer 外挂加权自动机通道），我们的观点是：分词器本身就是这样一个通道，而 BPE 让这个通道非常窄。
-
-\section{关键想法是怎么一步步出来的}
-
-\paragraph{第一步：一次合并是一个只有两种状态的机器。}
-BPE 的第 $i$ 次合并（例如 $(u,v)\to uv$）在 token 序列上从左到右扫描、不重叠地替换。把它写成顺序转导机，状态只需要记住“上一个 token 是否是 $u$ 且尚未配对”。如果 $u\neq v$，这台机器是非周期的（不含群）；如果是自合并 $u=v=x$，在一串 $x$ 上从左配对，剩下的 $x$ 取决于游程长度的奇偶性，这正是一个模 2 计数器（群 $\mathbb Z_2$）。
-
-\paragraph{第二步：级联就是圈积，于是猜到“2-adic”。}
-整个 BPE 是若干次合并的复合，对应转导机的级联，其转移幺半群整除各次合并幺半群的圈积。所有子群都是 2-群的幺半群类对圈积封闭（2-群在扩张下封闭），于是得到第一个定理：\emph{任何 BPE 分词器的计数器都是 2-群}。由此立即推出：没有任何 BPE 分词器能让星自由模型做模 3、模 5 这类计数。
-
-\paragraph{第三步：用计算找规律。}
-我们写了程序：对每个合并表构造最小次序列转导机，生成转移幺半群，列出全部极大子群。穷举了 $\{a,b\}$ 上至多 5 次合并的全部 \EoneLists{} 个合并表。结果比猜想更强：\emph{所有群都是循环群}，阶都是 $2^j$，而且最大的阶总等于某个“自合并链”的长度。这引出“谱”的概念：对每个短的本原模式 $\rho$，跟踪双向无限周期串 $\rho^{\mathbb Z}$ 在各次合并下的稳态。稳态变成单个 token $x$ 且接下来恰好有自合并 $(x,x)$ 时，我们说这一步对 $\rho$ 是“活跃的”，周期翻倍。谱就是所有 $(\rho, 2^{\text{活跃步数}})$。
-
-\paragraph{第四步：为什么是循环群？}
-关键在稳定性引理：长游程内部的切分是周期的，边界效应有界，对 $n$ 的依赖只通过 $n \bmod 2^j$。由此推出：只有本原根与谱模式共轭的词才能非周期地作用；再用 Lyndon--Schützenberger 定理（$x^ay^b=z^c$ 且指数 $\ge 2$ 时三者是同一个词的幂）证明，一个群里不可能同时有两个不同本原模式生成的非单位元，所以群是循环的。
-
-\paragraph{第五步：对照另一种算法时出现意外。}
-我们本以为贪心最长匹配也只会出现循环群。随机搜索却在二字母、十几个 token 的词表里找到了 $S_3$，后来又找到 $S_4$。这促使我们给出构造性证明：用“缓冲区里剩下尾巴的长度”编码置换的状态，每个块恰好输出一个 token 并把状态送到置换后的位置。于是任何有限群都能嵌入，$A_5$ 只需 \AfiveLetters{} 个字母、\AfiveTokens{} 个 token。由 Barrington 定理，这时分词器单独就能把星自由识别器抬到 $\mathrm{NC}^1$ 完全；而 BPE 永远停在 $\mathrm{AC}^0[2]$ 内（由 Razborov--Smolensky 下界无条件分离）。
-
-\paragraph{第六步：精确的逻辑刻画。}
-用“某个 token 从字符位置 $p$ 开始”的谓词 $\mathrm{Start}_t(p)$，可以把 token 层的一阶公式与字符层带这些谓词的公式互相翻译（token 长度有界，字符位置可以写成“token 位置 + 有界偏移”）。再按合并次序归纳：非活跃步只在有界窗口内改变切分，一阶可定义；活跃步把一个 $x$-游程从头两两配对，某个位置是否是左配对元，等价于它和游程起点在 $\rho$-出现链上的序号模 $2e$ 同余，这正好是游程位置谓词 $R_{\rho,2e,c}$。反方向用稳定性引理读出序号的余数。于是得到：
-\[
-\mathrm{FO}[<]^{\tau_S} \;=\; \mathrm{FO}[<,\mathrm{RunPos}_S].
-\]
-
-\section{理论结果一览（通俗版）}
-
-\begin{description}
-\item[迁移定理] 分词器若可由次序列转导机计算，星自由模型通过它能利用的群，都整除分词器的某个计数器。分词器无计数器时，字符层能力不变。
-\item[切分本身不受限] 存在顺序分词器能把任何正则语言“编码进切分”，所以限制必须来自具体算法。
-\item[BPE 是 2-adic 的] 任何合并表下，计数器都是 2-群；因此 BPE 永远不能让星自由模型做奇数模的计数。
-\item[结构定理] 计数器是循环群，阶整除某个谱模数 $M_S(\rho)$，且每个谱模数都恰好出现；本原根过长的词作用是非周期的；无活跃自合并当且仅当无计数器；谱可以在 $O(k^2\ell)$ 时间内只从合并表算出。
-\item[逻辑刻画] 透过 BPE，星自由模型（例如掩码硬注意力 Transformer）看到的恰好是 $\mathrm{FO}[<]$ 加上模谱模数的游程位置谓词。推论：任何 BPE 都不能让它算出输入长度的奇偶。
-\item[贪心最长匹配的普适性] 任何有限群都可嵌入；$A_5$ 只需 \AfiveLetters{} 个字母、\AfiveTokens{} 个 token；还能做全局计数（例如全部二元组成词表时，最后一个 token 暴露长度奇偶）。
-\item[Unigram] 长游程上沿着“每字符代价最小”的环切分，所以模数可以是任意整数。
-\end{description}
-
-完整证明见补充材料第 A--C 节。
-
-\section{实验：设计、数据、分析与结论}
-
-所有数字都由一个脚本从原始数据生成为 \LaTeX{} 宏，正文、补充材料和本文档引用的是同一组宏，保证一致。
-
-\subsection{E1：小规模穷举验证（检验结构定理）}
-\begin{itemize}
-\item \textbf{设计：}穷举 $\{a,b\}$ 上至多 5 次合并的全部 \EoneLists{} 个合并表；另取 \EoneBLists{} 个随机合并表（二、三字母，最多 10 步，其中 \EoneBTokenRank{} 个为按 token 排序的语义）。对每个都构造最小转导机、生成幺半群、列出极大子群，与谱算法的输出比较。
-\item \textbf{结果：}全部一致：群都是 2 的幂阶循环群；幺半群非周期当且仅当谱为空（共 \EoneAperiodic{} 个）；最大群阶等于最大谱模数。
-\item \textbf{周期局部性：}随机抽取 \EoneCCases{} 组（合并表，$x,\sigma,z$），测 $n\mapsto\tau_S(x\sigma^nz)$ 的周期，与预测 $M_S(\rho)/\gcd(M_S(\rho),k)$ 比较，一致 \EoneCAgree{} 组；其中 \EoneCLong{} 组 $\sigma$ 的本原根比所有 token 都长，周期都是 1，与定理一致。
-\item \textbf{贪心最长匹配：}长度 2--3 的全部 \EoneDExhaustiveVocab{} 个词表只出现 \EoneDExhaustiveGroups；随机 \EoneDRandomVocab{} 个更大的词表中出现了非交换群 \EoneDRandomNonabelian。$A_5$ 构造的块作用生成的群阶为 \AfiveOrder。
-\end{itemize}
-
-\subsection{E2：15 个生产级分词器（检验“只看静态数据就能算出计数器”）}
-\begin{itemize}
-\item \textbf{设计：}模式取 94 个可打印 ASCII 字符、空格、换行、制表符和 10 个短词（共 107 个）。\emph{实测}：对 $n=1300,\dots,1999$ 切分 $\tok{x}\rho^n\tok{x}$，把最长的周期段压缩成一个周期，找最小的 $p$ 使 $n$ 与 $n+p$ 的压缩结果处处相同。\emph{预测}：不切分探测串，只用合并表（谱算法）、预切分规则（长游程是否被切成有界块）、附加 token（贪心稳态周期）、WordPiece 续接词表、Unigram 分数（每字符代价最小的环）。
-\item \textbf{结果：}\ProdPairs{} 对中一致 \ProdAgree{} 对。BPE 看到完整游程的 \ProdBPEPairs{} 对里，有 \ProdBPECounters{} 对存在计数器，全部是 2 的幂，最大 \ProdMaxBPE{}（Pythia，连字符），非 2 的幂 \ProdBPENonPow{} 个。其余模数都来自理论指出的来源：GPT-4、GPT-4o、OLMo-2 的数字正则 \verb|\p{N}{1,3}| 给出 3；Pythia 与 Phi-2 的空白附加 token 被贪心匹配，给出 24、31（制表符 9）；BERT 的 WordPiece 贪心匹配给出 3；T5、XLM-R 的 Unigram 给出 3、5、6、7、12。Mistral 与 Llama-2 中有 \ProdNonMonoRows{} 个（分词器，模式）对的合并越序，按贪心规则预测，全部一致。BERT 的 WordPiece 实现对词长是二次复杂度，因此它的测量窗口取 $200\le n<500$（仍是其最长 token 的十倍以上）。
-\item \textbf{附带发现：}Qwen2.5、SmolLM2、Mistral、Llama-2 把数字逐位切开，所以没有数字计数器；GPT-2 的合并表里没有任何“全是空格”的合并，所以不数空格，而它的后继 Codex 词表会按模 16 数空格。GPT-2 的连字符计数器来自合并表中第 182、394、726、1527、3624、9841 名的六次自合并，每次把块长加倍，最终块长 64。
-\item \textbf{官方实现核对：}在固定文本样本（Python 标准库四个模块的源码加各字符的游程）上，我们的逐轮语义与 \texttt{tiktoken} 官方编码器在四个词表的全部不同片段（每个词表 \SemDistinctMin--\SemDistinctMax{} 个）上逐一比较，不一致数为 \SemMismatches。
-\end{itemize}
-
-\subsection{E3：预训练模型知道多少（GPT-2 与 Pythia-160m 的线性探针）}
-\begin{itemize}
-\item \textbf{设计：}输入为“随机句子 + \tok{ x} + $\rho^n$”，$n\in[64,448)$，每个 $n$ 三个不同前缀，读取最后一个 token 在各层的隐藏状态，训练岭回归分类器预测 $n\bmod m$（$m\in\{2,\dots,32\}$）。\textbf{训练用较短的 70\% 长度，测试用较长的 30\%}（外推）。模型若只知道分词器暴露的信息 $n \bmod M$，最优准确率就是 $\gcd(m,M)/m$。
-\item \textbf{结果：}见论文图 3。在预先固定的第 \ProbeLayer{} 层，实测与预测的平均绝对差为 \ProbeMAE；分词器暴露的 \ProbeExposedCount{} 个余数平均准确率 \ProbeExposedMean。例如空格游程：GPT-2 的分词器不数空格（$M=1$），探针对模 3 的准确率为 \ProbeGptSpaceThree（随机水平）；Pythia 的附加 token 让 $M=24$，模 3 的准确率为 \ProbePythiaSpaceThree，模 6、12、24 也一样，而模 5、7 停在随机水平。只读最后 8 个 token 身份的探针与读隐藏状态的探针平均只差 \ProbeTokGap：模型对游程长度知道的，就是 token 告诉它的。
-\end{itemize}
-
-\subsection{E4：分词器决定小模型能学会什么（从零训练）}
-\begin{itemize}
-\item \textbf{设计：}两层、宽 64 的因果 Transformer（相对位置偏置截断在 16，便于外推），在长度 $[1,96]$ 上训练，在 $[97,384]$ 上测试。任务一：$\tok{x}\tok{a}^n$ 预测 $n\bmod m$，$m\in\{2,3,4,6,8\}$；分词器为字符（$M=1$）、BPE 倍增链（$M=8$）、贪心 $\{\tok{a},\tok{aaa}\}$（$M=3$）、贪心 $\{\tok{a},\dots,\tok{a}^6\}$（$M=6$）。任务二：随机 $\{a,b\}$ 串预测长度奇偶；分词器为字符、含全部二元组的 BPE、含全部二元组的贪心匹配。每种设置 3 个随机种子。
-\item \textbf{结果：}见论文图 4。分词器不暴露的余数，外推准确率停在 $\gcd(m,M)/m$；暴露的余数学得完美并能外推（BPE 倍增链的模 2、4、8 平均 \TrainBPEExposed，贪心 $\{a,\dots,a^6\}$ 的模 2、3、6 平均 \TrainGreedySixExposed）。一个例外：贪心 $\{a,aaa\}$ 下模 3 只由“游程以一个还是两个单字母 token 结尾”编码，模型在训练长度内达到 \TrainGreedyThreeModThreeID，外推只有 \TrainGreedyThreeModThree。分词器让余数一阶可见，但梯度下降能否学到这条可见规则是另一回事。21 次训练与预测值的平均绝对差为 \TrainMAE。长度奇偶只有贪心二元组分词器能学会（\TrainParityGreedy），字符（\TrainParityChars）与含全部二元组的 BPE（\TrainParityBPE）都停在随机水平，与推论一致。值得一提的是，所有分词器在训练长度内对未暴露余数的准确率都明显高于随机（模型在训练长度内能“记住”），但一到外推就塌回预测值。
-\end{itemize}
-
-\subsection{过程中发现并修正的问题（如实记录）}
-\begin{enumerate}
-\item \textbf{周期检测：}最初的“周期段”检测在找到任意一个最短周期段后就停止，会把一个拷贝内部的短重复误当作稳态，导致少数随机用例测不出周期。改为“覆盖 token 最多的周期段胜出”后，\EoneCCases{} 个用例全部一致；生产分词器的结果不受影响（那里稳态段都是同一 token 的长游程）。
-\item \textbf{探针的数据划分：}最初按随机抽取的 $n$ 值留出测试，探针会利用隐藏状态对长度的近似编码，猜测“附近训练长度”的余数，反而低于随机水平。改为“短训长测”的外推划分后，这种伪信号无法外推，测量才干净。
-\item \textbf{训练中的填充：}最初用左填充，填充位置作为查询时所有键都被掩码，softmax 产生 NaN 并污染整批。改为右填充、按真实长度读出后问题消失。
-\item \textbf{可复现性：}贪心词表的随机搜索最初按时间预算运行，样本数随机器速度变化；改为固定 6000 个样本。
-\item \textbf{BERT 的长词上限：}WordPiece 对超过 100 字符的词直接输出 \tok{[UNK]}。为了测量算法本身，我们在加载时解除这个上限，并在论文和补充材料中注明。
-\item \textbf{唯一一处不一致：Llama-2 的空格。}第一轮 E2 中，Llama-2 对空格游程的实测模数是 16，而谱算法预测 2。追查发现，Hugging Face 版本的 Llama-2 合并表把“两个单空格”的合并 $\textvisiblespace\cdot\textvisiblespace$ 排在最后一位（第 61248 名），而把“扩展空格块”的合并排在它前面。这违反了定理的前提：合并表必须是“调度”，即每次合并只用已经产生的 token。进一步统计发现，8 个 Hugging Face 的 BPE 合并表中有 \MonoListsClean{} 个满足这一前提；从 SentencePiece 转换而来的 Mistral 与 Llama-2 分别有 \NonMonoMistral{} 和 \NonMonoLlama{} 个“越序”合并。对这样的表，优先队列实现不再是逐轮合并的级联：空格游程被最左边的块一个字符一个字符地吞并，直到最长的空格 token（16 个空格），再开始下一个块，这正是贪心最长匹配。按这个规则做静态预测后与实测一致。我们在论文中把这个前提写成显式条件，并把这件事作为结果之一报告，而不是隐藏：它恰好说明算法语义决定了计数器的代数结构。
-\end{enumerate}
-
-\section{写作与格式：对照 LICS 录取论文}
-
-为了让论文的写法贴近 LICS 的习惯，我们核对了 LICS 2024、2025、2026 三届的录取列表，并读了其中几篇的开头部分（摘要、引言结构、定理呈现方式、图）。
-
-\paragraph{录取列表中与学习相关的论文。}标题直接涉及“神经网络”“Transformer”的论文几乎没有；与学习或表达能力相邻的有：自动机学习（如 2025 年的 \emph{Learning Weighted Automata over Number Rings, Concretely and Categorically}、\emph{Learning Deterministic One-Counter Automata in Polynomial Time}、\emph{Minimal History-Deterministic Co-Büchi Automata: Congruences and Passive Learning}），以及与图神经网络表达能力相邻的 Weisfeiler--Leman 维数、同态计数（2024 年的 \emph{Bounding the Weisfeiler--Leman Dimension via a Depth-Analysis of I/R-Trees}，2026 年的 \emph{Distinguishing Graphs by Counting Homomorphisms from Sparse Graphs}）。与我们题目最近的是代数自动机理论与转导机方向，例如 Place--Zeitoun 的 \emph{Dot-depth three, return of the J-class}（2024）、\emph{Navigational hierarchies of regular languages}（2025），以及 \emph{Finite-valued Streaming String Transducers}（2024）。结论是：这篇论文应以“代数自动机理论的新结果”为主体，机器学习只作为动机与验证场景。
-
-\paragraph{仔细读过的几篇（LICS 2026）。}Casares、Löding、Walukiewicz 的 \emph{Layered Automata: A Canonical Model for Automata over Infinite Words}；Clemente 的 \emph{Commutative Algebras of Series}；Bojańczyk 等人的 \emph{Low Rank MSO}。它们的共同点：
-\begin{itemize}
-\item LIPIcs 模板；摘要 100--230 词，定性陈述主要结果，不放数值；
-\item 引言先用一两页把问题讲清楚，然后用加粗的段首小标题（Our results、Contributions、Related work 等）组织，主定理直接在引言里精确陈述（如 ``Theorem 1''）；
-\item 相关工作放在引言里；
-\item 图以概念示意图为主（例如 Clemente 用方框图说明理论的四个维度），而不是统计图；
-\item 英式拼写（characterise、generalise）；完整证明放在附录。
-\end{itemize}
-
-\paragraph{据此做的修改。}
-\begin{enumerate}
-\item 模板从 IEEE 双栏改为 LIPIcs（LICS 2027 的征稿启事也要求 LIPIcs、22 页以内）。
-\item 引言按征稿启事要求的五部分重写：问题、结果（两条主定理在引言中精确陈述）、主要思想、意义、相关工作（从文末移入引言）。
-\item 摘要缩短并改为定性表述。
-\item 增加了一个完整的小例子和概念示意图（稳态 necklace 的演化，活跃与“死”的自合并）。
-\item 统一英式拼写；正文保留证明要点，完整证明放在附录；另外生成“正文 + 附录”的单一 PDF 供投稿。
-\end{enumerate}
-
-\section{结论、意义与局限}
-
-\paragraph{回答“so what”。}
-(1) 对理论研究者：任何关于 token 的表达能力结论，要换算到字符层面，都必须和分词器的计数器复合；对 BPE 我们给出了闭式的修正。(2) 对分词器设计者：计数器可以直接从合并表读出来（谱算法），可以有意识地去除或加入；例如数字从右往左分块就能去掉左分块强加在位值上的 $\mathbb Z_3$ 相位。(3) 对代数自动机理论：BPE 是一类被大量使用、却有干净群论不变量的转导机，并且和贪心匹配形成鲜明分离。
-
-\paragraph{谁会受益。}研究 Transformer 表达能力的理论社区；设计分词器、关心计数与算术能力的工程团队；可解释性与评测研究者（解释为何模型对某些长度信息“天然知道”）；自动机与逻辑方向的研究者（新的、实际重要的转导机类与开放问题）。
-
-\paragraph{局限。}
-(1) 理论对象是确定性的分词器；带随机性的分词（如 BPE-dropout）不在讨论范围内。(2) 精确逻辑刻画针对星自由模型（掩码硬注意力），软注意力的计数逻辑只有迁移定理给出的上界。(3) 探针和训练实验是相关性与小规模的证据，不是对大模型内部机制的完整解释。(4) Unigram 分词是否总是有理函数仍是开放问题。
-
-\section{交付物与文件结构}
-\begin{itemize}
-\item \texttt{paper/}：论文源码（LIPIcs 模板，LICS 2027 格式），\texttt{main.pdf}（正文）与 \texttt{submission.pdf}（正文 + 完整附录，投稿用的单一 PDF）。
-\item \texttt{supplement/}：补充材料（完整证明、实验细节、15 个分词器的完整数据表、复现说明），\texttt{supplement.pdf}。
-\item \texttt{code/}：Python 包 \texttt{tokcount}（分词器、转导机、幺半群与群、谱算法、生产分词器工具），实验脚本 \texttt{experiments/e1--e4}，作图脚本 \texttt{figures/make\_figures.py}，单元测试 \texttt{tests/}，原始数据 \texttt{data/}。
-\item \texttt{docs/}：本文档与《后续工作手册》。
-\item \texttt{release/}：单独打包的代码与数据（只含项目代码、数据、图和生成的表格）。
-\end{itemize}
-
+正文、随文附录、独立补充材料和代码数据包的位置见仓库根目录的
+\texttt{README.md}。相同原始记录经作图脚本生成两套文稿所用的数值和图表；
+运行入口、统计口径和投稿格式另见《复现与投稿手册》。
 \end{document}

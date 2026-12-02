@@ -72,7 +72,7 @@ $\tk$ are the non-trivial maximal subgroups of $\Tm_{\tk}$; $\tk$ is
 \end{definition}
 
 \begin{theorem}[Transfer]\label{thm:transfer}
-Let $\tk$ be sequential and $L\in\SF(\Del)$. Every group dividing
+Let $\tk$ be sequential and $L\in\SF(\Del)$. Every non-trivial group dividing
 $M(\tk^{-1}(L))$ divides a counter of $\tk$. Hence
 (a) if $\tk$ is counter-free then $\SF^{\tk}=\SF(\Sig)$, and
 (b) if every counter of $\tk$ is a $p$-group then
@@ -177,7 +177,7 @@ $\rho\in\Sig^+$ we follow the token sequence that the schedule produces in the
 interior of long runs $\rho^n$.
 
 \begin{definition}\label{def:spectrum}
-Let $\rho$ be primitive. Put $\gamma_0(\rho)$ = the letters of $\rho$ and $e_0=1$. For
+Fix an order on the alphabet and represent each primitive conjugacy class by its least rotation (its Lyndon word). Let $\rho$ be primitive. Put $\gamma_0(\rho)$ = the letters of $\rho$ and $e_0=1$. For
 $i=1,\dots,k$: if $\gamma_{i-1}=[x]$ is a single token with $(x,x)\in P_i$, step $i$
 is \emph{live} for $\rho$, $\gamma_i=[t_i]$ and $e_i=2e_{i-1}$. Otherwise
 $\gamma_i$ is the primitive period of $\pass_i$ applied to the bi-infinite periodic
@@ -186,51 +186,51 @@ $\Spec(S)=\{(\rho,e_k(\rho)) : \rho \text{ a Lyndon word}, e_k(\rho)>1\}$, and
 $M_S(\rho)=e_k(\rho)$.
 \end{definition}
 
-In the non-live case every chain of overlapping $P_i$-pairs inside
-$\gamma_{i-1}^{\Z}$ is bounded (\cref{lem:stability}), so $\pass_i$ acts identically
+At a non-live step the overlap chains in $\gamma_{i-1}^{\Z}$ have bounded
+length (\cref{lem:stability}), so $\pass_i$ acts identically
 on every period and the definition is sound; one period of $\gamma_i$ spells
 $(\rho')^{e_i}$ for a conjugate $\rho'$ of $\rho$. Only words $\rho$ with
-$\rho^{e}=\spell(x)$ for a self-merge $(x,x)$ can have a live step, and then
+$(\rho')^{e}=\spell(x)$ for a rotation $\rho'$ of $\rho$ for a self-merge $(x,x)$ can have a live step, and then
 $|\rho|$ is at most the largest token length. In the example of \cref{fig:teaser},
 $\Spec=\{(\tok{a},4)\}$.
 
 \begin{example}\label{ex:spectrum}
 Over $\{a,b\}$ take the pair-rank schedule
 $(a,b)$, $(ab,ab)$, $(b,b)$, $(abab,abab)$, $(b,a)$, $(ba,ba)$.
-\Cref{fig:necklace} follows the steady states. For $\rho=ab$ the necklace
+\Cref{tab:necklace} follows the steady states. For $\rho=ab$ the necklace
 $[a,b]$ becomes $[ab]$ at step 1; steps 2 and 4 are live and double the period, so
 $e_6(ab)=4$. For $\rho=b$ only step 3 is live and $e_6(b)=2$. The self-merge
 $(ba,ba)$ is dead: inside a run of $ab$ the token $ba$ never forms, because $(a,b)$ has
 already fixed the phase. Hence $\Spec(S)=\{(ab,4),(b,2)\}$, and indeed the minimal
-transducer has exactly the counters $\ZZ4$ and $\ZZ2$; for instance
+transducer has two counters of order four (one for each of $ab,ba$) and one of order two; for instance
 $\tk_S((ab)^{11})=(abababab)^2\,abab\,ab$ and $\tk_S((ba)^5)=b\,abababab\,a$.
 \end{example}
 
-\begin{figure}[t]
+\begin{table}[tb]
 \centering
-\begin{tikzpicture}[x=1cm,y=0.62cm,every node/.style={font=\footnotesize},
-  tk/.style={draw,rounded corners=1pt,fill=blue!8,inner sep=2pt,minimum height=11pt}]
-\node[anchor=west] at (-1.9,1) {$\rho=ab$:};
-\node[tk] (a0) at (0,1) {$a$}; \node[tk,right=1pt of a0] (b0) {$b$};
-\node at (1.05,1) {$\xrightarrow{\,1\,}$};
-\node[tk] at (1.75,1) {$ab$};
-\node at (2.4,1) {$\xrightarrow{\,2\,}$};
-\node[tk,fill=orange!30] at (3.3,1) {$abab$};
-\node at (4.15,1) {$\xrightarrow{\,4\,}$};
-\node[tk,fill=orange!30] at (5.35,1) {$abababab$};
-\node[anchor=west] at (6.25,1) {$e=1\to1\to2\to4$};
-\node[anchor=west] at (-1.9,0) {$\rho=b$:};
-\node[tk] at (0,0) {$b$};
-\node at (1.05,0) {$\xrightarrow{\,3\,}$};
-\node[tk,fill=orange!30] at (1.85,0) {$bb$};
-\node[anchor=west] at (6.25,0) {$e=1\to 2$};
-\node[anchor=west,text width=11cm] at (-1.9,-1.05) {step 6, $(ba,ba)$: never applies in the
-steady state of $(ab)^{\Z}$ (dead self-merge)};
-\end{tikzpicture}
-\caption{Steady states of the schedule of \cref{ex:spectrum}. Only the steps that
-change a necklace are shown; orange marks a live self-merge, which doubles $e$.}
-\label{fig:necklace}
-\end{figure}
+\caption{Steady states for $ab$ and $b$ after each merge in \cref{ex:spectrum}.
+Bold entries mark a doubling. The final self-merge requires adjacent \tok{ba}
+tokens, which occur in neither necklace.}
+\label{tab:necklace}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\small
+\begin{tabular}{@{}clcc@{\hspace{1.2em}}cc@{}}
+\toprule
+& & \multicolumn{2}{c}{$\rho=ab$} & \multicolumn{2}{c}{$\rho=b$} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Step & Merge & Necklace & $e$ & Necklace & $e$ \\
+\midrule
+0 & & $[a,b]$ & 1 & $[b]$ & 1 \\
+1 & $(a,b)$ & $[ab]$ & 1 & $[b]$ & 1 \\
+2 & $(ab,ab)$ & $[abab]$ & \textbf{2} & $[b]$ & 1 \\
+3 & $(b,b)$ & $[abab]$ & 2 & $[bb]$ & \textbf{2} \\
+4 & $(abab,abab)$ & $[abababab]$ & \textbf{4} & $[bb]$ & 2 \\
+5 & $(b,a)$ & $[abababab]$ & 4 & $[bb]$ & 2 \\
+6 & $(ba,ba)$ & $[abababab]$ & 4 & $[bb]$ & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{lemma}[Stability]\label{lem:stability}
 Let $\rho$ be primitive, $x,z\in\Sig^*$ and $i\le k$. There are constants $c,n_0$ such
@@ -238,22 +238,21 @@ that for every $n\ge n_0$
 \[\tk_{\le i}(x\rho^nz)=A_n\,\gamma^{m_n}\,B_n,\]
 where $\gamma$ is a fixed rotation of $\gamma_i(\rho)$, $m_n\ge n/e_i-c$, and the
 token words $A_n,B_n$ have length at most $c$ and depend on $n$ only through
-$n\bmod e_i(\rho)$. Moreover every maximal chain of overlapping $P_{i+1}$-pairs in
+$n\bmod e_i(\rho)$. Moreover, when $i<k$, every maximal chain of overlapping $P_{i+1}$-pairs in
 $\tk_{\le i}(w)$, for any $w$, either has length bounded by a constant or is a run
 $x^m$ of a single token with step $i+1$ live for $\prim(\spell(x))$.
 \end{lemma}
 \begin{proof}[Proof sketch]
-Induction on $i$. Overlapping pairs $(u,v),(v,w)\in P_{i+1}$ spell the same token, so
-$uv=vw$ and $u,v,w$ are powers of one primitive word $\sigma$. A long chain therefore
-spells a long $\sigma$-periodic factor. Inside $x\rho^nz$ such a factor of length at
-least $|\sigma|+|\rho|$ has periods $|\sigma|$ and $|\rho|$, so by Fine--Wilf
-$\sigma$ is conjugate to $\rho$ and the chain lies in the interior, which is
-$\gamma_i$-periodic. If $\gamma_i$ has two or more tokens, all lengths along the
-chain are determined by the period and an odd-cycle argument as in \cref{lem:step}
-shows that pairing is the same in every period. If $\gamma_i=[x]$, the chain is a run
-$x^m$; left-to-right pairing starts at a position fixed by $A_n$ and produces
-$t_{i+1}^{\lfloor m/2\rfloor}x^{m\bmod 2}$, where the parity of $m$ depends only on
-$n\bmod 2e_i$. The full proof is in the supplement.
+In a chain of at least three consecutive pairs, the token lengths alternate.
+The first and third tokens have equal length and are prefixes of the same target,
+so they agree. The first two tokens therefore commute and are powers of a common
+primitive word. If a chain covers a whole periodic necklace without a break, all
+its tokens are powers of this word. Before the first live step the necklace spells
+a primitive word, so this can happen only on a one-token necklace. A missing edge
+gives a cut at which the scan restarts in every period. On a one-token necklace
+with a self-merge, pairing instead consumes two copies per output token.
+Induction gives the stated boundary form and a uniform interior bound for factors
+in arbitrary contexts (Lemma~\sref{s:stability}).
 \end{proof}
 
 \begin{theorem}[Structure of BPE counters]\label{thm:structure}
@@ -262,45 +261,36 @@ Let $S$ be a merge schedule with largest token length $\ell$.
 \item[(a)] If $\prim(w)$ is not conjugate to a pattern of $\Spec(S)$ (in particular if
 $|\prim(w)|>\ell$), then $w$ acts aperiodically: $[w]^{N}=[w]^{N+1}$ in $\Tm_{\tk_S}$
 for large $N$.
-\item[(b)] Every counter of $\tk_S$ is cyclic of order dividing $M_S(\rho)$ for some
-$(\rho,M_S(\rho))\in\Spec(S)$, and $\ZZ{M_S(\rho)}$ is a counter for every such
-$\rho$.
+\item[(b)] For each primitive word $u$ with $M_S(u)>1$, the eventual powers of
+$[u]$ form a maximal subgroup of order $M_S(u)$. This correspondence is a bijection
+onto the counters. Thus $(\rho,M)\in\Spec(S)$ contributes $|\rho|$ cyclic groups
+of order $M$, one for each rotation.
 \item[(c)] $\tk_S$ is counter-free iff no step is live, iff $\SF^{\tk_S}=\SF(\Sig)$.
 \item[(d)] $\Spec(S)$ is computable in time $O(k^2\ell)$ for pair-rank and
-$O(k^2\ell^2)$ for token-rank schedules.
+$O(k^2\ell^2)$ for token-rank schedules, given explicit token spellings and
+pairs of token identifiers.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) The state of the cascade after reading $y\sigma^n$ is determined by the last
-tokens produced at each step. By \cref{lem:stability} these depend on $n$ only through
-$n\bmod e_k(\sigma)$, which is $1$ when no step is live for $\sigma$. So
-$y\sigma^n$ and $y\sigma^{n+1}$ reach the same state for large $n$, for each of the
-finitely many $y$. The same holds in the quotient $\Tm_{\tk_S}$.
+On a periodic input, a non-live pass synchronises at a missing edge in the
+necklace. A live pass toggles between its two states. Induction over the cascade
+therefore gives $[u]^{n+M_S(u)}=[u]^n$ for all sufficiently large $n$ and primitive
+$u$ (Lemma~\sref{s:states}). This proves (a).
 
-(b) By (a), a word represents a non-identity element of a group only if its primitive
-root is conjugate to a spectrum pattern, hence has length at most $\ell$. Let $G$ be a
-counter and suppose $g=[\rho^a]$ and $h=[\sigma^b]$ are non-identity elements with
-$\rho\ne\sigma$ primitive (conjugates allowed). Raising $a,b$ by multiples of the
-group exponent, we may take them large. By Lyndon--Sch\"utzenberger
-$\rho^a\sigma^b$ is not a proper power, so its primitive root is itself and longer
-than $\ell$; by (a) $gh$ is aperiodic, and being a group element, $gh=1$. Likewise
-$g^2h=1$, so $g=1$, a contradiction. Hence every non-identity element of $G$ is a power
-of $[\rho]$ for one primitive $\rho$, the unique idempotent of the cyclic monoid
-generated by $[\rho]$ is the identity of $G$, and $G$ is the cyclic maximal subgroup
-of that monoid. By \cref{lem:stability}, $[\rho]^{n+M}=[\rho]^n$ for large $n$ with
-$M=M_S(\rho)$, so $|G|$ divides $M$. Conversely, the language
-$\{\rho^n : n\equiv 0 \pmod M\}$ lies in $\SF^{\tk_S}$ by \cref{thm:logic} below
-(whose proof uses only \cref{lem:stability}); were the cycle of $[\rho]$ on the states
-reached by $\rho^n$ shorter than $M$, membership along $n+tj$, $j<M$, would be
-eventually constant for every star-free token language. So $[\rho]$ generates
-$\ZZ{M}$.
+For (b), let $g,h$ be non-identity elements of a maximal subgroup $G$. By (a) any
+word representing either has a primitive root of length at most $\ell$. If
+$g=[u^a]$ and $h=[v^b]$ with distinct primitive roots, we can increase $a,b$ by
+taking powers congruent to one modulo $|G|$. Lyndon--Sch\"utzenberger then implies
+that $u^a v^b$ and $u^{2a}v^b$ are primitive words longer than $\ell$. Thus
+$gh$ and $g^2h$ are aperiodic elements of $G$, both its identity, a contradiction.
+All non-identity elements have the same root $u$ and belong to its eventual cyclic
+group. Conversely this group has the same idempotent as $G$ and is contained in
+$G$. Its period is exactly $M_S(u)$: by \cref{thm:logic}, a star-free token test
+recognises $(u^{M_S(u)})^*$, which distinguishes that many phases on $u^*$.
+The proof of \cref{thm:logic} uses only stability. The same argument gives (c).
 
-(c) The first equivalence is (b). If a step is live for $\rho$, then
-$(\rho\rho)^*\in\SF^{\tk_S}$ by \cref{thm:logic}, and it is not star-free. The
-converse is \cref{thm:transfer}(a).
-
-(d) Each step updates a necklace of at most $\ell$ tokens; there are at most $k$
-candidate patterns (one per self-merge).
+For (d), each candidate comes from one self-merge. Between live steps a missing
+cyclic edge permits a single finite scan; the cost bound is detailed in the appendix.
 \end{proof}
 
 \Cref{alg:spectrum} spells out the computation. It reads only the merge list.
@@ -313,17 +303,18 @@ candidate patterns (one per self-merge).
 \For{$i=1$ \textbf{to} $k$}
 \If{$\gamma=[y]$ \textbf{and} $(y,y)\in P_i$} $\gamma\gets[t_i]$; $e\gets 2e$
 \ElsIf{some cyclically adjacent pair of $\gamma$ is in $P_i$}
-\State $\gamma\gets$ primitive period of $\pass_i(\gamma\gamma\cdots\gamma)$ read in the middle
+\State Rotate $\gamma$ to begin immediately after an edge outside $P_i$
+\State $\gamma\gets\pass_i(\gamma)$
 \EndIf
 \EndFor
-\If{$e>1$} \textbf{output} $(\rho,e)$ \EndIf
+\If{$e>1$} \textbf{insert} $(\rho,e)$ in the output set \EndIf
 \EndFor
 \end{algorithmic}
 \end{algorithm}
 
 \subsection{What a model sees through BPE}
 
-For a primitive $\rho$, $d\ge 1$ and $c<d$, let $R_{\rho,d,c}(p)$ hold at a position
+For a primitive $\rho$, $d\ge 1$ and $0\le c<d$, let $R_{\rho,d,c}(p)$ hold at a position
 $p$ of $w$ if an occurrence of $\rho$ starts at $p$ and the number of occurrences
 starting at $p-|\rho|,p-2|\rho|,\dots$ without a gap is congruent to $c$ modulo $d$.
 These run-position predicates are definable in $\FO[<,\MOD_d]$. Let $\RunPos_S$ be the
@@ -341,20 +332,37 @@ positions are character positions with bounded offsets. We show by induction on 
 that $\mathrm{Start}^{(i)}_t$ is $\FO[<,\RunPos_S]$-definable. A step without
 unbounded chains changes $\mathrm{Start}$ inside windows of bounded size. A live step
 pairs a run of $x$-tokens from its first token $r(p)$, which is $\FO$-definable from
-$\mathrm{Start}^{(i-1)}_x$; with $\spell(x)=\rho^{e}$, the token at $p$ is a left
-partner iff the number of $\rho$-occurrences between $r(p)$ and $p$ is $\equiv 0
+the preceding token starts. With $\spell(x)=\rho^{e}$, an $x$-token followed by
+another $x$ is a left partner iff the number of $\rho$-occurrences between $r(p)$ and $p$ is $\equiv 0
 \pmod{2e}$, which compares the residues of $R_{\rho,2e,\cdot}$ at $p$ and at $r(p)$.
 Since $2e$ divides $M_S(\rho)$, only predicates of $\RunPos_S$ are used. Bounded
 chains are handled by bounded case distinctions (\cref{lem:stability}).
 For $\supseteq$, by \cref{lem:stability} the interior of a long $\rho$-run is covered
-by copies of the final steady token $X$ with $\spell(X)=\rho^{M}$, $M=M_S(\rho)$,
-preceded by at most $c$ tokens. The residue of a $\rho$-occurrence modulo $M$ is its
-offset inside its copy of $X$ plus the length of the bounded prefix, both readable by
-an $\FO[<]$ formula over tokens.
+by copies of the final steady token $X$ of length $M|\rho|$, $M=M_S(\rho)$. Select the first $X$-start
+in this interior and a second one near the queried occurrence. Their distance is a
+multiple of $M|\rho|$. The remaining two distances are bounded and readable over
+tokens, including when the occurrence is near the right end.
+\end{proof}
+
+\begin{corollary}[Comparing two schedules]\label{cor:comparison}
+For schedules $S,T$ on the same character alphabet,
+$\SF^{\tk_S}\subseteq\SF^{\tk_T}$ iff $M_S(\rho)\mid M_T(\rho)$ for every
+primitive necklace $\rho$. Consequently the two classes coincide iff their
+spectra agree.
+\end{corollary}
+\begin{proof}
+Divisibility includes every run-position predicate of $S$ among those of $T$.
+Otherwise take a witness $\rho$, with $m=M_S(\rho)$ and $d=M_T(\rho)$.
+The language $(\rho^m)^*$ belongs to the first class. On $\rho^n$, each
+star-free test through $T$ has eventual period dividing $d$: after the state
+repeats, each block of $d$ copies emits the same token word, whose powers stabilise
+in an aperiodic recogniser. Membership in $(\rho^m)^*$ has least period $m$.
+Only the finite support of $S$ needs to be checked.
 \end{proof}
 
 \begin{corollary}\label{cor:transformers}
-Masked hard-attention transformers~\cite{yang2024masked} reading $\tk_S(w)$ recognise
+With strict masking and no position embeddings, the unique hard-attention
+transformers of~\cite{yang2024masked} reading $\tk_S(w)$ recognise
 exactly the languages of $\FO[<,\RunPos_S]$. For every merge schedule $S$ and every
 $|\Sig|\ge2$, the length parity language $\{w : |w| \text{ even}\}$ and every language
 with a group of odd order $>1$ in its syntactic monoid lie outside $\SF^{\tk_S}$.
@@ -374,42 +382,67 @@ prefix of the remaining input. It is the core of WordPiece~\cite{song2021fastwor
 and of the matching of added tokens in Hugging Face tokenizers. It is sequential: the
 state is the pending buffer, kept while it is a prefix of some token.
 
-\begin{theorem}\label{thm:universal}
-For every finite group $G$ there are an alphabet $\Sig$, a vocabulary $V$ and a
-star-free $L\subseteq V^*$ such that $G$ divides $M(\tk_V^{-1}(L))$, where $\tk_V$
-is greedy longest match. For $G=A_5$, \AfiveLetters{} letters and \AfiveTokens{} tokens suffice, and
-$\tk_V^{-1}(L)$ is $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$ reductions.
+A classical prefix-code result already gives unrestricted group divisors.
+Pin~\cite{pin1978code}, extending Sch\"utzenberger's group construction, proved
+that every finite monoid divides the syntactic monoid of $C^*$ for some finite
+prefix code $C$. Take the vocabulary $V=C\cup\Sig$. On a concatenation of
+codewords, greedy matching must take the first codeword in full, since no
+codeword extends another. Thus the token test that every output label belongs
+to $C$ has as its character preimage exactly the concatenations of codewords.
+
+\begin{theorem}[Greedy separation]\label{thm:universal}
+For every finite group $G$ there are a vocabulary $V$ and a test on the last
+two greedy tokens whose character preimage has $G$ as a divisor of its
+syntactic monoid. For $G=A_5$ the construction below uses \AfiveLetters{}
+letters and \AfiveTokens{} tokens. A classical binary prefix code gives an
+$\mathrm{NC}^1$-complete preimage with eight vocabulary tokens, using the test
+that every token is a codeword. Completeness is under $\mathrm{AC}^0$ reductions.
 \end{theorem}
 \begin{proof}
-Embed $G$ in a symmetric group acting on $\{1,\dots,n\}$ and fix generators
+For the binary witness, Sch\"utzenberger's code, as given by
+Pin~\cite[Cor.~1.3]{pin1978code}, is
+$C=\{x^5,xy,yx^4,x^2yx^3,x^3yx^2,x^4yx\}$. Adjoin $x,y$ as singleton
+tokens. On pending prefixes $x^i$, $0\le i<5$, the code parser reads $x$
+as a five-cycle and $yx^5$ as a transposition. The resulting $S_5$ divisor
+makes the character language $\mathrm{NC}^1$-complete~\cite{barrington1989,barrington1988}.
+
+For the terminal test, distinguish the positions within a block by their letters.
+Choose a faithful transitive action of $G$ (for instance its regular action) on $\{1,\dots,n\}$ and fix generators
 $\sigma_g$, one fresh letter $g$ for each. Let $T=t_1\cdots t_n$ be $n$ further
 letters and put in $V$ every letter and, for each $g$ and $j$, the token
 \[X_{j,g}=t_{n-j+1}\cdots t_n\; g\; t_1\cdots t_{n-\sigma_g(j)}.\]
 Call $s_j=t_{n-j+1}\cdots t_n$ (pending buffer) state $j$. From state $j$, reading the
 block $gT$, the buffer grows to $X_{j,g}$, which no token extends; on the next letter
 $X_{j,g}$ is emitted and the buffer restarts at $t_{n-\sigma_g(j)+1}$, ending the
-block in state $\sigma_g(j)$. So the blocks act on the states as the generators. The
-emitted token names the state reached, so the star-free language ``the last $X$-token
-is some $X_{j,g}$ with $\sigma_g(j)=1$, followed by exactly one letter'' has a preimage
-whose syntactic monoid contains $G$. For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$
-this gives $5+2$ letters and $10+7$ tokens. Regular languages whose syntactic monoid
-contains a non-solvable group are $\mathrm{NC}^1$-complete~\cite{barrington1989}.
+block in state $\sigma_g(j)$. A prepended block initialises $s_n$; subsequent blocks act as the generators.
+The star-free test for an $X$-token followed by exactly one letter at the end
+selects state $1$. Distinct permutations can be separated by block contexts that
+first reach a point on which they differ and then send one of the two images to
+$1$. Hence the syntactic image of the block monoid maps onto $G$.
+For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$
+this gives $5+2$ letters and $10+7$ tokens and again an
+$\mathrm{NC}^1$-complete preimage.
 \end{proof}
 
 By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]\subseteq\mathrm{AC}^0[2]$ for
 every BPE tokenizer, and $\mathrm{NC}^1$-complete languages are not in
 $\mathrm{AC}^0[2]$~\cite{razborov1987,smolensky1987}. So the separation between the
 two algorithms is unconditional. Greedy matching also counts globally: with every
-bigram in the vocabulary the last token reveals $|w|\bmod 2$, which no BPE tokenizer
-can (\cref{cor:transformers}). Non-abelian counters are not an artefact of the
+bigram in the vocabulary the last token reveals $|w|\bmod 2$, which no BPE schedule on an alphabet of at least two letters
+can supply to a star-free recogniser (\cref{cor:transformers}). Non-abelian counters are not an artefact of the
 construction: a random search over vocabularies on two or three letters with at most
-fourteen tokens finds \EoneDRandomNonabelian{} (\cref{sec:exhaustive}).
+fourteen additional tokens finds \EoneDRandomNonabelian{} (\cref{sec:exhaustive}).
 
 \subparagraph*{Unigram.} Unigram segmentation~\cite{kudo2018subword} chooses a
-segmentation of least total cost. On a long run of $\rho$ the optimum follows a cycle
-of least cost per character in the segmentation graph of $\rho^{\Z}$, so the exposed
-modulus is the number of copies of $\rho$ that this cycle spans; any integer is
-possible, e.g.\ with vocabulary $\{\tok{a},\tok{a}^q\}$ and $\mathrm{cost}(\tok{a}^q)<q\,
-\mathrm{cost}(\tok{a})$. Whether Unigram segmentation is always a rational function is
-open (\cref{sec:conclusion}).
-
+segmentation of least total cost. For vocabulary
+$\{a,a^q\}$, $q\ge2$, and $\kappa(a^q)<q\kappa(a)$, a least-cost parse uses
+$\lfloor n/q\rfloor$ long tokens on $a^n$. The number of remaining single-letter
+tokens is exactly $n\bmod q$, a bounded count and hence a star-free test.
+The production measurements use a minimum-cost cycle to predict a periodic core.
+Even a unique such cycle can leave choices in the placement of the other tokens.
+Cognetta and Okazaki~\cite{cognetta2024fst} describe the finite-state lattice of
+possible parses. To select a single optimum, we track normalised prefix costs,
+as in weighted determinisation~\cite{mohri1997}.
+With rational costs and lexicographic tie-breaking on boundary indicators,
+the selected segmentation is a rational function and can require unbounded
+output delay (Proposition~\sref{s:unigram}).

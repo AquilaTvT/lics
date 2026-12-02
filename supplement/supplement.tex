@@ -10,8 +10,7 @@
 \usepackage{xcolor}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
-\externaldocument[main-]{../paper/main}
-\usepackage{microtype}
+\usepackage{microtype,cleveref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -43,8 +42,10 @@
 \newcommand{\tok}[1]{\texttt{#1}}
 \input{generated/numbers.tex}
 
-\title{What the Tokenizer Counts: Supplementary Material}
-\author{Anonymous Author(s)}
+\externaldocument[main-]{../paper/main}
+
+\title{What Tokenizers Count: Supplementary Material}
+\author{Zihan Shen}
 \date{}
 
 \begin{document}

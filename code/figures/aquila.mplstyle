@@ -1,10 +1,8 @@
-# Figure style for the paper (two-column IEEE, 3.5in columns).
-# Palette slots follow a CVD-validated order: blue, orange, aqua (checked with
-# an OKLab separation validator; orange/aqua need direct labels on white).
+# Vector data plots for the single-column LIPIcs text block.
 font.family        : serif
 font.serif         : STIXGeneral, DejaVu Serif
 mathtext.fontset   : stix
-font.size          : 8
+font.size          : 9
 axes.titlesize     : 8
 axes.labelsize     : 8
 xtick.labelsize    : 7
@@ -28,7 +26,6 @@ grid.color         : e6e6e6
 grid.linewidth     : 0.5
 lines.linewidth    : 1.4
 lines.markersize   : 4
-axes.prop_cycle    : cycler('color', ['257de0', 'f47230', '00b894', 'f2a600', '6a4ce2'])
 savefig.bbox       : tight
 savefig.pad_inches : 0.02
 pdf.fonttype       : 42

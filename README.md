@@ -1,10 +1,10 @@
-# What the Tokenizer Counts — the group theory of subword segmentation
+# What Tokenizers Count: The Spectrum of Byte-Pair Encoding
 
-A language model reads text through a tokenizer, and the tokenizer is a finite-state
-machine. The finite groups inside that machine are modular counters it computes for
-the model. Byte-pair encoding can only count modulo powers of two, along runs of
-short patterns, and its counters can be read off the merge list. Greedy longest
-match (WordPiece) can hide any finite group.
+An ordered BPE schedule has a finite spectrum of primitive patterns and dyadic moduli.
+It determines every nontrivial maximal subgroup of the minimal transducer and which
+character languages a star-free token readout recognises. Pointwise divisibility
+of the moduli decides inclusion between the language classes of two schedules.
+Greedy longest match can encode any finite permutation action.
 
 | deliverable | file |
 |---|---|
@@ -26,5 +26,5 @@ make pdf        # paper, supplement and the two notes
 make release    # code + data bundle
 ```
 
-All numbers in the PDFs come from `code/figures/out/numbers.tex`, which
+The numerical summary macros in the PDFs come from `code/figures/out/numbers.tex`, which
 `code/figures/make_figures.py` writes from the raw files in `code/data/`.

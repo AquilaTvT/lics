@@ -8,10 +8,18 @@ T = TypeVar("T")
 def primitive_root(s: Sequence[T]) -> Sequence[T]:
     """Shortest u with s = u^k (k >= 1).  Works for strings and tuples/lists."""
     n = len(s)
-    for d in range(1, n + 1):
-        if n % d == 0 and all(s[i] == s[i % d] for i in range(n)):
-            return s[:d]
-    return s
+    if n < 2:
+        return s
+    border = [0] * n
+    for i in range(1, n):
+        j = border[i - 1]
+        while j and s[i] != s[j]:
+            j = border[j - 1]
+        if s[i] == s[j]:
+            j += 1
+        border[i] = j
+    period = n - border[-1]
+    return s[:period] if n % period == 0 else s
 
 
 def is_primitive(s: Sequence[T]) -> bool:
@@ -20,9 +28,26 @@ def is_primitive(s: Sequence[T]) -> bool:
 
 def lyndon_rotation(s: str) -> str:
     """Lexicographically least rotation (canonical representative of the conjugacy class)."""
-    if not s:
-        return s
-    return min(s[i:] + s[:i] for i in range(len(s)))
+    n = len(s)
+    doubled = s + s
+    left, right, offset = 0, 1, 0
+    while left < n and right < n and offset < n:
+        a, b = doubled[left + offset], doubled[right + offset]
+        if a == b:
+            offset += 1
+            continue
+        # The losing start and its next offset starts all have smaller competitors.
+        if a > b:
+            left += offset + 1
+            if left == right:
+                left += 1
+        else:
+            right += offset + 1
+            if left == right:
+                right += 1
+        offset = 0
+    start = min(left, right)
+    return doubled[start:start + n]
 
 
 def canonical_pattern(s: str) -> Tuple[str, int]:

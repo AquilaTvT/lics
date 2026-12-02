@@ -70,7 +70,10 @@ def check(groups, spec, aperiodic):
     ok_aper = aperiodic == (len(spec) == 0)
     max_g = max([g.order for g in groups], default=1)
     ok_max = max_g == max(spec.values(), default=1)
-    return ok_cyclic2, ok_aper, ok_max, max_g
+    expected = Counter()
+    for root, modulus in spec.items():
+        expected[modulus] += len(root)
+    return ok_cyclic2, ok_aper, ok_max, max_g, Counter(g.order for g in groups) == expected
 
 
 def e1a(K):
@@ -81,12 +84,13 @@ def e1a(K):
         t0 = time.time()
         for merges in all_merge_lists("ab", k):
             n, size, groups, spec, aper = analyse(BPE.from_merges("ab", merges))
-            a, b, d, max_g = check(groups, spec, aper)
+            a, b, d, max_g, multiplicities = check(groups, spec, aper)
             c["lists"] += 1
             c["aperiodic"] += aper
             c["ok_cyclic2"] += a
             c["ok_aperiodicity"] += b
             c["ok_maxorder"] += d
+            c["ok_multiplicities"] += multiplicities
             c["max_states"] = max(c["max_states"], n)
             c["max_monoid"] = max(c["max_monoid"], size)
             for g in groups:
@@ -129,11 +133,12 @@ def e1b(n_lists, rng):
         except RuntimeError:
             c["skipped_large"] += 1
             continue
-        a, b, d, _ = check(groups, spec, aper)
+        a, b, d, _, multiplicities = check(groups, spec, aper)
         c[kind] += 1
         c["ok_cyclic2"] += a
         c["ok_aperiodicity"] += b
         c["ok_maxorder"] += d
+        c["ok_multiplicities"] += multiplicities
         for g in groups:
             hist[g.name] += 1
     return dict(c), dict(hist)
@@ -249,7 +254,7 @@ def main():
     sfx = "_quick" if args.quick else ""
     with open(os.path.join(DATA, "e1a_by_k%s.csv" % sfx), "w", newline="") as f:
         keys = sorted({k for r in rows for k in r}, key=lambda s: (s != "k", s))
-        w = csv.DictWriter(f, fieldnames=keys)
+        w = csv.DictWriter(f, fieldnames=keys, lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)

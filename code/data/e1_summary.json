@@ -7,6 +7,7 @@
   "ok_cyclic2": 308816,
   "ok_aperiodicity": 308816,
   "ok_maxorder": 308816,
+  "ok_multiplicities": 308816,
   "maxorder_2": 206916,
   "maxorder_1": 49294,
   "maxorder_4": 48334,
@@ -26,6 +27,7 @@
   "ok_cyclic2": 4000,
   "ok_aperiodicity": 4000,
   "ok_maxorder": 4000,
+  "ok_multiplicities": 4000,
   "token_rank": 1000
  },
  "e1b_group_names": {

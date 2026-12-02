@@ -4,8 +4,7 @@ Measured modulus.  For a pattern rho we tokenize  'x' + rho*n + 'x'  for n in a
 window [n0, n0 + span) far beyond every token length, compress the periodic core
 of each token sequence (the repeated steady-state token block, see
 ``core_signature``) and return the least p such that the compressed sequences
-for n and n + p coincide throughout the window.  This p is the number the
-tokenizer "knows" about n: its output determines n mod p and nothing finer.
+for n and n + p coincide throughout the window.  This p is a period of the compressed signatures on the measured window.
 
 Predicted modulus.  Computed from the tokenizer's static description only:
 * BPE (pair-rank or token-rank): the 2-adic spectrum of the merge list

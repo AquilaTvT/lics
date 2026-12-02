@@ -1,9 +1,8 @@
 # tokcount — counters hidden in subword tokenizers
 
-Code and data for the paper *What the Tokenizer Counts: The Group Theory of Subword
-Segmentation*.
+Code and data for the paper *What Tokenizers Count: The Spectrum of Byte-Pair Encoding*.
 
-A tokenizer is a finite-state transducer from characters to tokens. The finite
+The BPE schedules and greedy vocabularies in the library define subsequential transducers. The finite
 groups inside its transition monoid are modular counters that it computes for the
 language model behind it. This package builds the minimal transducer of a tokenizer,
 finds those groups, computes the counting spectrum of a byte-pair-encoding merge list
@@ -14,7 +13,7 @@ tokenizers.
 
 ```
 pip install -r requirements.txt          # Python >= 3.10; a CPU build of torch is enough
-python -m pytest -q tests                # 12 unit tests, about a second
+python -m pytest -q tests                # core library tests
 ```
 
 ## Audit a tokenizer
@@ -66,9 +65,9 @@ print(sorted({g.name for g in groups if g.order > 1}))   # ['Z4']
 | `experiments/e4_train.py` | training small transformers | `data/e4_train.csv` | ~60 min |
 | `figures/make_figures.py` | all figures, tables and quoted numbers | `figures/out/` | seconds |
 
-Every script accepts `--quick` for a smoke test. All randomness is seeded with
+The four main experiment drivers accept `--quick` for a smoke test. All randomness is seeded with
 `tokcount.DEFAULT_SEED`. Figures are drawn only from the files in `data/`, and
-`figures/out/numbers.tex` holds every number quoted in the paper as a LaTeX macro.
+`figures/out/numbers.tex` holds the numerical summary macros as a LaTeX macro.
 
 ## Data files
 

@@ -3,12 +3,11 @@
 Inputs are  <random sentence> + " x" + rho * n  with n uniform in [N0, N0 + NV).
 We read the hidden state of the last token in every layer and fit a linear
 probe for n mod m (m in MODULI).  Train and test use disjoint values of n
-(70/30 split of the n-values), so a probe can only succeed by reading a genuine
-periodic signal, not by memorising lengths.
+(70/30 split of the n-values), so the probe is evaluated on previously unseen lengths.
 
 Prediction: if the model knows exactly what its tokenizer exposes,
 i.e. n mod M where M is the measured modulus of the tokenizer for this template,
-the best probe accuracy is gcd(m, M) / m.
+the reference accuracy is gcd(m, M) / m under uniform residues modulo lcm(m,M).
 
 Outputs: data/e3_probe.csv (model, pattern, layer, m, acc, baseline_tokens, predicted)
          data/e3_moduli.csv (model, pattern, M)

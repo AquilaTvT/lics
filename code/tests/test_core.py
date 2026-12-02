@@ -140,3 +140,51 @@ def test_worked_example_of_the_paper():
     m = minimal(BPEStream(bpe))
     names = sorted({g.name for g in nontrivial_groups(generate(m.trans, m.n))})
     assert names == ["Z2", "Z4"]
+
+
+def test_repeated_pair_after_alternative_derivation():
+    # The first bab pass sees no ba in a bab run. The later b+ab pass
+    # creates bab, making the second (bab,bab) pass live.
+    merges = [("a", "b"), ("b", "a"), ("ba", "b"), ("bab", "bab"),
+              ("b", "ab"), ("bab", "bab")]
+    bpe = BPE.from_merges("ab", merges)
+    assert bpe.encode_fast("babbab") == bpe.encode("babbab") == ["babbab"]
+    assert bpe_spectrum(bpe) == {"abb": 2}
+
+
+def test_order_24_group_names_require_a_faithful_action():
+    from itertools import permutations, product
+
+    symmetric = set(permutations(range(4)))
+    assert nontrivial_groups(symmetric)[0].name == "S4"
+    # SL(2,3) permutes the eight nonzero vectors. Its order-three subgroups
+    # have a nontrivial conjugation kernel, despite its eight elements of order 3.
+    points = [p for p in product(range(3), repeat=2) if p != (0, 0)]
+    binary_tetrahedral = {
+        tuple(points.index(((a*x + b*y) % 3, (c*x + d*y) % 3)) for x, y in points)
+        for a, b, c, d in product(range(3), repeat=4) if (a*d - b*c) % 3 == 1
+    }
+    group, = nontrivial_groups(binary_tetrahedral)
+    assert (group.order, group.abelian, group.name) == (24, False, "nonabelian(24)")
+
+
+def test_large_noncyclic_abelian_group():
+    # Independent rotations of two 17-cycles.
+    perms = {tuple((i + a) % 17 for i in range(17)) +
+             tuple(17 + (i + b) % 17 for i in range(17))
+             for a in range(17) for b in range(17)}
+    group, = nontrivial_groups(perms)
+    assert (group.order, group.abelian, group.cyclic) == (289, True, False)
+
+def test_binary_prefix_code_generator_blocks():
+    # Schützenberger's binary code, as given in Pin (1978), Corollary 1.3.
+    code = {"xxxxx", "xy", "yxxxx", "xxyxxx", "xxxyxx", "xxxxyx"}
+    tokenizer = MaxMatch(code, "xy")
+    for state in range(5):
+        for block, successor in [("x", (state + 1) % 5),
+                                 ("yxxxxx", (1, 0, 2, 3, 4)[state])]:
+            word = "x" * state + block
+            # Appending exactly the right number of x's returns to a boundary.
+            for padding in range(5):
+                tokens = tokenizer.encode(word + "x" * padding)
+                assert all(t in code for t in tokens) == ((successor + padding) % 5 == 0)

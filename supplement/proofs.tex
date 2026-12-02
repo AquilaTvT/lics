@@ -12,8 +12,10 @@ Write $N\wr T$ as the semidirect product $N^{Q}\rtimes T$ where $Q$ is the state
 $T$. Let $G$ be a subgroup of $N^Q\rtimes T$ and $\theta:G\to T$ the projection, a
 morphism whose image is a subgroup $G'$ of $T$. Its kernel $K$ consists of elements
 $(f,e)$ with $e$ the identity of $G'$, an idempotent of $T$, and multiplies as
-$(f,e)(g,e)=(f\cdot{}^{e}g,e)$; so $K$ is isomorphic to a subgroup of the monoid
-$\{f\cdot {}^{e}1: f\in N^Q\}$, which is a submonoid of a direct power of $N$. In (i)
+$(f,e)(g,e)=(f\cdot{}^{e}g,e)$; restriction to the image $Qe$ therefore gives a homomorphism
+$K\to N^{Qe}$. It is injective. Indeed if $(u,e)$ is the identity of $K$, then
+$(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)f(qe)$ for every $q$.
+In (i)
 that power is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
 $p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
 a subdirect product of $p$-groups) and $G'$ is a $p$-group, so $G$, an extension of
@@ -80,8 +82,7 @@ The transducer is described in the main text; let $\mathcal L_i$ be the set of l
 members of pairs in $P_i$. For a letter $y$ (a token), the map $p\mapsto p\cdot y$
 sends every state into $\{\bot,y\}$ if $y\in\mathcal L_i$ and into $\{\bot\}$
 otherwise. A subgroup $G$ of the transition monoid with identity $e$ acts faithfully by
-permutations on the image $I$ of $e$, and every element of $G$ maps $I$ onto $I$; as
-every element is a product of letters, $|I|\le 2$. If $|I|=2$, write $I=\{s_1,s_2\}$
+permutations on the image $I$ of $e$, and every element of $G$ maps $I$ onto $I$; for a non-trivial group, $e$ is a positive power of a non-identity element represented by a nonempty word, so $|I|\le 2$. If $|I|=2$, write $I=\{s_1,s_2\}$
 and let $g=[y_1\cdots y_r]$ swap them. The intermediate images
 $I\cdot y_1\cdots y_j$ have two elements each, so every $y_j\in\mathcal L_i$ and the
 two points travel as follows: one of them is in $\bot$ and moves to $y_j$, the other
@@ -118,12 +119,10 @@ If $[a,b]$ is an overlap chain with $b-a\ge 3$, then all of $u_a,\dots,u_b$ are 
 of one primitive word.
 \end{lemma}
 \begin{proof}
-For $a\le j\le b-2$, $u_ju_{j+1}=u_{j+1}u_{j+2}=\spell(t_i)$, so $|u_j|=|u_{j+2}|$, and
-by the conjugacy lemma~\cite{lothaire1997} $u_j=pq$, $u_{j+2}=qp$,
-$u_{j+1}=(pq)^hp$. The next pair gives $u_{j+2}u_{j+3}=\spell(t_i)=(pq)^{h+1}p$, so
-$qp$ is a prefix of $(pq)^{h+1}p$, i.e.\ $qp=pq$; then $p,q$ and therefore
-$u_j,u_{j+1},u_{j+2}$ are powers of one primitive word. Overlapping triples share
-two tokens, so the primitive word is the same along the chain.
+Write the first four tokens as $u,v,w,z$. Since $uv=vw=wz$,
+$u$ and $w$ have the same length and are prefixes of the same word. Thus $u=w$,
+and $uv=vu$. Both are powers of the same primitive word. Since $wz=uv$, also
+$z=v$. Each subsequent token is forced by the preceding pair and the fixed target.
 \end{proof}
 
 We now prove a strengthened form of the stability lemma. For a primitive $\rho$ let
@@ -139,24 +138,29 @@ $\gamma_i$ spells one conjugate of $\rho$.
 ($0\le r<e_i$), $|A|,|B_r|\le c$, such that for $n\ge n_0$,
 $\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B_{n\bmod e_i}$, where $\gamma$ is a fixed
 rotation of $\gamma_i$ and $m_n=(n-d_{n\bmod e_i})/e_i$ for integers $d_r$.
-\item[(S3)] In $\gamma_i^{\Z}$, overlap chains of step $i+1$ have length at most
+\item[(U)] For a fixed $\rho$, there is a character bound $D_i(\rho)$ independent
+of both contexts: inside any factor $\rho^n$, deleting a prefix and suffix of at
+most $D_i(\rho)$ characters leaves a (possibly empty) concatenation of whole
+copies of a rotation of $\gamma_i$ in the actual tokenization.
+\item[(S3)] When $i<k$, in $\gamma_i^{\Z}$, overlap chains of step $i+1$ have length at most
 $|\gamma_i|$, unless $\gamma_i=[x]$ and $(x,x)\in P_{i+1}$.
-\item[(S4)] There is a constant $C_i$ such that every overlap chain of step $i+1$ in
+\item[(S4)] When $i<k$, there is a constant $C_i$ such that every overlap chain of step $i+1$ in
 $\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $x^m$
 of one token with step $i+1$ live for $\prim(\spell(x))$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-The four statements are proved together by induction on $i$: (S1) for $i$ uses (S3)
-for $i-1$, and (S3), (S4) for $i$ use (S1), (S2) for $i$. In (S2) we choose the
-decomposition so that $A$ does not end and $B_r$ does not start with a copy of
-$\gamma$; this makes it unique.
+These statements are proved together by induction on $i$: (S1) for $i$ uses (S3)
+for $i-1$, and (S3), (S4) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can be absorbed into the
+central block. For fixed contexts the number absorbed on the left is fixed, and
+the number on the right depends only on the residue.
 
 (S1) $\gamma_0$ spells $\rho$. A live step turns $[x]$ into $[t_i]$ with
 $\spell(t_i)=\spell(x)^2$, doubling $e$. A non-live step on a single-token necklace
 $[x]$ changes nothing, since the only adjacencies are $(x,x)\notin P_i$. A non-live
 step on a necklace with at least two tokens preserves the spelled word of a period
-(S3 below shows no chain wraps around).
+(cut at an edge that is not in a chain). Its new necklace is primitive,
+since a proper power of token words would spell a proper power of characters.
 
 (S3) Suppose a chain in $\gamma_i^{\Z}$ is longer than $|\gamma_i|$. By periodicity
 every cyclic adjacency of $\gamma_i$ is a pair of $P_{i+1}$, so the chain is infinite
@@ -194,19 +198,23 @@ by $B_r$ and the fixed end of the periodic part on the right. Choosing a period
 boundary not inside a chain, the interior becomes $\gamma'^{\,m-O(1)}$ with
 $\gamma'$ a rotation of $\gamma_i$.
 
-(S4) Let a chain of step $i+1$ in $\tk_{\le i}(w)$ have length $L\ge 3$. By
-Lemma~\ref{s:commute} it consists of powers of a primitive $\sigma$, so it spells a
-factor $\sigma^{N}$ of $w$ with $N\ge L$. Apply (S2) to $\sigma$ with every left
-context: the left context influences the tokenization of the factor only through the
-state of the cascade at the start of the factor, of which there are finitely many,
-and the right context only within bounded distance of the end (each step has delay at
-most one token). Hence, outside windows of length bounded by a constant $c$, the factor
-is tokenized as $\gamma_i(\sigma)$-periodic. If $L>2c+|\gamma_i(\sigma)|$ the chain
-contains an interior chain of length $>|\gamma_i(\sigma)|$, so by (S3)
-$\gamma_i(\sigma)=[x]$ with $(x,x)\in P_{i+1}$: step $i+1$ is live for $\sigma$ and
-the interior of the chain is a run of $x$. A chain can continue past an $x$-run only
-through a pair $(x,y)$ or $(y,x)$ in $P_{i+1}$ with $y\ne x$, impossible since such a
-pair spells $\spell(x)^2$. So the whole chain is the run.
+(U) At step zero use the given factor. At a non-live step, start and end the
+retained interior at occurrences of the same missing cyclic edge. Such an edge
+occurs once per period or more. No merge crosses either cut, and the interior is
+rewritten one period at a time. At a live step, all interior tokens are $x$.
+Regardless of pairing phase at the left cut, dropping at most one $x$ at each
+end leaves pairs that become $t_i$. In either case the additional characters
+discarded at each end are at most two old spelled periods. A factor too short
+to contain a complete interior can be covered by the two enlarged boundary
+windows. This proves (U) inductively.
+
+(S4) A chain of at least three pairs spells a power of a primitive word
+$\sigma$ by Lemma~\ref{s:commute}. There are only finitely many possible
+$\sigma$, since each is the root of a token. By (U), a sufficiently long chain
+therefore contains a full period of internal adjacencies of
+$\gamma_i(\sigma)^{\mathbb Z}$. By (S3) this is possible only for a live
+one-token necklace $[x]$. The only pair in $P_{i+1}$ involving $x$ is $(x,x)$,
+since the target spells $\spell(x)^2$. Thus the entire chain consists of $x$.
 \end{proof}
 
 \subsection{Structure of the counters}
@@ -217,15 +225,27 @@ $q_n=q_0\cdot x\rho^n$ of the minimal transducer satisfy $q_{n+e}=q_n$ for all l
 $n$.
 \end{lemma}
 \begin{proof}
-States of the minimal onward transducer are determined by their residual functions:
-$q$ is identified with $z\mapsto\hat\lambda(q,z)$, the output of the transducer from
-$q$ on $z$ followed by the final output. By (S2), for each $z$ and large $n$,
-$\tk(x\rho^{n+e}z)=A\gamma^{m_n+1}B_{n\bmod e}(z)$ and
-$\tk(x\rho^{n}z)=A\gamma^{m_n}B_{n\bmod e}(z)$. The outputs emitted while reading
-$x\rho^n$ and $x\rho^{n+e}$ are the longest common prefixes of these words over all
-$z$, and they also differ by one copy of $\gamma$, so the residuals of $q_n$ and
-$q_{n+e}$ agree on $z$. The sequence $(q_n)$ is eventually periodic; on its periodic
-part, residual equality for every $z$ holds from some $n$ on, giving $q_{n+e}=q_n$.
+Work first in the streaming cascade, without flushing at the end of a prefix.
+On $x\rho^\omega$, the output stream after stage $i$ has an ultimately periodic
+tail $\gamma_i^\omega$ up to rotation. Indeed the finite prefix affects a live
+step only through the phase of pairing, and a missing edge restarts a non-live scan.
+The base stream is $x\rho^\omega$.
+
+We show by induction that the first $i$ states repeat after $e_i$ copies of $\rho$
+at every sufficiently late copy boundary. For $i=0$ this is vacuous. By induction,
+over successive blocks of $e_{i-1}$ copies the first $i-1$ machines emit the
+same token word (start at a fixed late boundary). It spells exactly
+$e_{i-1}|\rho|$ characters, since their pending buffers return to the same values
+and the cascade preserves spelling. Thus each block emits one period of the
+previous tail, possibly rotated. At a non-live step this period contains a
+missing adjacency cyclically. On reading a missing adjacency $(v,w)$ from any
+pending state, the state after $v$ is either $\bot$ or $v$, and the state after
+$w$ is the same in both cases. Two consecutive periods contain the adjacency
+even if it crosses their cut. Subsequent blocks therefore leave the new state
+unchanged at their boundaries. At a live step each block emits one $x$, and
+two successive blocks restore the new pending state. Applying this argument
+to each of the finitely many starting residues proves the induction. The minimal
+transducer is a quotient on states, so it inherits the period bound.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:structure}]
@@ -246,7 +266,7 @@ primitive root (itself) is not a spectrum pattern and $gh=[\rho^a\sigma^b]$ is
 aperiodic by (a); being a group element, $gh=e$. The same argument for $g^2h$ (with
 the representative $\rho^{2a}\sigma^b$) gives $g^2h=e$, hence $g=e$, a contradiction.
 So every non-identity element of $G$ is a power of $[\rho]$ for a single primitive
-$\rho$. The cyclic monoid generated by $[\rho]$ has a unique idempotent, which must be
+$\rho$. The semigroup of positive powers of $[\rho]$ has a unique idempotent, which must be
 $e$, and its maximal subgroup $C$ is cyclic and contained in $G$; as $G\setminus\{e\}$
 lies in the powers of $[\rho]$ that are $\mathcal H$-equivalent to $e$, $G=C$ is
 cyclic. By Lemma~\ref{s:states}, $[\rho]^{n+M}=[\rho]^n$ for large $n$ with
@@ -259,11 +279,24 @@ as follows: the state component is $j$-periodic, and the output emitted during e
 further block $\rho^j$ is a fixed token word $Y$, so the $N$-component is
 $\eta(O_n)\eta(Y)^t$ after $t$ further blocks and is eventually constant in $t$. Hence
 membership of $\rho^{n+tj}$ in $\tk_S^{-1}(L)$ is eventually constant in $t$. But by
-Theorem~\mref{thm:logic} ($\supseteq$, which uses only (S1) and (S2)), the language
+Theorem~\mref{thm:logic} ($\supseteq$, which uses only (S1) and (U)), the language
 $\{\rho^n : n\equiv 0\pmod M\}$, defined by ``the word lies in $\rho^*$ and the last
 $\rho$-occurrence satisfies $R_{\rho,M,M-1}$'', belongs to $\SF^{\tk_S}$, and its
-membership along $n+tj$ is not eventually constant. So $j=M$ and $[\rho]^{\omega+1}$
-generates a counter $\ZZ{M}$.
+membership along $n+tj$ varies whenever $n$ is a multiple of $M$. Taking such an
+$n$ beyond the transient gives the contradiction, so $j=M$. Here $\rho^*$ is star-free: apart from short words,
+require prefix and suffix $\rho$ and all length-$(|\rho|+1)$ factors to occur
+in $\rho^{\mathbb Z}$. Each length-$|\rho|$ rotation of a primitive word has
+a unique next letter in this periodic sequence. The residue test also accepts
+the empty word separately.
+
+The same argument applies to each rotation $u$ of $\rho$. Its eventual powers
+form a group of order $M$ by Lemma~\ref{s:states} and the lower bound on the
+initial orbit. In the maximal subgroup at this idempotent the preceding
+common-root argument forces every non-identity element to be a power of $[u]$;
+any such group element is an eventual power, by raising it to large powers
+congruent to one modulo its order. Hence the group is maximal. Distinct
+primitive words give distinct maximal subgroups by the same common-root
+argument, and every counter arises this way.
 
 (c) No live step means $\Spec(S)=\emptyset$, so by (b) there is no counter, and
 Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
@@ -271,12 +304,18 @@ $\rho$ then $M_S(\rho)\ge 2$ and, as in (b), $(\rho\rho)^*=\{\rho^n:n\equiv 0\pm
 lies in $\SF^{\tk_S}$ by Theorem~\mref{thm:logic}; it is not star-free since its
 syntactic monoid contains $\ZZ2$.
 
-(d) Algorithm~\mref{alg:spectrum} computes $\gamma_i(\rho)$ for each candidate
-$\rho$. A necklace has at most $|\rho|\le\ell$ tokens before the first live step and
-exactly one afterwards. One step costs $O(\ell)$ to test whether some cyclic adjacency
-is a pair of $P_i$ (pair-rank) or $O(\ell^2)$ (token-rank, testing the splits) and
-$O(\ell)$ to rewrite three unrolled periods. There are at most $k$ candidates (one
-per self-merge) and $k$ steps.
+(d) Take a word RAM with character and token identifiers fitting in a word.
+The input gives the expanded spellings and the split pairs as token identifiers;
+$k$ counts passes and $\ell$ is the maximum spelling length. Computing a root
+and its least rotation takes linear time in the spelling length (prefix-function
+and least-rotation algorithms). A target has at most one self-operand. For each
+of the at most $k$ candidates, inspect $k$ passes on at most $\ell$ token
+positions. Testing an adjacency takes constant time for a single pair and
+$O(\ell)$ by scanning the at most $\ell-1$ splits otherwise. At a missing edge
+the finite scan in the algorithm gives exactly the cyclic rewrite. After the first
+live step only a single token remains. These costs give the two bounds claimed.
+If only a straight-line merge description is supplied, $\ell$ can be exponential
+in $k$; the bounds concern the explicitly spelled representation.
 \end{proof}
 
 \subsection{The logical characterisation}
@@ -297,10 +336,10 @@ $\FO[<,\{\mathrm{Start}_t\}]=\FO[<,\RunPos_S]$.
 
 \emph{$\subseteq$.} We show by induction on $i$ that the predicates
 $\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[<,\RunPos_S]$. For
-$i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. For step $i$, a position
-starts the merged token $t_i$ iff it starts the left member of a pair at an even
-offset from the beginning of its overlap chain; it keeps its token iff it is not part
-of a merged pair. By (S4) every chain has length $\le C_{i-1}$ or is a run of a token
+$i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. At step $i$, a newly merged $t_i$
+starts at the left member of an eligible pair at an even offset from the beginning
+of its overlap chain. A token outside the selected pairs keeps its old label,
+which may itself be $t_i$ when the target spelling is reused. By (S4) every chain has length $\le C_{i-1}$ or is a run of a token
 $x$ with step $i$ live for $\rho=\prim(\spell(x))$. Bounded chains and their starts
 are definable from $\mathrm{Start}^{(i-1)}$ by formulas looking at most
 $C_{i-1}\ell$ positions away. For a run, let $r(p)$ be the first position of the
@@ -308,26 +347,36 @@ maximal $x$-run containing $p$; it is definable as the least $r\le p$ with
 $\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
 $\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\rho^{e}$ (here $e=e_{i-1}(\rho)$ by
 (S1), up to replacing $\rho$ by the conjugate starting at $r(p)$). The $x$-tokens of
-the run start at $r(p), r(p)+e|\rho|,\dots$, and the token at $p$ is a left partner
+the run start at $r(p), r(p)+e|\rho|,\dots$, and an $x$-token at $p$ with an $x$ successor is a left partner
 iff $(p-r(p))/(e|\rho|)$ is even, i.e.\ iff the number of $\rho$-occurrences between
 $r(p)$ and $p$ is $\equiv 0\pmod{2e}$. All these occurrences lie in one maximal chain
 of consecutive $\rho$-occurrences, so this holds iff
 $\bigvee_{c}\,(R_{\rho,2e,c}(p)\wedge R_{\rho,2e,c}(r(p)))$. Since step $i$ is live,
 $2e=e_i(\rho)$ divides $e_k(\rho)=M_S(\rho)$, so these predicates are in $\RunPos_S$.
 
-\emph{$\supseteq$.} Let $(\rho,M)\in\Spec(S)$, $\rho'$ a conjugate, $d\mid M$. On a
-maximal chain of consecutive $\rho'$-occurrences, the occurrences at distance $\le c$
-from its ends are handled by bounded formulas over the character positions (which are
-token-definable as above). By (S2) and (S1) the rest of the chain is covered by
-consecutive copies of the final token $X$ with $\spell(X)$ a conjugate of $\rho^{M}$,
-preceded inside the chain by a token word of length at most $c$. The index of an
-occurrence modulo $M$, and hence modulo $d$, is the number of characters between the
-chain start and the first $X$ (a bounded quantity, read off by a finite disjunction)
-plus the offset of the occurrence inside its copy of $X$, divided by $|\rho|$. The
-chain start is definable in $\FO[<]$ over characters as the last position $y\le p$
-at which an occurrence of $\rho'$ starts, $y-|\rho'|$ is not such a position, and the
-interval between $y$ and $p$ has period $|\rho'|$. Hence $R_{\rho',d,c}$ is
-expressible with the predicates $\mathrm{Start}_t$.
+\emph{$\supseteq$.} Fix a primitive rotation $v$ of $\rho$ and $M=M_S(\rho)>1$.
+For an occurrence at $p$, the start $y$ and end (exclusive) $h$ of its maximal
+$v$-chain are first-order definable. Indeed the interval spells $v^+$, includes
+the whole occurrence, and cannot be extended by $v$ at either end. Membership in
+$v^*$ is first-order by the local test in the structure proof. Primitivity
+aligns $p$ with $y$ inside that interval.
+
+Put $l=|v|$ and $D=D_k(v)$ from (U). In a chain longer than
+$2D+3Ml$, all token starts in $[y+D,h-D-Ml]$ are consecutive starts of the
+final token $X$ of length $Ml$. The first such start $b$ is at bounded distance
+from $y$, and the last at bounded distance from $h$. If $p<b$, its distance
+from $y$ is bounded. Otherwise take $b'$ to be the last such start at or before
+$p$. Then $b'-b$ is a multiple of $Ml$, and $p-b'$ is bounded even in the right
+boundary window. Thus
+\[
+ p-y\equiv (b-y)+(p-b')\pmod {Ml}.
+\]
+Both terms on the right are tested by finite disjunctions over bounded character
+distances, using the final token starts. The required test for $R_{v,d,c}$ is
+$p-y\equiv cl\pmod{dl}$, with $d\mid M$. In short chains bounded distances alone
+suffice. The exclusive endpoint can equivalently be represented by the last
+character and a fixed offset of one. This constructs the formula with arbitrary
+contexts on both sides of the chain.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\mref{cor:transformers}]
@@ -345,11 +394,25 @@ The statement about odd groups is Theorem~\mref{thm:2adic}.
 \section{Proofs for Section~\mref{sec:greedy}}
 
 \begin{proof}[Proof of Theorem~\mref{thm:universal}, details]
-Let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
+For the binary prefix code in the theorem, state $i$ means that $x^i$ remains
+since the last complete codeword. The input $x$ advances this index modulo five.
+From $i=0$, the block $yx^5$ first completes $yx^4$ and leaves one $x$.
+From $i=1$, it completes $xy$ and then $x^5$, returning to zero.
+From $i\in\{2,3,4\}$, it completes $x^iyx^{5-i}$ and leaves $x^i$.
+These actions generate $S_5$. The five states are reached by $x^i$ and
+distinguished by extending one of them to zero with a power of $x$, so the
+syntactic image of the two block generators maps onto $S_5$.
+On these block contexts the terminal $x^i$ flushes as $i$ singleton tokens.
+Consequently even testing only whether the last token belongs to $C$ separates
+zero from the other states after a nonempty prefix of full codewords. Both
+readouts therefore give an $\mathrm{NC}^1$-complete preimage.
+
+For the construction that records the prescribed generators explicitly,
+let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
 $\sigma_g$, $g\in\Gamma$, generate $G$. The vocabulary is $V=\Sig\cup\{X_{j,g}\}$ with
 $\Sig=\{t_1,\dots,t_n\}\cup\Gamma$. The buffer of greedy longest match after reading
-a prefix is the suffix not yet emitted; it is kept while it is a proper prefix of a
-token. Fix $j$ and $g$. Starting from buffer $s_j=t_{n-j+1}\cdots t_n$ (a prefix of
+a prefix is the suffix not yet emitted; we use the implementation that keeps a complete token until the next
+input letter or final flush. Fix $j$ and $g$. Starting from buffer $s_j=t_{n-j+1}\cdots t_n$ (a prefix of
 $X_{j,g'}$ for all $g'$), reading $g$ gives $s_jg$, a prefix only of $X_{j,g}$.
 Reading $t_1\cdots t_{n-\sigma_g(j)}$ gives exactly $X_{j,g}$; it is a token and no
 token extends it. On the next letter $t_{n-\sigma_g(j)+1}$ (which exists because
@@ -360,15 +423,17 @@ gives $s_{\sigma_g(j)}$. From the empty buffer, the block $gT$ emits $g$ and end
 $s_n$. At the end of the input the buffer $s_r$ is flushed as $r$ one-letter tokens,
 because no token is a prefix of $s_r$ except its first letter.
 
-Let $L=V^*\{X_{j,g}\}\Sig$, star-free. For $w=(g_1T)(g_2T)\cdots(g_mT)$, $\tk_V(w)$
+Let $L=V^*\{X_{j,g}:1\le j\le n,\ g\in\Gamma\}\Sig$, a star-free language. For $m\ge2$ and $w=(g_1T)(g_2T)\cdots(g_mT)$, $\tk_V(w)$
 ends with $X_{\cdot,g_m}$ followed by $r$ letters, where $r$ is the state reached, so
 $w\in\tk_V^{-1}(L)$ iff the state after the last block is $1$. Let $B$ be the
 submonoid of $\Sig^*$ generated by the blocks and $\beta:B\to G$ the action on
-states after the first block. If two block words $u,u'$ have the same syntactic image
+the distinguished buffer states (each block acts there even when it is the first block of a representative). If two block words $u,u'$ have the same syntactic image
 in $M(\tk_V^{-1}(L))$ but $\beta(u)\ne\beta(u')$, choose $j$ with
 $j\beta(u)\ne j\beta(u')$, a block word $\alpha$ reaching $j$ (transitivity) and a
 block word $\delta$ with $j\beta(u)\beta(\delta)=1$; then $\alpha u\delta$ and
-$\alpha u'\delta$ are separated by $L$, a contradiction. So $\beta$ factors through
+$\alpha u'\delta$ are separated by the preimage test, a contradiction. The prefix can include a
+nonempty identity word in the generators after initialisation so that both tests
+have at least two blocks. So $\beta$ factors through
 the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. For
 $A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
 letters and $7+10=17$ tokens. Regular languages whose syntactic monoid contains a
@@ -381,21 +446,44 @@ With vocabulary $\{a,b,aa,ab,ba,bb\}$, greedy longest match outputs pairs follow
 at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cup\{\varepsilon\}$.
 \end{proposition}
 
-\begin{proposition}[Unigram]\label{s:unigram}
-Let a Unigram model assign costs $\kappa(t)>0$ and let $\rho$ be primitive. Consider
-the graph with vertices $\Z_{|\rho|}$ and an edge $i\to i+|t| \bmod |\rho|$ of weight
-$\kappa(t)$ for every token $t$ occurring in $\rho^{\Z}$ at a position $\equiv i$. If
-the cycle minimising weight per character is unique and spans $q$ copies of $\rho$,
-then for large $n$ every least-cost segmentation of $x\rho^nz$ consists, outside
-windows of bounded length, of repetitions of that cycle, and the segmentation exposes
-$n\bmod q$ and no finer residue.
+\begin{proposition}[Minimum-cost segmentation]\label{s:unigram}
+With a finite spelling vocabulary containing all letters, rational token costs,
+and lexicographic tie-breaking on token-end bit strings, minimum-cost segmentation
+is a rational function. It need not be subsequential.
 \end{proposition}
 \begin{proof}
-A segmentation of the run is a walk in the graph; its cost per character tends to the
-average along its cycles, and the mean of a closed walk is a weighted average of the
-means of simple cycles. Any deviation from the optimal cycle along a stretch of length
-$L$ costs at least $\epsilon L-O(1)$ more, with $\epsilon>0$ the gap to the second
-best mean, so optimal segmentations use the optimal cycle outside windows of length
-$O(1/\epsilon)$. The boundary windows depend on $n$ only through $n\bmod q$, and
-different residues need different boundary segmentations.
+Scale the costs to integers of absolute value at most $C$ and let $\ell$ be the
+longest token. For a given input let $D(i)$ be the optimum on its prefix of
+length $i$. For $0\le j\le\ell$,
+\[
+ -3\ell C\le D(i+j)-D(i)\le\ell C.
+\]
+The upper bound appends letters. For the lower bound take the last boundary
+$b\le i$ in an optimal parse to $i+j$. Its prefix to $b$ is optimal,
+$i-b<\ell$ unless $b=i$, and replacing the remainder through $i$ by letters
+costs at most $\ell C$. From $b$ to $i+j$ the chosen parse uses at most
+$2\ell$ tokens, each of cost at least $-C$. This gives the lower bound.
+
+The usual recurrence minimises $D(i-|t|)+\kappa(t)$ over matching suffix
+tokens $t$. Storing the last $\ell$ letters and the preceding $\ell$ cost
+values relative to the latest value suffices to advance it. These integer
+differences have finite range by the bounds. An automaton on character/bit
+pairs can therefore verify that the proposed boundaries spell vocabulary
+tokens and that every marked token attains the recurrence at its end. Such
+paths are precisely the optimal complete parses. Among equal-length boundary
+strings lexicographic comparison is synchronous and regular. Projecting out a
+smaller optimal competitor and taking the complement within the optimal
+annotations selects exactly one annotation per input. A finite transducer
+guesses this annotation, checks it, and emits each marked token. Its accepted
+relation is the graph of the selected function.
+
+For failure of subsequentiality, take tokens $x,a,xa,aa$ with costs $1,2,2,2$
+respectively. The cost of any parse is its spelled length plus the number of
+singleton $a$ tokens. On $xa^{2n}$ the unique optimum starts with $x$, on
+$xa^{2n+1}$ it starts with $xa$. A deterministic transducer can therefore
+emit no token on any prefix $xa^k$, yet final outputs have bounded length.
+
+Even a unique minimum-cost cycle need not confine the remaining tokens to
+the ends. With $a,aa$ both of cost one, a minimum-cost parse of $a^{2n+1}$
+may place its single $a$ anywhere among the $n$ copies of $aa$.
 \end{proof}

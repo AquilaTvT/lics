@@ -2,7 +2,8 @@
   author    = {Andy Yang and David Chiang and Dana Angluin},
   title     = {Masked Hard-Attention Transformers Recognize Exactly the Star-Free Languages},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2024}
+  year      = {2024},
+  doi       = {10.52202/079017-0327}
 }
 @article{strobl2024survey,
   author  = {Lena Strobl and William Merrill and Gail Weiss and David Chiang and Dana Angluin},
@@ -32,7 +33,8 @@
   author    = {David Chiang and Peter Cholak and Anand Pillay},
   title     = {Tighter Bounds on the Expressivity of Transformer Encoders},
   booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2023}
+  year      = {2023},
+  pages     = {5544--5562}
 }
 @inproceedings{barcelo2024logical,
   author    = {Pablo Barcel{\'o} and Alexander Kozachinskiy and Anthony Widjaja Lin and Vladimir Podolskii},
@@ -50,7 +52,8 @@
   author    = {Jiaoda Li and Ryan Cotterell},
   title     = {Characterizing the Expressivity of Fixed-Precision Transformer Language Models},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2025}
+  year      = {2025},
+  doi       = {10.52202/085713-5329}
 }
 @inproceedings{liu2023shortcuts,
   author    = {Bingbin Liu and Jordan T. Ash and Surbhi Goel and Akshay Krishnamurthy and Cyril Zhang},
@@ -134,19 +137,25 @@
   series    = {EPTCS},
   volume    = {388},
   pages     = {16--27},
-  year      = {2023}
+  year      = {2023},
+  doi       = {10.4204/EPTCS.388.4}
 }
 @inproceedings{berglund2024dfa,
   author    = {Martin Berglund and Willeke Martens and Brink van der Merwe},
   title     = {Constructing a {BPE} Tokenization {DFA}},
   booktitle = {Implementation and Application of Automata (CIAA)},
-  year      = {2024}
+  year      = {2024},
+  pages     = {66--78}
 }
 @article{cognetta2024fst,
   author  = {Marco Cognetta and Naoaki Okazaki},
   title   = {Tokenization as Finite-State Transduction},
-  journal = {arXiv preprint arXiv:2410.15696},
-  year    = {2024}
+  journal = {Computational Linguistics},
+  year    = {2025},
+  volume  = {51},
+  number  = {4},
+  pages   = {1119--1149},
+  doi     = {10.1162/COLI.a.23}
 }
 @article{geng2024inverse,
   author  = {Saibo Geng and Sankalp Gambhir and Chris Wendler and Robert West},
@@ -162,9 +171,10 @@
 }
 @inproceedings{rajaraman2024theory,
   author    = {Nived Rajaraman and Jiantao Jiao and Kannan Ramchandran},
-  title     = {Toward a Theory of Tokenization in {LLMs}},
+  title     = {An Analysis of Tokenization: Transformers under {Markov} Data},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2024}
+  year      = {2024},
+  doi       = {10.52202/079017-1999}
 }
 @article{whittington2024npcomplete,
   author  = {Philip Whittington and Gregor Bachmann and Tiago Pimentel},
@@ -191,10 +201,11 @@
   year    = {2024}
 }
 @inproceedings{vieira2025characters,
-  author    = {Tim Vieira and Ben LeBrun and Mario Giulianelli and Juan Luis Gastaldi and Brian DuSell and John Terilla and Timothy J. O'Donnell and Ryan Cotterell},
+  author    = {Tim Vieira and Benjamin LeBrun and Mario Giulianelli and Juan Luis Gastaldi and Brian DuSell and John Terilla and Timothy J. O'Donnell and Ryan Cotterell},
   title     = {From Language Models over Tokens to Language Models over Characters},
   booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2025}
+  year      = {2025},
+  pages     = {61391--61412}
 }
 @article{mohri2026transductors,
   author  = {Mehryar Mohri},
@@ -212,7 +223,7 @@
   year    = {1965}
 }
 @book{mcnaughton1971,
-  author    = {Robert McNaughton and Seymour Papert},
+  author    = {Robert McNaughton and Seymour A. Papert},
   title     = {Counter-Free Automata},
   publisher = {MIT Press},
   year      = {1971}
@@ -358,14 +369,15 @@
   author    = {M. Lothaire},
   title     = {Combinatorics on Words},
   publisher = {Cambridge University Press},
-  edition   = {2nd},
+  note      = {Corrected reissue of the 1983 edition},
   year      = {1997}
 }
 @inproceedings{biderman2023pythia,
-  author    = {Stella Biderman and Hailey Schoelkopf and Quentin Anthony and Herbie Bradley and Kyle O'Brien and Eric Hallahan and Mohammad Aflah Khan and Shivanshu Purohit and USVSN Sai Prashanth and Edward Raff and Aviya Skowron and Lintang Sutawika and Oskar van der Wal},
+  author    = {Stella Biderman and Hailey Schoelkopf and Quentin Gregory Anthony and Herbie Bradley and Kyle O'Brien and Eric Hallahan and Mohammad Aflah Khan and Shivanshu Purohit and USVSN Sai Prashanth and Edward Raff and Aviya Skowron and Lintang Sutawika and Oskar van der Wal},
   title     = {Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling},
   booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2023}
+  year      = {2023},
+  pages     = {2397--2430}
 }
 @article{alain2016probes,
   author  = {Guillaume Alain and Yoshua Bengio},
@@ -382,9 +394,9 @@
 }
 @misc{tiktoken,
   author       = {{OpenAI}},
-  title        = {tiktoken: a fast {BPE} tokeniser for use with {OpenAI}'s models},
-  howpublished = {\url{https://github.com/openai/tiktoken}},
-  year         = {2023}
+  title        = {{tiktoken}, version 0.14.0},
+  howpublished = {\url{https://pypi.org/project/tiktoken/0.14.0/}},
+  year         = {2026}
 }
 @article{raffel2020t5,
   author    = {Colin Raffel and Noam Shazeer and Adam Roberts and Katherine Lee and Sharan Narang and Michael Matena and Yanqi Zhou and Wei Li and Peter J. Liu},
@@ -401,4 +413,23 @@
   booktitle = {Annual Meeting of the Association for Computational Linguistics (ACL)},
   pages     = {8440--8451},
   year      = {2020}
+}
+
+@misc{nidhogg2026ripple,
+  author = {Nicklas Nidh{\"o}gg},
+  title = {The Left Ripple of Byte-Pair Encoding: Certified Lookbehind for Every Dictionary},
+  year = {2026},
+  eprint = {2611.13061},
+  url = {https://arxiv.org/abs/2611.13061}
+}
+
+@article{pin1978code,
+  author  = {Jean-{\'E}ric Pin},
+  title   = {Sur le mono{\"i}de syntactique de {$L^*$} lorsque {$L$} est un langage fini},
+  journal = {Theoretical Computer Science},
+  volume  = {7},
+  number  = {2},
+  pages   = {211--215},
+  year    = {1978},
+  doi     = {10.1016/0304-3975(78)90050-6}
 }

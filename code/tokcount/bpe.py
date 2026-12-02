@@ -14,12 +14,14 @@ Two schedules occur in practice:
 
 ``encode`` implements the pass semantics; ``encode_reference`` implements the
 usual priority-queue loop (repeatedly merge the leftmost adjacent pair of least
-rank).  On well-formed schedules the two agree; tests/test_bpe.py checks this on
-random schedules and experiments/e2_production.py checks it against tiktoken.
+rank).  When every step introduces a fresh token the two agree; tests/test_core.py checks this on
+random schedules and experiments/e2b_semantics.py checks it against tiktoken.
 """
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from functools import cached_property
 from dataclasses import dataclass, field
 from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
@@ -111,28 +113,33 @@ class BPE:
             toks = self.apply_step(toks, step)
         return toks
 
-    def encode_fast(self, word: str) -> List[str]:
-        """Pass semantics, skipping steps that have nothing to merge.
+    @cached_property
+    def _pair_ranks(self) -> Dict[Pair, List[int]]:
+        ranks = {}
+        for rank, step in enumerate(self.steps):
+            for pair in step.pairs:
+                ranks.setdefault(pair, []).append(rank)
+        return ranks
 
-        Steps are applied in increasing order; a step is applied only if one of its
-        pairs occurs, and never again afterwards.  This equals ``encode`` but runs in
-        time proportional to the number of steps that actually fire."""
-        if not hasattr(self, "_rank"):
-            self._rank = {}
-            for r, st in enumerate(self.steps):
-                for pr in st.pairs:
-                    self._rank.setdefault(pr, r)
+    def next_rank(self, pairs: Iterable[Pair], after: int) -> Optional[int]:
+        """First later pass applicable to at least one of the given adjacencies."""
+        best = None
+        for pair in pairs:
+            ranks = self._pair_ranks.get(pair, ())
+            i = bisect_right(ranks, after)
+            if i < len(ranks) and (best is None or ranks[i] < best):
+                best = ranks[i]
+        return best
+
+    def encode_fast(self, word: str) -> List[str]:
+        """Pass semantics, skipping steps with no matching pair."""
         toks, last = list(word), -1
         while len(toks) > 1:
-            best = None
-            for i in range(len(toks) - 1):
-                r = self._rank.get((toks[i], toks[i + 1]))
-                if r is not None and r > last and (best is None or r < best):
-                    best = r
-            if best is None:
+            rank = self.next_rank(zip(toks, toks[1:]), last)
+            if rank is None:
                 break
-            toks = self.apply_step(toks, self.steps[best])
-            last = best
+            toks = self.apply_step(toks, self.steps[rank])
+            last = rank
         return toks
 
     def encode_reference(self, word: str) -> List[str]:

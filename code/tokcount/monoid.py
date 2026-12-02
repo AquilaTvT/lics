@@ -80,20 +80,68 @@ def _perm_order(p: Sequence[int]) -> int:
     return o
 
 
-def group_name(order: int, abelian: bool, cyclic: bool, elem_orders: Counter) -> str:
+def _is_abelian(perms):
+    """Build a commuting generating set, stopping at the first noncommuting pair."""
+    identity = tuple(range(len(perms[0])))
+    subgroup = {identity}
+    generators = []
+    for g in perms:
+        if g in subgroup:
+            continue
+        if any(compose(g, h) != compose(h, g) for h in generators):
+            return False
+        generators.append(g)
+        old_subgroup = tuple(subgroup)
+        power = g
+        while power not in subgroup:
+            subgroup.update(compose(h, power) for h in old_subgroup)
+            power = compose(power, g)
+    return True
+
+
+def _acts_as_s4(perms):
+    """Certify S4 by its conjugation action on the four subgroups of order 3."""
+    threes = {frozenset((g, compose(g, g))) for g in perms if _perm_order(g) == 3}
+    if len(threes) != 4:
+        return False
+    pairs = list(threes)
+    actions = set()
+    for g in perms:
+        inverse = [0] * len(g)
+        for i, image in enumerate(g):
+            inverse[image] = i
+        images = []
+        for pair in pairs:
+            conjugate = frozenset(compose(compose(inverse, h), g) for h in pair)
+            images.append(pairs.index(conjugate))
+        actions.add(tuple(images))
+    return len(actions) == 24
+
+
+def group_name(order: int, abelian: bool, cyclic: bool, elem_orders: Counter, perms=()) -> str:
     if order == 1:
         return "1"
     if cyclic:
         return "Z%d" % order
     if abelian:
-        # invariant factors from element-order statistics are enough for the small cases we meet
-        if order == 4:
-            return "Z2xZ2"
-        return "abelian(%d)" % order
-    table = {6: "S3", 8: "D4" if elem_orders[2] == 5 else "Q8", 10: "D5", 12: "A4" if elem_orders[6] == 0 and elem_orders[2] == 3 else "D6/Dic3",
-             24: "S4" if elem_orders[4] == 6 and elem_orders[3] == 8 else "order24", 60: "A5" if elem_orders[5] == 24 else "order60",
-             120: "S5"}
-    return table.get(order, "nonabelian(%d)" % order)
+        return "Z2xZ2" if order == 4 else "abelian(%d)" % order
+    if order == 6:
+        return "S3"  # unique nonabelian group of order six
+    if order == 8:
+        return "D4" if elem_orders[2] == 5 else "Q8"
+    if order == 10:
+        return "D5"
+    if order == 12 and elem_orders[3] == 8:
+        return "A4"
+    if order == 24 and _acts_as_s4(perms):
+        return "S4"
+    # A faithful action on five moved points identifies S5 (order 120)
+    # or its unique index-two subgroup A5 (order 60).
+    if order in (60, 120) and perms:
+        moved = {i for g in perms for i, image in enumerate(g) if image != i}
+        if len(moved) == 5:
+            return "S5" if order == 120 else "A5"
+    return "nonabelian(%d)" % order
 
 
 def maximal_subgroups(M) -> List[GroupInfo]:
@@ -115,15 +163,13 @@ def maximal_subgroups(M) -> List[GroupInfo]:
         if order <= 1:
             res.append(GroupInfo(1, True, True, 1, "1", len(img)))
             continue
-        def mul(p, q):
-            return tuple(q[i] for i in p)
-        abelian = all(mul(p, q) == mul(q, p) for p in perms for q in perms) if order <= 200 else False
         cyclic = max(ords) == order
+        abelian = cyclic or _is_abelian(perms)
         exponent = 1
         for o in ords:
             exponent = exponent * o // gcd(exponent, o)
         res.append(GroupInfo(order, abelian, cyclic, exponent,
-                             group_name(order, abelian, cyclic, ords), len(img)))
+                             group_name(order, abelian, cyclic, ords, perms), len(img)))
     return res
 
 

@@ -22,11 +22,11 @@ a recogniser can distinguish on \emph{arbitrary} words?
 \centering
 \input{figures/overview}
 \caption{Two segmentation rules on one run, and the results of this paper.
-(a)~The schedule $(a,a)$, $(aa,aa)$ leaves a suffix (blue) that spells $n\bmod 4$;
-greedy matching with $\{a,aaa\}$ leaves one (red) that spells $n\bmod 3$. (b)~The
-spectrum of an ordered schedule, the results that link it to schedules and to
-languages, and what it determines. The dashed box states what happens outside
-ordered schedules.}
+(a)~The schedule $S=(\tok{a},\tok{a}),(\tok{aa},\tok{aa})$ leaves a suffix (blue) that
+spells $n\bmod 4$, so $\Spec(S)=\{(\tok{a},4)\}$; greedy matching with
+$\{\tok{a},\tok{aaa}\}$ leaves one (red) that spells $n\bmod 3$. (b)~Above the rule,
+ordered merge schedules: each arrow is a result, from what it starts with to what it
+gives. Below it, greedy matching and priority lists, which reach every finite monoid.}
 \label{fig:overview}
 \end{figure}
 

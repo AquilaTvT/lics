@@ -10,12 +10,15 @@
 \usepackage{placeins}
 \usepackage[font=small,labelfont=bf,skip=6pt]{caption}
 \captionsetup[table]{position=top}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
-\usepackage{microtype,cleveref}
+\usepackage{microtype}
+\usepackage[capitalise]{cleveref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]

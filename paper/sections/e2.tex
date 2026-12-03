@@ -12,24 +12,23 @@ beyond single-character runs.
 
 \begin{table}[t]
 \centering
-\caption{Signature periods $p$ measured on 107 patterns per tokenizer. Matched counts
-the patterns on which prediction and measurement agree; the next two columns count the
-patterns with $p>1$ and give the largest period. The last column lists the periods that
-are not powers of two, with the source the predictor assigns to them.}
+\caption{Signature periods $p$ on the 107 patterns of each tokenizer: the number of
+patterns with $p>1$, the largest $p$, and the periods that are not powers of two, with the
+source the predictor assigns to them. Prediction and measurement agree on every pattern.}
 \label{tab:production}
-\footnotesize
 \setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.95}
 \input{generated/tab_production.tex}
 \end{table}
 
 \begin{figure}[tb]
 \centering
 \input{generated/fig_production}
-\caption{Measured periods on 13 of the 107 patterns (\texttt{sp} and \texttt{nl} are space and
-newline). Blue cells are powers of two, darker for longer periods. Red cells are other
-periods; they come from preprocessing, such as cl100k's three-digit chunks and Pythia's
-added space tokens, or from WordPiece and Unigram segmentation. Every entry agrees with
-its prediction.}
+\caption{Measured periods on 13 of the 107 patterns (\textvisiblespace{} and
+\texttt{\textbackslash n} are space and newline). Blue: powers of two, as the spectrum
+predicts, darker for longer periods; unshaded: period~1. Red, in bold: other periods, from
+preprocessing (cl100k's three-digit chunks, Pythia's added space tokens) or from WordPiece
+and Unigram segmentation. Every entry agrees with its prediction.}
 \label{fig:production}
 \end{figure}
 

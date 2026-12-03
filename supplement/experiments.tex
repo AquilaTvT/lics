@@ -183,13 +183,17 @@ a distinct residue. A lookup table given that interval and $n\bmod 256$ could
 recover $n\bmod 3$ throughout it. The layer-\ProbeLayer{} probe trained on
 shorter lengths attained \ProbePythiaDashThree{} on this task.
 
+\paragraph*{All layers.} \Cref{fig:probe-layers} gives the deviation from the
+reference at every layer and \cref{tab:probe} every accuracy at layer \ProbeLayer.
+Apart from the input embedding, the curves are nearly flat: what a linear probe can
+read about a run length is already present after the first block.
+
 \begin{figure}[t]
 \centering
 \input{generated/fig_probe_layers}
 \caption{Mean absolute difference between probe accuracy and the reference
 $\gcd(m,M)/m$ over the 12 target moduli, at every layer (layer 0 is the input
-embedding). Under each pattern, $M$ is given for GPT-2 and Pythia-160m in that
-order.}
+embedding), for the five patterns of \cref{tab:probe} (\textvisiblespace{} is space).}
 \label{fig:probe-layers}
 \end{figure}
 

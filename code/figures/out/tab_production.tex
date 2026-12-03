@@ -1,24 +1,24 @@
-\begin{tabular}{@{}llrrrl@{}}
+\begin{tabular}{@{}llrrl@{}}
 \toprule
-Tokenizer & Segmentation & Matched & $p>1$ & Max.\ $p$ & Periods other than $2^j$ \\
+Tokenizer & Segmentation & $p>1$ & largest $p$ & Periods other than $2^j$ (source) \\
 \midrule
-r50k & BPE, token rank & 107/107 & 97 & 64 & -- \\
-p50k &  & 107/107 & 98 & 64 & -- \\
-cl100k &  & 107/107 & 102 & 128 & 3 (digit chunks) \\
-o200k &  & 107/107 & 104 & 128 & 3 (digit chunks) \\
+r50k & BPE, token rank & 97 & 64 & -- \\
+p50k &  & 98 & 64 & -- \\
+cl100k &  & 102 & 128 & 3 (digit chunks) \\
+o200k &  & 104 & 128 & 3 (digit chunks) \\
 \addlinespace[3pt]
-GPT-2 (HF) & BPE, pair rank & 107/107 & 97 & 64 & -- \\
-Pythia &  & 107/107 & 102 & 256 & 24 (added tokens) \\
-Phi-2 &  & 107/107 & 99 & 64 & 9, 31 (added tokens) \\
-Qwen2.5 &  & 107/107 & 90 & 128 & -- \\
-OLMo-2 &  & 107/107 & 102 & 128 & 3 (digit chunks) \\
-SmolLM2 &  & 107/107 & 82 & 64 & -- \\
-Mistral &  & 107/107 & 82 & 16 & -- \\
-Llama-2 &  & 107/107 & 74 & 16 & -- \\
+GPT-2 (HF) & BPE, pair rank & 97 & 64 & -- \\
+Pythia &  & 102 & 256 & 24 (added tokens) \\
+Phi-2 &  & 99 & 64 & 9, 31 (added tokens) \\
+Qwen2.5 &  & 90 & 128 & -- \\
+OLMo-2 &  & 102 & 128 & 3 (digit chunks) \\
+SmolLM2 &  & 82 & 64 & -- \\
+Mistral &  & 82 & 16 & -- \\
+Llama-2 &  & 74 & 16 & -- \\
 \addlinespace[3pt]
-BERT & WordPiece & 107/107 & 48 & 3 & 3 (greedy) \\
+BERT & WordPiece & 48 & 3 & 3 (greedy) \\
 \addlinespace[3pt]
-T5 & Unigram & 107/107 & 48 & 16 & 3, 5, 7 (Unigram) \\
-XLM-R &  & 107/107 & 93 & 16 & 3, 5, 6, 7, 12 (Unigram) \\
+T5 & Unigram & 48 & 16 & 3, 5, 7 (Unigram) \\
+XLM-R &  & 93 & 16 & 3, 5, 6, 7, 12 (Unigram) \\
 \bottomrule
 \end{tabular}

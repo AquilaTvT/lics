@@ -540,8 +540,7 @@ $m_L(\rho)$ is a power of two and only finitely many are greater than one. These
 necklaces then have length less than $|M(L)|$, and the schedule of
 \cref{thm:realisation} for $m_L$ has the least shadow containing $L$ and the
 fewest self-merges. Given a deterministic automaton with $s$ states for $L$,
-one can compute $m_L$ in time polynomial in $s$, $|M(L)|$ and $|\Sig|$, and
-decide, for a given $S$ or for some $S$, whether $L\in\SF^{\tk_S}$.
+one can compute $m_L$ in time polynomial in $s$, $|M(L)|$ and $|\Sig|$.
 \end{corollary}
 \begin{proof}
 The first claim combines \cref{thm:needs} with \cref{thm:realisation}, and
@@ -555,11 +554,38 @@ product of the Cayley graph of $M(L)$ with a cycle of length $|u_x|$. If the
 test fails for some $x$, then $m_L$ is nontrivial on infinitely many necklaces.
 \end{proof}
 
-The monoid $M(L)$ can be exponentially larger than the automaton, and some such
-cost is unavoidable: for the empty schedule the question is whether $L$ is
-star-free, which is PSPACE-complete for deterministic
-automata~\cite{cho1991aperiodicity}. Decidability alone does not need the
-structure of BPE. A tokenizer is injective,
+The monoid $M(L)$ can be exponentially larger than the automaton. The two
+decision problems are nevertheless no harder than star-freeness.
+
+\begin{proposition}[Complexity]\label{prop:pspace}
+For a regular language $L$ given by a deterministic automaton, it is
+PSPACE-complete to decide whether $L\in\SF^{\tk_S}$ for a merge schedule $S$
+given with spelled-out targets, and also PSPACE-complete to decide whether $L$
+lies in the shadow of some merge schedule.
+\end{proposition}
+\begin{proof}[Proof sketch]
+For the empty schedule the first problem asks whether $L$ is star-free, which is
+PSPACE-complete~\cite{cho1991aperiodicity}. Adjoining a letter $\#$ that acts as
+the identity reduces star-freeness to the second problem: a star-free $L$ stays
+star-free, and otherwise some $u\in\Sig^+$ has a non-aperiodic image, and so do
+the infinitely many primitive words $u\#^k$, $k\ge1$.
+
+For the upper bounds, work in the minimal automaton, where the image of a word is
+its transformation and its period is the least common multiple of the cycle
+lengths. By \cref{thm:needs}, $L\notin\SF^{\tk_S}$ iff the period of some
+pattern $\rho$ of $\Spec(S)$ does not divide $M_S(\rho)$, which is checked
+directly, or some word that is not a power of a rotation of such a pattern has a
+cycle of length at least two. By \cref{cor:needs}, $L$ lies in no shadow iff
+some word has a cycle whose length is not a power of two, or two words with the
+same non-aperiodic transformation differ at a position before either ends;
+two such words have distinct primitive roots, and by Fine--Wilf high powers of
+two distinct primitive words with a common image are such a pair. A
+nondeterministic search guesses each witness letter by letter, storing only
+transformations and the state of a small automaton for the powers of rotations
+of spectrum patterns. Savitch's theorem~\cite{savitch1970} gives PSPACE.
+\end{proof}
+
+Decidability alone does not need the structure of BPE. A tokenizer is injective,
 so for any tokenizer $\tk$ computed by a finite transducer, $L\in\SF^{\tk}$ iff
 some star-free language contains $\tk(L)$ and avoids
 $\tk(\Sig^*)\setminus\tk(L)$. Both sets are regular, and this separation

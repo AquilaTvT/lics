@@ -635,7 +635,30 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
             "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows", "EoneEPairs", "EoneETrue",
-            "EoneEFalse", "EoneELanguages", "EoneEAutomata", "EoneEInfinite", "EoneESchedules", "EoneEMaxMonoid"]
+            "EoneEFalse", "SpecTables", "SpecOrdered", "SpecEntriesMin", "SpecEntriesMax", "SpecSelfMin", "SpecSelfMax", "SpecModTop", "SpecModSecond", "SpecGptFourEntries", "EoneELanguages", "EoneEAutomata", "EoneEInfinite", "EoneESchedules", "EoneEMaxMonoid"]
+
+
+def spectra_numbers(macros):
+    """Complete spectra of the pinned BPE tables (data/production_spectra.csv)."""
+    rows = read_csv("production_spectra.csv")
+    label = {tid: lab for tid, lab, _ in TOKENIZER_ORDER}
+    ordered = [r for r in rows if r["forward_references"] == "0"]
+    entries = sorted(ordered, key=lambda r: int(r["active_necklaces"]))
+    selfm = sorted(int(r["productive_self_merges"]) for r in ordered)
+    mods = sorted(ordered, key=lambda r: int(r["max_modulus"]))
+    macros["SpecTables"] = str(len(rows))
+    macros["SpecOrdered"] = str(len(ordered))
+    macros["SpecEntriesMin"] = entries[0]["active_necklaces"]
+    macros["SpecEntriesMinName"] = label[entries[0]["tokenizer"]]
+    macros["SpecEntriesMax"] = entries[-1]["active_necklaces"]
+    macros["SpecEntriesMaxName"] = label[entries[-1]["tokenizer"]]
+    macros["SpecSelfMin"] = str(selfm[0])
+    macros["SpecSelfMax"] = str(selfm[-1])
+    macros["SpecModTop"] = mods[-1]["max_modulus"]
+    macros["SpecModTopName"] = label[mods[-1]["tokenizer"]]
+    macros["SpecModSecond"] = mods[-2]["max_modulus"]
+    gpt = [r for r in rows if r["tokenizer"] == "cl100k_base"][0]
+    macros["SpecGptFourEntries"] = gpt["active_necklaces"]
 
 
 def write_macros(macros):
@@ -705,6 +728,7 @@ def main():
     e1e_numbers(macros)
     semantics_numbers(macros)
     monotone_numbers(macros)
+    spectra_numbers(macros)
     fig_production(rows)
     table_production(rows, macros)
     table_production_full(rows)

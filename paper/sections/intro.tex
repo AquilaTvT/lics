@@ -80,9 +80,12 @@ is star-free (\cref{thm:needs}). The proof uses that a token word is canonical
 exactly when each of its tokens and each adjacent pair is
 canonical~\cite{vieira2025canonical}. A token word
 whose spelling has a nontrivial period in $L$ can then repeat inside canonical
-words only as a run of a steady token, whose length absorbs that period. Every language that some schedule exposes therefore has a
-least spectrum, computable from its automaton. The parity of the number of
-$a$'s has none: a schedule counts within runs and never across them.
+words only as a run of a steady token, whose length absorbs that period. Every
+language that some schedule exposes therefore has a least spectrum, computable
+from its automaton, and deciding whether a given schedule or some schedule
+exposes it is PSPACE-complete, as hard as star-freeness. The parity of the
+number of $a$'s has no spectrum: a schedule counts within runs and never across
+them.
 
 \subparagraph*{The greedy comparison.}
 Finite prefix codes already yield a sharp separation. Pin's theorem on the
@@ -119,7 +122,9 @@ description of the counters of an ordered schedule (\cref{thm:structure}), the
 logical characterisation of its star-free shadow (\cref{thm:logic}), the
 comparison and realisation theorems (\cref{cor:comparison,thm:realisation}), the
 characterisation of the languages a schedule exposes, with their least spectrum
-(\cref{thm:needs,cor:needs}), and the separations for greedy matching and for
+and the complexity of the question (\cref{thm:needs}, \cref{cor:needs} and
+\cref{prop:pspace}), and
+the separations for greedy matching and for
 priority lists with a forward reference (\cref{thm:universal,prop:priority}).
 
 \subparagraph*{Related work.}

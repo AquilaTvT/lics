@@ -549,6 +549,60 @@ Algorithm~\mref{alg:spectrum} for $\Spec(S)$, Theorem~\mref{thm:needs} decides
 whether $L\in\SF^{\tk_S}$.
 \end{proof}
 
+\begin{proof}[Proof of Proposition~\mref{prop:pspace}]
+\emph{Hardness.} The empty schedule is the identity on letters, so
+$\SF^{\tk_\emptyset}=\SF(\Sig)$, and deciding whether the language of a deterministic
+automaton is star-free is PSPACE-complete~\cite{cho1991aperiodicity}. For the second
+problem let $L_\#\subseteq(\Sig\cup\{\#\})^*$ consist of the words whose erasure of
+$\#$ lies in $L$; its automaton adds a $\#$-loop at every state. If $L$ is
+star-free, so is $L_\#$, as an inverse image under a morphism, and $L_\#$ lies in
+every shadow by Proposition~\mref{prop:nothing-lost}. Otherwise some $u\in\Sig^+$
+has a non-aperiodic image. In $L_\#$ the letter $\#$ is syntactically equivalent to
+the empty word, so each $u\#^k$, $k\ge1$, has the same image. These words are
+primitive, since their only block of $\#$ is final, and pairwise non-conjugate.
+So $m_{L_\#}$ is nontrivial on infinitely many necklaces, and $L_\#$ lies in no
+shadow by Corollary~\mref{cor:needs}.
+
+\emph{Upper bounds.} Minimise the automaton. The transition monoid of the minimal
+automaton is $M(L)$, and the image of a word $w$ is its transformation $[w]$ of the
+states. The period of a transformation is the least common multiple of the cycle
+lengths of its functional graph, so $[w]$ is aperiodic iff all its cycles have
+length one. As $\mathrm{NPSPACE}=\mathrm{PSPACE}$~\cite{savitch1970} and PSPACE is
+closed under complement, it suffices to certify the negative answers in
+nondeterministic polynomial space.
+
+For a given $S$, compute $\Spec(S)$ by Algorithm~\mref{alg:spectrum}. By
+Theorem~\mref{thm:needs}, $L\notin\SF^{\tk_S}$ iff (a) for some $(\rho,M)\in\Spec(S)$
+the period of $[\rho]$ does not divide $M$, or (b) some primitive $u$ not conjugate
+to a spectrum pattern has non-aperiodic $[u]$. Test (a) takes polynomial time,
+since $|\rho|$ is at most the largest token length. For (b), let $P$ be the set of
+nonempty powers of rotations of spectrum patterns, recognised by an automaton with
+at most $1+\sum_\rho|\rho|^2$ states. A witness $u$ of (b) is not in $P$.
+Conversely, if $w\notin P$ and $[w]$ is not aperiodic, then $\prim(w)$ is not
+conjugate to a spectrum pattern, and $[\prim(w)]$ is not aperiodic because $[w]$ is
+a power of it. A search guesses $w$ letter by letter and keeps only $[w]$ and the
+state of the automaton for $P$.
+
+For the second problem, Corollary~\mref{cor:needs} shows that $L$ lies in no
+shadow iff (c) some $m_L(\rho)$ is not a power of two, or (d) $m_L$ is nontrivial on
+infinitely many necklaces. If $w=u^k$ with $u$ primitive, the period of $[w]$
+divides that of $[u]$, and the two are equal for $w=u$; so (c) holds iff some $[w]$
+has a cycle whose length is not a power of two. We show that (d) holds iff (e)
+there are words $w_1,w_2$ with $[w_1]=[w_2]$ non-aperiodic that differ at some
+position $i\le\min(|w_1|,|w_2|)$. If (e) holds, $w_1$ and $w_2$ have distinct
+primitive roots, because two powers of one word are comparable in the prefix
+order; the proof of Corollary~\mref{cor:needs} then gives (d). Conversely, if (d)
+holds, two distinct primitive words $u,v$ have the same non-aperiodic image $x$,
+since $M(L)$ is finite. Let $p$ be the period of $x$ and choose $a\equiv1\pmod p$
+so large that $x^a=x^{\omega+1}$, which is not aperiodic, and
+$|u^a|,|v^a|\ge|u|+|v|$. If one of $u^a,v^a$ were a prefix of the other, the
+shorter one would have periods $|u|$ and $|v|$, so $u$ and $v$ would be powers of
+one word by Fine--Wilf and hence equal. So $u^a,v^a$ witness (e). Witnesses of (c)
+and (e) are guessed letter by letter; for (e) the two words are read in step up to
+a guessed differing position and then one after the other, keeping two
+transformations.
+\end{proof}
+
 \begin{proof}[Proof of Corollary~\mref{cor:transformers}]
 The first sentence combines Theorem~\mref{thm:logic} with the characterisation
 of strictly masked unique hard attention on nonempty token words without

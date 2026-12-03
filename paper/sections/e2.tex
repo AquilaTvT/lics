@@ -40,9 +40,9 @@ retains the tokens on either side of the longest periodic stretch and one copy
 of its period. The measured modulus is the least positive shift below half
 the window width for which the signatures agree at every overlapping length.
 
-\subparagraph*{Prediction.} Our theorems cover the merge stage. A normaliser,
-pre-tokenizer or added-token matcher is a further transducer in front of it, so we
-predict its effect separately. On a run of 600 copies we apply the
+\subparagraph*{Prediction.} A normaliser, pre-tokenizer or added-token matcher is
+a further transducer in front of the merge stage, and we predict its effect
+separately. On a run of 600 copies we apply the
 normaliser and pre-tokenizer to locate the interior chunk boundaries. A
 bounded cut contributes its own period in copies of the pattern, as with the
 three-digit rule. For an unbroken run inside a BPE chunk, write the mapped
@@ -50,10 +50,8 @@ pattern as $\sigma^k$ with $\sigma$ primitive. The
 prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking the
 necklace of $\sigma$ through the merge passes. Other branches use the
 period of greedy matching over added tokens or WordPiece continuation pieces,
-or, for Unigram, the span of a minimum-cost-per-character cycle. The last is a
-heuristic: the selected segmentation is a rational function that need not be
-subsequential, and even a unique cheapest cycle leaves the position of the other
-tokens to tie-breaking (Proposition~\sref{s:unigram}).
+or, for Unigram, the span of a minimum-cost-per-character cycle; this last rule
+ignores where ties place the remaining tokens (Proposition~\sref{s:unigram}).
 
 \subparagraph*{Order of the merges.} The creation-order check found no forward
 reference in \MonoListsClean{} of the \MonoListsAll{} Hugging Face lists.
@@ -80,3 +78,13 @@ WordPiece runs, \ProdNonMonoRows{} cases with out-of-order merges,
 Digit chunking produced modulus three for cl100k, o200k and OLMo-2. The
 whitespace added tokens of Pythia and Phi-2 gave moduli 9, 24 and 31.
 These sources matter even when the deployed system is described as using BPE.
+
+\subparagraph*{Complete spectra.} \Cref{alg:spectrum} also gives the whole
+spectrum of each of the \SpecTables{} BPE tables, pinned by file digest in the
+archive. The \SpecOrdered{} tables without forward references have between
+\SpecEntriesMin{} (\SpecEntriesMinName) and \SpecEntriesMax{}
+(\SpecEntriesMaxName) spectrum entries and between \SpecSelfMin{} and
+\SpecSelfMax{} live self-merges; cl100k has \SpecGptFourEntries. Every modulus is
+at most \SpecModSecond{} except in \SpecModTopName's table, which gives the space
+symbol \SpecModTop. Its added tokens match runs of up to 24 spaces before BPE
+sees them, which is why the measured period is 24.

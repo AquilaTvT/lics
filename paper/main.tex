@@ -83,8 +83,9 @@ length $N$. Inclusion between the classes of two schedules is pointwise
 divisibility of their spectra, and every finite spectrum is realised with the
 fewest possible self-merges. Conversely, a regular language is definable through
 a schedule exactly when the period of each primitive word in its syntactic monoid
-divides the modulus of that word; a language that some schedule exposes thus has
-a least spectrum, computable from its automaton. The ordering matters: moving one
+divides the modulus of that word. Each language that some schedule exposes thus
+has a least spectrum, and deciding definability through a given schedule or
+through some schedule is PSPACE-complete. The ordering matters: moving one
 rule to the end of a list without self-merges lets a priority-queue tokenizer
 recognise an $\mathrm{NC}^1$-complete language from its last token. On fifteen
 production tokenizers, predictions from the merge lists, vocabularies and
@@ -117,16 +118,14 @@ periodic inputs in deployed tokenizers and in two model experiments.
 The spectrum says exactly what a star-free recogniser can express through an
 ordered BPE schedule, and \cref{thm:needs} lets it be used in reverse: a
 regular language is exposed by exactly those schedules whose moduli are
-multiples of its periods. To expose the length of an
+multiples of its periods, and deciding this is PSPACE-complete. To expose the length of an
 $a$-run modulo four and the number of $ab$ copies in a run modulo eight, and
 nothing else, a schedule needs at least five self-merges, and five suffice. No finite choice of
 patterns gives the parity of arbitrary words over two letters, whereas greedy
 matching with all bigrams reads it off the final token.
 
 In deployed tokenizers all \ProdBPECounters{} nontrivial periods predicted by the
-spectrum were measured exactly, \ProdBPECountersConverted{} of them in the two
-converted merge lists, where the agreement is empirical. The periods that are not
-powers of two came from preprocessing (three-digit chunking, greedy whitespace
+spectrum were measured exactly. The periods that are not powers of two came from preprocessing (three-digit chunking, greedy whitespace
 tokens) and from WordPiece and Unigram segmentation. Two pretrained models, GPT-2
 small and Pythia-160m, encode a run length to a linear probe about as well as their
 tokens expose it.

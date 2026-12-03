@@ -18,10 +18,12 @@ prediction $M_S(\rho)/\gcd(M_S(\rho),k)$, for $\sigma$ conjugate to $\rho^k$, in
 $\sigma$ is longer than every token and the period is $1$.
 
 For \cref{thm:needs} we drew \EoneELanguages{} languages $\tk_T^{-1}(K)$, with
-$T$ a random schedule and $K$ a random star-free test on first, last or adjacent
-tokens, and \EoneEAutomata{} random automata with two to five states. We paired
-them with $T$, with the realisation of $m_L$, with that realisation after halving
-one modulus or adding one doubling, and with random schedules. Condition~(ii) was
+$T$ a random binary pair-rank schedule with fresh targets and $K$ a test on the
+first or last token, on an adjacent pair or on a repeated token, possibly combined
+with a second test, and \EoneEAutomata{} random automata with two to five states.
+We paired them with $T$, with the realisation of $m_L$, with that realisation after
+halving each nontrivial modulus in turn or adding one doubling, and with random
+schedules. Condition~(ii) was
 computed from the syntactic monoid of $L$ as in \cref{cor:needs}. Independently,
 $\tk_S(L)$ was built from the minimal transducer and its syntactic monoid tested
 for aperiodicity. The two agree on all \EoneEPairs{} pairs, \EoneETrue{} of them
@@ -33,7 +35,7 @@ For greedy longest match, every vocabulary over $\{a,b\}$ with both letters and 
 and 3 (\EoneDExhaustiveVocab{} vocabularies) has only the counters
 \EoneDExhaustiveGroups. Among \EoneDRandomVocab{} random vocabularies over two or
 three letters with up to fourteen additional tokens of length at most six, the counters found
-include the non-abelian groups \EoneDRandomNonabelian. The terminal-readout vocabulary of
-\cref{thm:universal} for $A_5$ ($\AfiveLetters$ letters, $\AfiveTokens$ tokens)
-acts on its five buffer states as a group of order $\AfiveOrder$, as computed from
-the transducer.
+include the non-abelian groups \EoneDRandomNonabelian. The permutation-tracing
+vocabulary of \cref{sec:greedy} for $A_5$ ($\AfiveLetters$ letters,
+$\AfiveTokens$ tokens) acts on its five buffer states as a group of order
+$\AfiveOrder$, as computed from the transducer.

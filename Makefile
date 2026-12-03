@@ -35,6 +35,7 @@ figures:
 	mkdir -p paper/generated supplement/generated
 	cp code/figures/out/* paper/generated/
 	cp code/figures/out/* supplement/generated/
+	cd code/figures && $(PDFLATEX) preview.tex
 
 pdf: figures
 	cd paper && $(PDFLATEX) main.tex

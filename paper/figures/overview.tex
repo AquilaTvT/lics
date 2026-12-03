@@ -1,0 +1,78 @@
+% Figure 1: (a) a run of eleven letters under two segmentation rules;
+% (b) the results of the paper around the spectrum of a merge schedule.
+% Blue: what an ordered schedule counts. Red: what lies outside it.
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,
+  rowlab/.style={anchor=east, text=tcInk, inner sep=0pt},
+  readout/.style={anchor=west, text=tcInk, inner sep=0pt},
+  tok/.style={tc token, fill=white},
+  tokB/.style={tc token, draw=tcBlue, fill=tcBluePale},
+  tokR/.style={tc token, draw=tcRed, fill=tcRedPale},
+  hub/.style={tc box, draw=tcBlue, fill=tcBluePale, line width=0.6pt,
+    text width=3.7cm, minimum height=1.0cm},
+  side/.style={tc box, text width=3.0cm, minimum height=1.0cm},
+  view/.style={tc box, text width=3.9cm, minimum height=0.98cm},
+  head/.style={font=\scriptsize, text=tcInkSoft},
+  edge/.style={font=\scriptsize, text=tcInkSoft, inner sep=1.5pt},
+  sub/.style={anchor=north, font=\footnotesize, text=tcInk}]
+
+% ---------------------------------------------------------------- (a)
+\begin{scope}[shift={(4.3,0)}]
+  \def\u{0.5}
+  \newcommand{\piece}[4]{% start, length, style, label
+    \draw[#3] ({(#1)*\u+0.035},-0.2) rectangle ({(#1+#2)*\u-0.035},0.2);
+    \node[font=\scriptsize\ttfamily] at ({(#1+#2/2)*\u},0) {#4};}
+  \node[rowlab] at (-0.25,0) {input $a^{11}$};
+  \foreach \i in {0,...,10} {\node[font=\scriptsize\ttfamily, text=tcInk] at ({(\i+0.5)*\u},0) {a};}
+  \begin{scope}[yshift=-0.6cm]
+    \node[rowlab] at (-0.25,0) {pass $(a,a)$};
+    \foreach \i in {0,2,...,8} {\piece{\i}{2}{tok}{aa}}
+    \piece{10}{1}{tokB}{a}
+    \node[readout] at ({11*\u+0.3},0) {$11=5\cdot 2+1$};
+  \end{scope}
+  \begin{scope}[yshift=-1.2cm]
+    \node[rowlab] at (-0.25,0) {pass $(aa,aa)$};
+    \foreach \i in {0,4} {\piece{\i}{4}{tok}{aaaa}}
+    \piece{8}{2}{tokB}{aa}
+    \piece{10}{1}{tokB}{a}
+    \node[readout] at ({11*\u+0.3},0) {$11=2\cdot 4+3$};
+  \end{scope}
+  \begin{scope}[yshift=-1.8cm]
+    \node[rowlab] at (-0.25,0) {greedy $\{a,aaa\}$};
+    \foreach \i in {0,3,6} {\piece{\i}{3}{tok}{aaa}}
+    \piece{9}{1}{tokR}{a}
+    \piece{10}{1}{tokR}{a}
+    \node[readout] at ({11*\u+0.3},0) {$11=3\cdot 3+2$};
+  \end{scope}
+  \node[sub] at ({5.5*\u},-2.25) {(a) One run, two segmentation rules};
+\end{scope}
+
+% ---------------------------------------------------------------- (b)
+\begin{scope}[shift={(0,-3.62)}]
+  \node[hub] (spec) at (7.0,0) {\textbf{spectrum} $\Spec(S)$\\[1pt]
+    {\scriptsize primitive $\rho$ with $M_S(\rho)=2^j>1$}};
+  \node[side] (S) at (1.75,0) {\textbf{merge schedule} $S$\\[1pt]{\scriptsize ordered merge passes}};
+  \node[side] (L) at (12.25,0) {\textbf{language} $L$\\[1pt]{\scriptsize regular, periods $m_L(\rho)$}};
+  \draw[tc arrow] ([yshift=5pt]S.east) -- node[edge, above] {Alg.~\ref{alg:spectrum}} ([yshift=5pt]spec.west);
+  \draw[tc arrow] ([yshift=-5pt]spec.west) -- node[edge, below] {Thm.~\ref{thm:realisation}} ([yshift=-5pt]S.east);
+  \draw[tc arrow] ([yshift=5pt]L.west) -- node[edge, above] {Cor.~\ref{cor:needs}} ([yshift=5pt]spec.east);
+  \draw[tc arrow] ([yshift=-5pt]spec.east) -- node[edge, below] {Thm.~\ref{thm:needs}} ([yshift=-5pt]L.west);
+  \node[view] (ctr) at (2.4,-1.72) {{\scriptsize\color{tcInkSoft}counters, Thm.~\ref{thm:structure}}\\[1pt]
+    one $\ZZ{M}$ per rotation of $\rho$};
+  \node[view] (lgc) at (7.0,-1.72) {{\scriptsize\color{tcInkSoft}logic, Thm.~\ref{thm:logic}}\\[1pt]
+    $\SF^{\tk_S}=\FO[{<},\RunPos_S]$};
+  \node[view] (eqs) at (11.6,-1.72) {{\scriptsize\color{tcInkSoft}equations, Thm.~\ref{thm:needs}}\\[1pt]
+    $u^{\omega+M_S(u)}=u^{\omega}$};
+  \draw[tcInkSoft, line width=0.45pt] (spec.south) -- (7.0,-0.92);
+  \draw[tcInkSoft, line width=0.45pt] (ctr.north) |- (7.0,-0.92) -| (eqs.north);
+  \draw[tcInkSoft, line width=0.45pt] (7.0,-0.92) -- (lgc.north);
+  \node[anchor=north, font=\scriptsize, text=tcInk] at (7.0,-2.32) {comparison,
+    Cor.~\ref{cor:comparison}:\enspace $\SF^{\tk_S}\subseteq\SF^{\tk_T}$ iff
+    $M_S(\rho)$ divides $M_T(\rho)$ for every primitive $\rho$};
+  \node[tc box, draw=tcRed, densely dashed, fill=tcRedPale!45, text width=12.9cm,
+    anchor=north, inner sep=2.5pt] (out) at (7.0,-2.82) {\scriptsize Outside ordered
+    schedules (greedy longest match, Thm.~\ref{thm:universal}; one forward reference in
+    a merge list, Prop.~\ref{prop:priority}), every finite monoid divides the syntactic
+    monoid of a last-token test.};
+  \node[sub] at ([yshift=-5pt]out.south) {(b) The spectrum and what it determines};
+\end{scope}
+\end{tikzpicture}

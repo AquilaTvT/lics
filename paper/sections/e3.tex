@@ -1,3 +1,15 @@
+\begin{figure}[tb]
+\centering
+\input{generated/fig_readout}
+\caption{Accuracy on runs longer than any seen in training, against the residue-only
+reference $\gcd(m,M)/m$; the dashed line is equality. (a)~Linear probes of two
+pretrained models at layer \ProbeLayer, for 5 patterns and 12 moduli each. (b)~Two-layer
+networks trained on lengths 1--96 and tested on 97--384 with three seeds, for run
+residues and for the parity of random binary words. Points with equal reference are
+shifted slightly apart.}
+\label{fig:readout}
+\end{figure}
+
 We probe GPT-2 small~\cite{radford2019gpt2} and
 Pythia-160m~\cite{biderman2023pythia}, which have different whitespace rules.
 Each input is a random sentence followed by \tok{\ x} and $\rho^n$. For each
@@ -12,8 +24,10 @@ $\gcd(m,M)/m$ when $n$ is uniform over a full period. This is our reference. The
 test interval does not cover whole periods and the model also sees token
 positions, so deviations in either direction are possible.
 
-At layer \ProbeLayer{} the mean absolute deviation from the reference is
-\ProbeMAE{} over 120 model--pattern--modulus combinations (\cref{fig:probe}),
+We report the middle layer, \ProbeLayer; every layer from 1 to 12 gives a mean
+absolute deviation from the reference between \ProbeLayerMAEMin{} and
+\ProbeLayerMAEMax. At layer \ProbeLayer{} it is
+\ProbeMAE{} over 120 model--pattern--modulus combinations (\cref{fig:readout}(a)),
 and the \ProbeExposedCount{} combinations with $m\mid M$ are read with mean accuracy
 \ProbeExposedMean. The two models differ where their tokenizers differ: on the
 \ProbeSameRefCount{} pattern--modulus pairs for which both tokenizers give the same
@@ -24,15 +38,4 @@ near chance (\ProbeGptSpaceThree); Pythia, whose whitespace tokens give $M=24$,
 reaches \ProbePythiaSpaceThree. A probe that sees only the identities of the last
 eight tokens differs from the hidden-state probe by \ProbeTokGap{} on average:
 to a linear probe, what these models know about a run length is what their last
-few tokens say.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{generated/fig_probe.pdf}
-\caption{Accuracy of the layer-\ProbeLayer{} probe on unseen run lengths.
-Each row names the repeated pattern and gives its tokenizer period $M$ in
-parentheses. Columns give the target modulus $m$. Bold entries have $m\mid M$.
-Shading gives the signed difference between the cell accuracy and the
-residue-only reference $\gcd(m,M)/m$. The appendix shows all thirteen layers.}
-\label{fig:probe}
-\end{figure}
+few tokens say. The appendix lists every accuracy and all thirteen layers.

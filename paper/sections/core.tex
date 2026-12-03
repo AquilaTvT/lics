@@ -69,7 +69,8 @@ $\tk^{-1}(\spell^{-1}(K))=K$ because $\spell\circ\tk$ is the identity.
 \end{proof}
 
 \begin{definition}
-$\tk$ is \emph{sequential} if it is computed by a subsequential transducer. Let
+$\tk$ is \emph{sequential} if it is computed by a subsequential transducer (all
+our transducers have final outputs, so we drop the prefix). Let
 $\Tm_{\tk}$ be the transition monoid of its minimal transducer. The \emph{counters} of
 $\tk$ are the non-trivial maximal subgroups of $\Tm_{\tk}$; $\tk$ is
 \emph{counter-free} if $\Tm_{\tk}$ is aperiodic. For a word $w$, $[w]\in\Tm_{\tk}$
@@ -181,8 +182,9 @@ The state is the pending token: on input $y$ from state $p$, the transducer outp
 $t_i$ and goes to $\bot$ if $(p,y)\in P_i$; otherwise it outputs $p$ (if $p\ne\bot$)
 and goes to $y$ if $y$ is a left member and to $\bot$ else (outputting $y$). Every
 letter $y$ maps all states into $\{\bot,y\}$. A group of transformations acts
-faithfully by permutations on the image $I$ of its identity, which therefore has
-at most two points. If $g=[y_1\cdots y_r]$ is not the identity, then $g$ maps all
+faithfully by permutations on the image $I$ of its identity. If the group is
+nontrivial, its identity is a power of another element and hence the image of a
+nonempty word, so $I$ has at most two points. If $g=[y_1\cdots y_r]$ is not the identity, then $g$ maps all
 states into $\{\bot,y_r\}$ and $I$ onto $I$, so $I=\{\bot,s\}$ with $s=y_r$, and $g$
 swaps $\bot$ and $s$. Tracking the two points shows
 $(s,y_1),(y_1,y_2),\dots,(y_{r-1},y_r)\in P_i$ with $r$ odd. All these pairs spell $t_i$, so consecutive tokens have
@@ -230,7 +232,7 @@ $\gamma_i$ spells $(\rho')^{e_i}$ for a conjugate $\rho'$ of $\rho$, are proved
 together with \cref{lem:stability} by induction on $i$
 (Lemma~\sref{s:stability}). A live step for $\rho$ needs a self-merge $(x,x)$
 with $\spell(x)$ a power of a rotation of $\rho$, so $|\rho|$ is at most the largest
-token length. In the example of \cref{fig:teaser},
+token length. In the example of \cref{fig:overview}(a),
 $\Spec=\{(\tok{a},4)\}$.
 
 \begin{example}\label{ex:spectrum}
@@ -285,7 +287,7 @@ have length at most $c$ and depend on $n$ only through $n\bmod e_i(\rho)$.
 any $w$, the characters of a factor $\rho^n$ of $w$ at distance more than $D$
 from both ends of the factor are covered by whole copies of a rotation of
 $\gamma_i(\rho)$.
-\item[(S4)] When $i<k$, every maximal chain of overlapping $P_{i+1}$-pairs in
+\item[(S3)] When $i<k$, every maximal chain of overlapping $P_{i+1}$-pairs in
 $\tk_{\le i}(w)$, for any $w$, has length at most a constant or is a run $y^m$ of
 one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{enumerate}
@@ -306,8 +308,8 @@ independent of the surrounding words (Lemma~\sref{s:stability}).
 Let $S$ be a merge schedule with largest token length $\ell$.
 \begin{enumerate}
 \item[(a)] If $w\in\Sig^+$ and $\prim(w)$ is not conjugate to a pattern of $\Spec(S)$ (in particular if
-$|\prim(w)|>\ell$), then $w$ acts aperiodically: $[w]^{N}=[w]^{N+1}$ in $\Tm_{\tk_S}$
-for large $N$.
+$|\prim(w)|>\ell$), then $w$ acts aperiodically: $[w]^{n}=[w]^{n+1}$ in $\Tm_{\tk_S}$
+for large $n$.
 \item[(b)] For each primitive word $u$ with $M_S(u)>1$, the eventual powers of
 $[u]$ form a maximal subgroup of order $M_S(u)$. This correspondence is a bijection
 onto the counters. Thus $(\rho,M)\in\Spec(S)$ contributes $|\rho|$ cyclic groups
@@ -336,7 +338,7 @@ $G$. Its period is exactly $M_S(u)$: by \cref{thm:logic}, a star-free token test
 recognises $(u^{M_S(u)})^*$, which distinguishes that many phases on $u^*$.
 The proof of \cref{thm:logic} uses only stability. The same argument gives (c).
 
-For (d), a live self-pair occurs on a finite run by stability. Conversely a
+For (d), a live self-merge occurs on a finite run by stability. Conversely a
 retained $(x,x)$ tiles every power of $\spell(x)$ before its pass by
 Lemma~\sref{s:tile}. Stability then gives the steady state $[x]$ for
 $\prim(\spell(x))$. For a fixed necklace $\rho$, the retained self-operands
@@ -351,13 +353,13 @@ giving the stated bound (appendix).
 For a particular pattern one can instead trace its token necklace as in \cref{tab:necklace}.
 
 \begin{algorithm}[t]
-\caption{Spectrum from reachable self-pairs}\label{alg:spectrum}
+\caption{Spectrum from reachable self-merges}\label{alg:spectrum}
 \begin{algorithmic}[1]
-\State $D\gets$ empty pair-rank schedule; initialise $M$ with default value $1$
+\State $S'\gets$ empty pair-rank schedule; initialise $M$ with default value $1$
 \For{$i=1,\ldots,k$}
-\State $U\gets\tk_D(\spell(t_i))$
+\State $U\gets\tk_{S'}(\spell(t_i))$
 \If{$U=[u,v]$ and $(u,v)\in P_i$}
-\State Append the single pair $(u,v)\to t_i$ to $D$
+\State Append the single pair $(u,v)\to t_i$ to $S'$
 \If{$u=v$}
 \State $\rho\gets$ least rotation of $\prim(\spell(u))$; $M(\rho)\gets2M(\rho)$
 \EndIf
@@ -451,7 +453,7 @@ same spelling would already parse in isolation as one token
 only $\rho$, and its final token has length $|\rho|M(\rho)$. Each shortening
 pass costs at least one of the initial at most $|\rho|$ token positions.
 Conversely, any schedule must double $j_\rho$ times on $\rho$ and contain the
-final steady token of this length. Each pass has at most one self-pair because
+final steady token of this length. Each pass has at most one self-merge because
 its target has a unique split into equal halves.
 \end{proof}
 
@@ -500,10 +502,16 @@ For the empty schedule, (ii) is Sch\"utzenberger's equation
 $x^{\omega+1}=x^\omega$, tested on images of primitive words. A schedule relaxes
 the exponent to $M_S(u)$ exactly at the patterns it counts. In the language of
 profinite equations~\cite{gehrke2008duality}, $\SF^{\tk_S}$ is defined by the
-equations $u^{\omega+M_S(u)}=u^\omega$ for primitive words $u$.
+equations $u^{\omega+M_S(u)}=u^\omega$ for primitive words $u$. These are equations
+between profinite words, not identities: the class is closed under Boolean
+operations and quotients but not under inverse morphisms, since the morphism
+sending $a$ and $b$ to $a$ pulls $(aa)^*$ back to the words of even length.
 
 \begin{proof}[Proof sketch]
-Since $\tk_S$ is injective, $L=\tk_S^{-1}(\tk_S(L))$, so (iii) implies (i).
+The equivalence of (i) and (iii) needs only \cref{lem:canonical}: if
+$L=\tk_S^{-1}(K)$, then $\tk_S(L)=K\cap\tk_S(\Sig^*)$, and conversely
+$L=\tk_S^{-1}(\tk_S(L))$ because $\tk_S$ is injective. The content of the theorem
+is that the periods in (ii) decide both.
 For (i)$\Rightarrow$(ii), let $L=\tk_S^{-1}(K)$ with $K$ star-free. As in the
 proof of \cref{thm:transfer}, $M(L)$ is a quotient of a submonoid of
 $N\wr\Tm_{\tk_S}$ with $N$ aperiodic. There the image of $u$ has the same period
@@ -529,10 +537,9 @@ A regular language $L$ lies in the shadow of some merge schedule iff every
 $m_L(\rho)$ is a power of two and only finitely many are greater than one. These
 necklaces then have length less than $|M(L)|$, and the schedule of
 \cref{thm:realisation} for $m_L$ has the least shadow containing $L$ and the
-fewest self-merges. Given a finite automaton for $L$, one can compute $m_L$ in
-time polynomial in $|M(L)|$ and $|\Sig|$, which may be exponential in the size of
-the automaton, and decide, for a given $S$ or for some $S$, whether
-$L\in\SF^{\tk_S}$.
+fewest self-merges. Given a deterministic automaton with $s$ states for $L$,
+one can compute $m_L$ in time polynomial in $s$, $|M(L)|$ and $|\Sig|$, and
+decide, for a given $S$ or for some $S$, whether $L\in\SF^{\tk_S}$.
 \end{corollary}
 \begin{proof}
 The first claim combines \cref{thm:needs} with \cref{thm:realisation}, and
@@ -546,7 +553,11 @@ product of the Cayley graph of $M(L)$ with a cycle of length $|u_x|$. If the
 test fails for some $x$, then $m_L$ is nontrivial on infinitely many necklaces.
 \end{proof}
 
-Decidability alone does not need the structure of BPE. A tokenizer is injective,
+The monoid $M(L)$ can be exponentially larger than the automaton, and some such
+cost is unavoidable: for the empty schedule the question is whether $L$ is
+star-free, which is PSPACE-complete for deterministic
+automata~\cite{cho1991aperiodicity}. Decidability alone does not need the
+structure of BPE. A tokenizer is injective,
 so for any tokenizer $\tk$ computed by a finite transducer, $L\in\SF^{\tk}$ iff
 some star-free language contains $\tk(L)$ and avoids
 $\tk(\Sig^*)\setminus\tk(L)$. Both sets are regular, and this separation
@@ -633,11 +644,11 @@ separate group elements; see also~\cite{barrington1992regular}.
 For the machine check in \cref{sec:exhaustive}, we encode the state directly in
 the greedy buffer. Distinguish the positions within a block by their letters.
 Choose a faithful transitive action of $G$ (for instance its regular action) on $\{1,\dots,n\}$ and fix generators
-$\sigma_g$, one fresh letter $g$ for each. Let $T=t_1\cdots t_n$ be $n$ further
+$\sigma_g$, one fresh letter $g$ for each. Let $Y=t_1\cdots t_n$ be $n$ further
 letters and put in $V$ every letter and, for each $g$ and $j$, the token
 \[X_{j,g}=t_{n-j+1}\cdots t_n\; g\; t_1\cdots t_{n-\sigma_g(j)}.\]
 Call $s_j=t_{n-j+1}\cdots t_n$ (pending buffer) state $j$. From state $j$, reading the
-block $gT$, the buffer grows to $X_{j,g}$, which no token extends; on the next letter
+block $gY$, the buffer grows to $X_{j,g}$, which no token extends; on the next letter
 $X_{j,g}$ is emitted and the buffer restarts at $t_{n-\sigma_g(j)+1}$, ending the
 block in state $\sigma_g(j)$. A prepended block initialises $s_n$; subsequent blocks act as the generators.
 The star-free test for an $X$-token followed by exactly one letter at the end
@@ -652,8 +663,9 @@ By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]\subseteq\mathrm{AC}^0[
 every ordered merge schedule, and $\mathrm{NC}^1$-complete languages are not in
 $\mathrm{AC}^0[2]$~\cite{razborov1987,smolensky1987}. So the separation between the
 two algorithms is unconditional. Greedy matching also counts globally: with every
-bigram in the vocabulary the last token reveals $|w|\bmod 2$, which no BPE schedule on an alphabet of at least two letters
-can supply to a star-free recogniser (\cref{cor:transformers}). Non-abelian counters are not an artefact of the
+bigram in the vocabulary the last token reveals $|w|\bmod 2$
+(Proposition~\sref{s:parity}), which no BPE schedule on an alphabet of at least two
+letters can supply to a star-free recogniser (\cref{cor:transformers}). Non-abelian counters are not an artefact of the
 construction: a random search over vocabularies on two or three letters with at most
 fourteen additional tokens finds \EoneDRandomNonabelian{} (\cref{sec:exhaustive}).
 
@@ -669,12 +681,12 @@ unequal operands, with just one operand occurrence referring to a later rule.
 \end{proposition}
 \begin{proof}
 Take Pin's complete prefix code $C$ for the given monoid, as in the first part of
-\cref{thm:universal}. Form $D$ by
-adjoining $p\#$ for every proper prefix $p$ of a codeword, including the
-empty prefix.
+\cref{thm:universal}. Form $C_\#$ by
+adjoining to $C$ the words $p\#$ for every proper prefix $p$ of a codeword,
+including the empty prefix.
 Choose distinct binary strings $b(z)$ of one positive length for the source
 symbols and the marker. Encode each $z$ by $h(z)=011\,b(z)$.
-In the prefix tree of $h(D)$, introduce the rule $(P,c)\to Pc$ for each
+In the prefix tree of $h(C_\#)$, introduce the rule $(P,c)\to Pc$ for each
 edge out of a prefix $P$ of length at least two, in increasing order of
 depth. Put the rule $(0,1)\to 01$ last. On $h(w\#)$ this rule starts the
 first codeword. Its token grows along the tree with priority over every

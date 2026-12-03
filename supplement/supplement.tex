@@ -7,7 +7,12 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
+\usepackage{placeins}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\captionsetup[table]{position=top}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype,cleveref}
@@ -41,6 +46,7 @@
 \newcommand{\sref}[1]{\ref{#1}}
 \newcommand{\tok}[1]{\texttt{#1}}
 \input{generated/numbers.tex}
+\input{generated/figstyle}
 
 \externaldocument[main-]{../paper/main}
 

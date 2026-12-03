@@ -10,6 +10,29 @@ characters, three whitespace characters and ten short strings including
 \tok{ha}, \tok{01} and \tok{..}. The strings exercise rotations and powers
 beyond single-character runs.
 
+\begin{table}[t]
+\centering
+\caption{Signature periods $p$ measured on 107 patterns per tokenizer. Matched counts
+the patterns on which prediction and measurement agree; the next two columns count the
+patterns with $p>1$ and give the largest period. The last column lists the periods that
+are not powers of two, with the source the predictor assigns to them.}
+\label{tab:production}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\input{generated/tab_production.tex}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\input{generated/fig_production}
+\caption{Measured periods on 13 of the 107 patterns (\texttt{sp} and \texttt{nl} are space and
+newline). Blue cells are powers of two, darker for longer periods. Red cells are other
+periods; they come from preprocessing, such as cl100k's three-digit chunks and Pythia's
+added space tokens, or from WordPiece and Unigram segmentation. Every entry agrees with
+its prediction.}
+\label{fig:production}
+\end{figure}
+
 \subparagraph*{Measured modulus.} We encode $\tok{x}\rho^n\tok{x}$ for
 $1300\le n<2000$. For BERT we lift the 100-character word limit and use
 $200\le n<500$ to measure the underlying WordPiece algorithm. Each signature
@@ -17,16 +40,20 @@ retains the tokens on either side of the longest periodic stretch and one copy
 of its period. The measured modulus is the least positive shift below half
 the window width for which the signatures agree at every overlapping length.
 
-\subparagraph*{Prediction.} On a separate run of 600 copies we apply the
+\subparagraph*{Prediction.} Our theorems cover the merge stage. A normaliser,
+pre-tokenizer or added-token matcher is a further transducer in front of it, so we
+predict its effect separately. On a run of 600 copies we apply the
 normaliser and pre-tokenizer to locate the interior chunk boundaries. A
 bounded cut contributes its own period in copies of the pattern, as with the
 three-digit rule. For an unbroken run inside a BPE chunk, write the mapped
-pattern as a $k$th power of a primitive word conjugate to $\sigma$. The
-prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking this
-necklace through the merge passes. Other branches use the
+pattern as $\sigma^k$ with $\sigma$ primitive. The
+prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking the
+necklace of $\sigma$ through the merge passes. Other branches use the
 period of greedy matching over added tokens or WordPiece continuation pieces,
-or the span of a minimum-cost-per-character cycle for Unigram; the cycle fixes
-the period but not where ties are placed (Proposition~\sref{s:unigram}).
+or, for Unigram, the span of a minimum-cost-per-character cycle. The last is a
+heuristic: the selected segmentation is a rational function that need not be
+subsequential, and even a unique cheapest cycle leaves the position of the other
+tokens to tie-breaking (Proposition~\sref{s:unigram}).
 
 \subparagraph*{Order of the merges.} The creation-order check found no forward
 reference in \MonoListsClean{} of the \MonoListsAll{} Hugging Face lists.
@@ -43,36 +70,13 @@ empirical.
 
 \subparagraph*{Results.} The final predictions agree with the measured moduli
 on \ProdAgree{} of \ProdPairs{} tokenizer--pattern pairs
-(\cref{tab:production,fig:production}). Of \ProdBPEPairs{} spectrum predictions,
-\ProdBPECounters{} had modulus greater than one, all powers of two. The largest
-was \ProdMaxBPE{}, for Pythia's hyphens. The remaining \ProdOtherPairs{} predictions comprised \ProdUnigramPairs{}
+(\cref{tab:production,fig:production}). Of the \ProdBPEPairs{} spectrum
+predictions, \ProdBPECounters{} are periods greater than one, all of them powers of
+two and all measured as predicted; \ProdBPECountersConverted{} of these lie in the
+two converted lists. The largest was \ProdMaxBPE{}, for Pythia's hyphens. The remaining \ProdOtherPairs{} predictions comprised \ProdUnigramPairs{}
 Unigram cycles, \ProdChunkPairs{} chunk-boundary periods, \ProdWordpiecePairs{}
 WordPiece runs, \ProdNonMonoRows{} cases with out-of-order merges,
 \ProdRemovedPairs{} removed runs and \ProdAddedPairs{} added-token cases.
 Digit chunking produced modulus three for cl100k, o200k and OLMo-2. The
 whitespace added tokens of Pythia and Phi-2 gave moduli 9, 24 and 31.
 These sources matter even when the deployed system is described as using BPE.
-
-\begin{table}[t]
-\centering
-\caption{Signature periods $p$ measured on 107 patterns per tokenizer.
-Matched/tested counts the pairs for which the predictor and measurement agree.
-The next two columns count patterns with $p>1$ and give the largest observed period.
-The last column lists periods that are not powers of two and the source
-assigned to them by the predictor.}
-\label{tab:production}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\input{generated/tab_production.tex}
-\end{table}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{generated/fig_production.pdf}
-\caption{Measured signature periods on 13 of the 107 patterns. The columns include
-whitespace (sp and nl denote space and newline), letters, a digit,
-punctuation and two-letter words. The row labels identify the tokenizer's
-segmentation algorithm. A period can also arise before segmentation, as
-with cl100k's three-digit chunks or Pythia's added space token.}
-\label{fig:production}
-\end{figure}

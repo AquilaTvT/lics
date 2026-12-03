@@ -1,0 +1,35 @@
+% Typesets every generated figure and table of the paper and the supplement, one
+% per page, in the fonts of the paper (Latin Modern), straight from figures/out/.
+%   python figures/make_figures.py && cd figures && pdflatex preview.tex
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,graphicx,xcolor}
+\usepackage{tikz,pgfplots}
+\input{out/figstyle}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\newcommand{\entry}[2]{\section*{#1}\noindent{\small\texttt{figures/out/#2}}\par\bigskip}
+\begin{document}
+\entry{Production periods (paper, Figure 2)}{fig\_production.tex}
+\begin{center}\input{out/fig_production}\end{center}
+\clearpage
+\entry{Readout against the residue-only reference (paper, Figure 3)}{fig\_readout.tex}
+\begin{center}\input{out/fig_readout}\end{center}
+\clearpage
+\entry{Probe deviation by layer (supplement)}{fig\_probe\_layers.tex}
+\begin{center}\input{out/fig_probe_layers}\end{center}
+\clearpage
+\entry{Production summary (paper, Table 2)}{tab\_production.tex}
+\begin{center}\footnotesize\setlength{\tabcolsep}{5pt}\input{out/tab_production}\end{center}
+\clearpage
+\entry{Probe accuracies (supplement)}{tab\_probe.tex}
+\input{out/tab_probe}
+\clearpage
+\entry{Training runs (supplement)}{tab\_train.tex}
+\input{out/tab_train}
+\clearpage
+\entry{All production moduli (supplement)}{tab\_production\_full.tex}
+{\footnotesize\setlength{\tabcolsep}{2.4pt}\input{out/tab_production_full}}
+\end{document}

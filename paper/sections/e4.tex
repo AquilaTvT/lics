@@ -1,19 +1,7 @@
 We trained a two-layer causal transformer from scratch with each segmentation
 rule, keeping width (64), clipped relative position bias (16), training budget
 and length ranges fixed. Each fit used one of three seeds. Training lengths
-were 1--96 and extrapolation lengths 97--384 (\cref{fig:train}).
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{generated/fig_train.pdf}
-\caption{Accuracy at test lengths 97--384 after training at lengths 1--96.
-Circles show individual seeds, diamonds their mean, and horizontal marks the
-reference. In (a) the target is $n\bmod m$ and the reference is $\gcd(m,M)/m$.
-In (b) the inputs are random binary words. For characters and BPE the mark at
-$1/2$ gives chance accuracy on the balanced parity task. For greedy bigram
-matching (gr.) the final token determines parity.}
-\label{fig:train}
-\end{figure}
+were 1--96 and extrapolation lengths 97--384 (\cref{fig:readout}(b)).
 
 On $\tok{x}\tok{a}^n$, five heads predict $n\bmod m$ for
 $m\in\{2,3,4,6,8\}$. Mean extrapolation accuracy for the three exposed

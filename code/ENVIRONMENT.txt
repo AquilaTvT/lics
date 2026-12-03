@@ -8,5 +8,5 @@ transformers 5.25.0
 huggingface_hub 2.5.0
 torch 2.15.0+cpu
 sklearn 1.9.1
-matplotlib 3.11.2
 pytest 9.1.1
+figures: TeX Live 2023, pdfTeX 1.40.25, PGF/TikZ 3.1.10, pgfplots 1.18.1

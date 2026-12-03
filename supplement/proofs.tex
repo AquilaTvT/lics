@@ -119,7 +119,7 @@ it initially. If $u,v$ occur consecutively in the current output, the lemma
 gives the two-token parse $[u,v]$ on $\spell(u)\spell(v)$. The invariant
 excludes this spelling from the vocabulary. Appending the single rule
 $(u,v)$ gives the new spelling its singleton parse and preserves every old
-singleton parse. This applies to the unequal pairs and to each self-pair:
+singleton parse. This applies to the unequal pairs and to each self-merge:
 stability supplies two consecutive copies even for a pair crossing the chosen
 origin of the periodic token necklace.
 
@@ -183,11 +183,11 @@ rotation of $\gamma_i$ and $m_n=(n-d_{n\bmod e_i})/e_i$ for integers $d_r$.
 of both contexts: inside any factor $\rho^n$, deleting a prefix and suffix of at
 most $D_i(\rho)$ characters leaves a (possibly empty) concatenation of whole
 copies of a rotation of $\gamma_i$ in the actual tokenization.
-\item[(S3)] When $i<k$, every cyclic adjacency of the token necklace $\gamma_i$ is a
+\item[(E)] When $i<k$, every cyclic adjacency of the token necklace $\gamma_i$ is a
 pair of $P_{i+1}$ only if $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
 in all other cases overlap chains of step $i+1$ in $\gamma_i^{\Z}$ have length at
 most $|\gamma_i|$.
-\item[(S4)] When $i<k$, there is a constant $C_i$ such that every overlap chain of step $i+1$ in
+\item[(S3)] When $i<k$, there is a constant $C_i$ such that every overlap chain of step $i+1$ in
 $\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $y^m$
 of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{enumerate}
@@ -195,9 +195,9 @@ of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \begin{proof}
 These statements and the soundness of Definition~\mref{def:spectrum} are proved
 together by induction on $i$. The cut used in the definition at step $i$ exists
-by (S3) for $i-1$, and the result does not depend on it, since the scan restarts
-at every adjacency outside $P_i$. (S1) for $i$ uses (S3) for $i-1$, and (S3),
-(S4) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can
+by (E) for $i-1$, and the result does not depend on it, since the scan restarts
+at every adjacency outside $P_i$. (S1) for $i$ uses (E) for $i-1$, and (E),
+(S3) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can
 be absorbed into the central block. For fixed contexts the number absorbed on the
 left is fixed, and the number on the right depends only on the residue.
 
@@ -224,7 +224,7 @@ e_i$, so $B'_{n\bmod e_i}=y^{m\bmod 2}B''_r$, and the new exponent
 $\lfloor m_n/2\rfloor$ is affine in $n$ with slope $1/e_i$ on each residue class.
 
 \emph{Non-live step.} If $\gamma=[y]$ with $(y,y)\notin P_i$, the run is untouched
-and only the boundaries change. Otherwise $|\gamma|\ge 2$ and by (S3) for $i-1$ all
+and only the boundaries change. Otherwise $|\gamma|\ge 2$ and by (E) for $i-1$ all
 chains inside $\gamma^{\Z}$ have length $\le|\gamma|$, start at the same offsets in
 every period, and are therefore rewritten identically in every period. A chain that
 meets $A$ or $B_r$ has length at most $|A|+|\gamma|+1$ or $|B_r|+|\gamma|+1$, so the
@@ -243,14 +243,14 @@ discarded at each end are at most two old spelled periods. A factor too short
 to contain a complete interior can be covered by the two enlarged boundary
 windows. This proves (U) inductively.
 
-(S3) By (S2), every cyclic adjacency of $\gamma_i$ appears after pass $i$
+(E) By (S2), every cyclic adjacency of $\gamma_i$ appears after pass $i$
 on some finite input. By Lemma~\mref{lem:normal}, at most one pair from
 $P_{i+1}$ can occur there. If a chain covers all cyclic adjacencies, these
 are therefore repetitions of the same pair. Consecutive pairs share a
 token, so the token necklace consists entirely of copies of one token $y$.
 Its primitive token period is then $[y]$ with $(y,y)\in P_{i+1}$.
 
-(S4) On any input all eligible pairs again have the same two labels.
+(S3) On any input all eligible pairs again have the same two labels.
 If the operands differ, no two eligible pairs can overlap. Otherwise each
 chain is a run of a token $y$. Write $\spell(y)=\sigma^a$ with $\sigma$
 primitive. By Lemmas~\ref{s:factor} and~\ref{s:tile}, the existence of the
@@ -364,7 +364,7 @@ initial adjacencies and at most $m-1$ merges require $O(m)$ dictionary and
 heap operations in total. Their cost is $O(m\log(2+N))$. Check membership
 of the resulting pair in the current split list by scanning the list once.
 
-For each retained self-pair, a linear-time prefix-function scan~\cite{knuth1977matching}
+For each retained self-merge, a linear-time prefix-function scan~\cite{knuth1977matching}
 gives the shortest period of its operand. When the period divides the operand
 length, the first period spells its primitive root. Otherwise the operand is
 primitive. The least rotation of the root is computable in linear
@@ -399,7 +399,7 @@ $\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[{<},\RunPos_S]$
 $i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. At step $i$, a newly merged $t_i$
 starts at the left member of an eligible pair at an even offset from the beginning
 of its overlap chain. A token outside the selected pairs keeps its old label,
-which may itself be $t_i$ when the target spelling is reused. By (S4) every chain has length $\le C_{i-1}$ or is a run of a token
+which may itself be $t_i$ when the target spelling is reused. By (S3) every chain has length $\le C_{i-1}$ or is a run of a token
 $x$ with step $i$ live for $\rho=\prim(\spell(x))$. Bounded chains and their starts
 are definable from $\mathrm{Start}^{(i-1)}$ by formulas looking at most
 $C_{i-1}\ell$ positions away. For a run, let $r(p)$ be the first position of the
@@ -485,27 +485,29 @@ $q\cdot u^{n+M_S(u)}=q\cdot u^n$ for large $n$, so the period of $[u]$ divides
 $M_S(u)$.
 
 \emph{(ii)$\Rightarrow$(iii).} A token word lies in $\tk_S(L)$ iff it is canonical
-and its spelling lies in $L$. Let $D$ be the automaton for the image described
-above, and let $B$ have the states $(q,x)$ with $q$ a state of $D$ other than the
-sink and $x\in M(L)$, plus one sink $\bot$. A token $t$ sends $(q,x)$ to
-$(q\cdot t,\,x\,\eta_L(\spell(t)))$, or to $\bot$ if $q\cdot t$ is the sink of $D$.
-With the accepting states $(q,x)$, $x\in\eta_L(L)$, the automaton $B$ recognises
-$\tk_S(L)$. We show that its transition monoid is aperiodic.
+and its spelling lies in $L$. Let $\mathcal A$ be the automaton for the image
+described above, and let $\mathcal B$ have the states $(q,x)$ with $q$ a state of
+$\mathcal A$ other than the sink and $x\in M(L)$, plus one sink $\bot$. A token $t$
+sends $(q,x)$ to $(q\cdot t,\,x\,\eta_L(\spell(t)))$, or to $\bot$ if $q\cdot t$ is
+the sink of $\mathcal A$. With the accepting states $(q,x)$, $x\in\eta_L(L)$, the
+automaton $\mathcal B$ recognises $\tk_S(L)$. We show that its transition monoid is
+aperiodic.
 
 Let $v$ be a nonempty token word and $w=\spell(v)$. If $\eta_L(w)$ is
 aperiodic, both components are eventually constant along $v^n$. Otherwise write
 $w=u^j$ with $u$ primitive. As $\eta_L(w)=\eta_L(u)^j$ is not aperiodic,
-$m_L(u)\nmid j$, so $M:=M_S(u)$ does not divide $j$ by (ii), and $M\ge2$.
+$m_L(u)\nmid j$, so $d:=M_S(u)$ does not divide $j$ by (ii), and $d\ge2$.
 Suppose $q\cdot v^2$ is not the sink for some state $q$. Then all tokens of $v$
 and all bigrams of $v^2$ are canonical, so every $v^n$ is canonical by
 Lemma~\ref{s:canonical} and $v^n=\tk_S(u^{jn})$. By (S1) and (S2) of
 Lemma~\ref{s:stability} with empty contexts,
-$\tk_S(u^N)=A\,X^{m_N}B_{N\bmod M}$ with $|A|,|B_r|\le c$, where $X$ is a single
-token spelling a conjugate of $u^{M}$ and $m_N\to\infty$. Take $n$ with
+$\tk_S(u^r)=A\,X^{m_r}B_{r\bmod d}$ with $|A|,|B_s|\le c$, where $X$ is a single
+token spelling a conjugate of $u^{d}$ and $m_r\to\infty$. Take $n$ with
 $|v^n|\ge|v|+2c$. A whole period of the periodic token word $v^n$ lies inside
-the block $X^{m_{jn}}$, so every token of $v$ is $X$ and $j|u|=|w|=|v|\,M|u|$.
-This contradicts $M\nmid j$. Hence $v^2$ sends every state of $B$ to $\bot$, and
-$[v]^2=[v]^3$. The transition monoid of $B$ is aperiodic, so $\tk_S(L)$ is
+the block $X^{m_{jn}}$, so every token of $v$ is $X$ and $j|u|=|w|=|v|\,d|u|$.
+This contradicts $d\nmid j$. Hence $v^2$ sends every state of $\mathcal B$ to
+$\bot$, and $[v]^2=[v]^3$. The transition monoid of $\mathcal B$ is aperiodic, so
+$\tk_S(L)$ is
 star-free~\cite{schutzenberger1965}.
 \end{proof}
 
@@ -617,7 +619,7 @@ at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cu
 For a given finite monoid choose a finite complete prefix code $C\subseteq A^+$
 as in~\cite[Theorem~1.1 and Corollary~1.5]{pin1978code}; Theorem~1.1 there states
 that the code can be chosen complete. The prefix code
-$D$ from the main proof parses $w\#$, $w\in A^*$, into the complete
+$C_\#$ from the main proof parses $w\#$, $w\in A^*$, into the complete
 $C$-codewords of $w$ followed by $p\#$, where $p$ is its residual proper
 prefix. Indeed no codeword of $C$ prefixes a proper prefix, and the fresh
 marker prevents two distinct words $p\#$ from being prefix-comparable.
@@ -662,10 +664,10 @@ is a rational function. It need not be subsequential.
 \end{proposition}
 \begin{proof}
 Scale the costs to integers of absolute value at most $C$ and let $\ell$ be the
-longest token. For a given input let $D(i)$ be the optimum on its prefix of
+longest token. For a given input let $F(i)$ be the optimum on its prefix of
 length $i$. For $0\le j\le\ell$,
 \[
- -3\ell C\le D(i+j)-D(i)\le\ell C.
+ -3\ell C\le F(i+j)-F(i)\le\ell C.
 \]
 The upper bound appends letters. For the lower bound take the last boundary
 $b\le i$ in an optimal parse to $i+j$. Its prefix to $b$ is optimal,
@@ -673,7 +675,7 @@ $i-b<\ell$ unless $b=i$, and replacing the remainder through $i$ by letters
 costs at most $\ell C$. From $b$ to $i+j$ the chosen parse uses at most
 $2\ell$ tokens, each of cost at least $-C$. This gives the lower bound.
 
-The usual recurrence minimises $D(i-|t|)+\kappa(t)$ over matching suffix
+The usual recurrence minimises $F(i-|t|)+\kappa(t)$ over matching suffix
 tokens $t$. Storing the last $\ell$ letters and the preceding $\ell$ cost
 values relative to the latest value suffices to advance it. These integer
 differences have finite range by the bounds. An automaton on character/bit

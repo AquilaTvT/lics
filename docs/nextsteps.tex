@@ -25,11 +25,14 @@ python -m pip install -r code/requirements.txt
 make test
 make figures
 \end{verbatim}
-\texttt{make figures} 将数值宏、表格和矢量图写入
-\texttt{code/figures/out/}，再复制给正文及附录。
-TikZ 示意图随正文一起编译。可用 Tectonic，或使用 \texttt{latexmk} 搭配
-pdf\LaTeX、BibTeX 和 Xe\LaTeX。两种方式均需 LIPIcs 模板所用的宏包、
-\texttt{ctex} 与 Fandol 字体。归档中的 PDF 由 XeTeX 引擎生成（Tectonic 或 \texttt{latexmk -xelatex}）。
+\texttt{make figures} 将数值宏、表格和数据图的 pgfplots/TikZ 源文件写入
+\texttt{code/figures/out/}，再复制给正文及附录，并把全部数据图排进
+\path{code/figures/preview.pdf} 以便单独查看。图在正文中排版，字体与正文一致；
+配色与线宽统一由 \path{code/figures/figstyle.tex} 规定。首图是直接写成的
+TikZ 示意图，源文件为 \path{paper/figures/overview.tex}。可用 Tectonic，
+或使用 \texttt{latexmk} 搭配 pdf\LaTeX、BibTeX 和 Xe\LaTeX。两种方式均需 LIPIcs
+模板所用的宏包、\texttt{ctex} 与 Fandol 字体。归档中的正文和补充材料由
+pdf\LaTeX 生成（LIPIcs 终稿要求 pdf\LaTeX），两份中文说明由 Xe\LaTeX 生成。
 在同一环境中运行：
 \begin{verbatim}
 make pdf

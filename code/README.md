@@ -87,8 +87,23 @@ print(image_is_star_free(synthesize_spectrum("ab", {"a": 2}), runs))   # False
 | `figures/make_figures.py` | all figures, tables and quoted numbers | `figures/out/` | seconds |
 
 The four main experiment drivers accept `--quick` for a smoke test. All randomness is seeded with
-`tokcount.DEFAULT_SEED`. Figures are drawn only from the files in `data/`, and
-`figures/out/numbers.tex` holds the numerical summaries as LaTeX macros.
+`tokcount.DEFAULT_SEED`.
+
+## Figures
+
+`figures/make_figures.py` reads only `data/` and writes into `figures/out/`:
+pgfplots and TikZ sources for the data figures (`fig_*.tex`), LaTeX tables
+(`tab_*.tex`), and `numbers.tex`, which holds every number quoted in the paper
+as a macro. The paper and the supplement typeset these sources directly, so the
+figures use the fonts of the text. `figures/figstyle.tex` fixes the colours (a dark
+ink, two greys, and two hues of ColorBrewer's RdBu scale: blue for what an ordered
+merge schedule counts, red for periods that come from elsewhere) and the shared
+`aquila` axis style. `figures/preview.tex` typesets all of them, one per page:
+
+```
+python figures/make_figures.py
+cd figures && pdflatex preview.tex      # figures/preview.pdf
+```
 
 ## Data files
 

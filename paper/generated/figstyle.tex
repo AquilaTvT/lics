@@ -1,0 +1,48 @@
+% Figure style shared by the paper, the supplement and the code bundle.
+% Every figure is drawn by TikZ or pgfplots inside the document, so it uses the
+% fonts of the text: 8.5 pt (\footnotesize) for labels, 7 pt (\scriptsize) for
+% ticks and cell entries.
+%
+% Colours: a dark ink, two greys, and two hues from ColorBrewer's RdBu scale.
+% Blue marks what an ordered merge schedule counts (powers of two); red marks
+% periods that come from elsewhere (greedy matching, preprocessing, Unigram).
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{tcInk}{HTML}{1F1F1F}
+\definecolor{tcInkSoft}{HTML}{5A5A5A}
+\definecolor{tcRule}{HTML}{BDBDBD}
+\definecolor{tcGrid}{HTML}{E3E3E3}
+\definecolor{tcBlue}{HTML}{2166AC}
+\definecolor{tcBlueMid}{HTML}{92C5DE}
+\definecolor{tcBluePale}{HTML}{DCEAF4}
+\definecolor{tcRed}{HTML}{B2182B}
+\definecolor{tcRedMid}{HTML}{F4A582}
+\definecolor{tcRedPale}{HTML}{FBE3DA}
+
+\tikzset{
+  tc arrow/.style={-{Stealth[length=4pt,width=3.2pt]}, line width=0.5pt, draw=tcInkSoft},
+  tc box/.style={draw=tcInkSoft, line width=0.45pt, rounded corners=1.5pt, fill=white,
+    inner sep=3pt, align=flush center, font=\footnotesize,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  tc token/.style={draw=tcInkSoft, line width=0.4pt, rounded corners=0.8pt},
+}
+
+% The house plot style, kept under the handle of the code package.
+\pgfplotsset{aquila/.style={
+  scale only axis,
+  axis lines*=left,
+  axis line style={draw=tcInk, line width=0.45pt},
+  tick style={draw=tcInk, line width=0.4pt},
+  major tick length=2.2pt, minor tick length=1.3pt,
+  tick align=outside, xtick pos=bottom, ytick pos=left,
+  tick label style={font=\scriptsize, text=tcInk, inner sep=1.5pt},
+  label style={font=\footnotesize, text=tcInk, inner sep=1.5pt},
+  grid style={draw=tcGrid, line width=0.35pt},
+  legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt, row sep=-1pt,
+    /tikz/every even column/.append style={column sep=6pt}},
+  legend cell align=left,
+  every axis plot/.append style={line join=round},
+  /pgf/number format/.cd, fixed, 1000 sep={\,},
+}}

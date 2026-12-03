@@ -13,48 +13,24 @@ $\tok{aa}\cdot\tok{aa}$. The tokenization of $a^n$ consists of
 $\lfloor n/4\rfloor$ blocks of four letters followed by a suffix spelling
 $n\bmod 4$. A star-free test for an empty suffix recognises $(a^4)^*$.
 Greedy longest match with vocabulary $\{\tok{a},\tok{aaa}\}$ partitions the
-same input into triples and exposes $n\bmod 3$ (\cref{fig:teaser}).
+same input into triples and exposes $n\bmod 3$ (\cref{fig:overview}).
 These small examples raise two questions. Which periods can each algorithm
 produce, and do periods on such special inputs suffice to describe what
 a recogniser can distinguish on \emph{arbitrary} words?
 
 \begin{figure}[tb]
 \centering
-\begin{tikzpicture}[x=6.7mm,y=1mm,
-    every node/.style={font=\small,inner sep=0pt},
-    rowlabel/.style={anchor=east},
-    readout/.style={anchor=west}]
-  \definecolor{tokenbody}{HTML}{E6EFF4}
-  \definecolor{tokenedge}{HTML}{647C89}
-  \definecolor{tailfill}{HTML}{FAE6C5}
-  \definecolor{tailedge}{HTML}{85571F}
-  % Horizontal extent is the spelling length. The small gap marks a token boundary.
-  \newcommand{\piece}[6]{%
-    \path[draw=#6,fill=#5,line width=.45pt,rounded corners=.7pt]
-      ({#1+.035},{#3-2.4}) rectangle ({#1+#2-.035},{#3+2.4});
-    \node at ({#1+#2/2},#3) {\texttt{#4}};}
-  \node[rowlabel] at (-.22,23) {Input $a^{11}$};
-  \foreach \i in {0,...,10} {\node at (\i+.5,23) {\texttt{a}};}
-  \node[rowlabel] at (-.22,15) {BPE pass 1};
-  \foreach \i in {0,2,...,8} {\piece{\i}{2}{15}{aa}{tokenbody}{tokenedge}}
-  \piece{10}{1}{15}{a}{tailfill}{tailedge}
-  \node[readout] at (11.25,15) {$11=5\cdot2+1$};
-  \node[rowlabel] at (-.22,8) {BPE pass 2};
-  \foreach \i in {0,4} {\piece{\i}{4}{8}{aaaa}{tokenbody}{tokenedge}}
-  \piece{8}{2}{8}{aa}{tailfill}{tailedge}
-  \piece{10}{1}{8}{a}{tailfill}{tailedge}
-  \node[readout] at (11.25,8) {$11=2\cdot4+3$};
-  \node[rowlabel] at (-.22,-1) {Greedy};
-  \foreach \i in {0,3,6} {\piece{\i}{3}{-1}{aaa}{tokenbody}{tokenedge}}
-  \foreach \i in {9,10} {\piece{\i}{1}{-1}{a}{tailfill}{tailedge}}
-  \node[readout] at (11.25,-1) {$11=3\cdot3+2$};
-\end{tikzpicture}
-\caption{Two segmentations of the same run. BPE pairs \tok{a} tokens, then
-\tok{aa} tokens. After the full blocks, its suffix \tok{aa}\,$|$\,\tok{a}
-spells three letters. Greedy matching with vocabulary $\{\tok{a},\tok{aaa}\}$
-leaves \tok{a}\,$|$\,\tok{a}. For a run of length $n$, the two suffixes
-give $n\bmod 4$ and $n\bmod 3$, respectively.}
-\label{fig:teaser}
+\input{figures/overview}
+\caption{The tokenizer does the counting. (a)~The schedule $(a,a)$, $(aa,aa)$ cuts a
+run into blocks of four and leaves a suffix (blue) that spells $n\bmod 4$; greedy
+matching with $\{a,aaa\}$ leaves one (red) that spells $n\bmod 3$. (b)~The results
+of this paper. \Cref{alg:spectrum} computes the spectrum of an ordered schedule,
+every finite spectrum is realised (\cref{thm:realisation}), and the spectrum
+determines the counters, the first-order shadow and the equations that define it.
+A language exposed by some schedule has a least spectrum (\cref{cor:needs}). Under
+greedy matching, or with one forward reference in a merge list, every finite monoid
+occurs.}
+\label{fig:overview}
 \end{figure}
 
 \subparagraph*{The spectrum of a schedule.}
@@ -131,12 +107,23 @@ The spectrum agrees with explicitly computed transition monoids on all
 \EoneLists{} binary pair-rank schedules with at most five merges. Production
 tokenizers add a digit splitter, greedily matched strings or a scored vocabulary
 to BPE, or replace it; predictions that include these stages match the measured
-periods on all \ProdPairs{} tokenizer--pattern pairs, and every period produced
-by an ordered schedule is a power of two (\cref{sec:production}). The models
-behind these tokenizers know a run length about as well as their tokens expose
-it. Pythia, whose whitespace tokens come in blocks of up to 24, recovers a space
-run modulo three with accuracy \ProbePythiaSpaceThree; GPT-2, which never merges
-spaces, stays near chance (\ProbeGptSpaceThree).
+periods on all \ProdPairs{} tokenizer--pattern pairs, and every period that is not
+a power of two comes from one of these stages (\cref{sec:production}). Two
+pretrained models, GPT-2 small and Pythia-160m, encode a run length to a linear
+probe about as well as their tokens expose it. Pythia, whose whitespace tokens
+come in blocks of up to 24, recovers a space run modulo three with accuracy
+\ProbePythiaSpaceThree; GPT-2, which never merges spaces, stays near chance
+(\ProbeGptSpaceThree).
+
+\subparagraph*{Contributions.}
+The transfer theorem and the bound by $2$-groups (\cref{thm:transfer,thm:2adic})
+follow from the wreath product principle. The new results are the exact
+description of the counters of an ordered schedule (\cref{thm:structure}), the
+logical characterisation of its star-free shadow (\cref{thm:logic}), the
+comparison and realisation theorems (\cref{cor:comparison,thm:realisation}), the
+characterisation of the languages a schedule exposes, with their least spectrum
+(\cref{thm:needs,cor:needs}), and the separations for greedy matching and for
+priority lists with a forward reference (\cref{thm:universal,prop:priority}).
 
 \subparagraph*{Related work.}
 Berglund and van der Merwe formalised incremental and streaming
@@ -146,7 +133,7 @@ transduction~\cite{berglund2024dfa,cognetta2024fst}. Geng et
 al.~\cite{geng2024inverse} distinguish all token sequences spelling a text
 from the one selected by the tokenizer.
 Nidh\"ogg analyses boundary displacement under prepending and gives the unary
-doubling example used in \cref{fig:teaser}~\cite[Appendix~D]{nidhogg2026ripple}.
+doubling example used in \cref{fig:overview}~\cite[Appendix~D]{nidhogg2026ripple}.
 On single-pair dictionaries in which every producer precedes every consumer,
 the effective self-pairs of~\cite[Theorem~12]{nidhogg2026ripple} coincide with
 our live self-merges. In that setting the prefix dictionary parses $tt$ as

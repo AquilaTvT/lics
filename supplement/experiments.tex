@@ -185,13 +185,15 @@ shorter lengths attained \ProbePythiaDashThree{} on this task.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{generated/fig_probe_layers.pdf}
-\caption{Held-out accuracy minus the residue-only reference $\gcd(m,M)/m$.
-Each panel follows one pattern and one model across layers 0--12, with
-layer 0 denoting the input embeddings. The 12 columns use the same target
-moduli as the main probe figure.}
+\input{generated/fig_probe_layers}
+\caption{Mean absolute difference between probe accuracy and the reference
+$\gcd(m,M)/m$ over the 12 target moduli, at every layer (layer 0 is the input
+embedding). Under each pattern, $M$ is given for GPT-2 and Pythia-160m in that
+order.}
 \label{fig:probe-layers}
 \end{figure}
+
+\input{generated/tab_probe}
 
 \subsection{E4: training}
 
@@ -216,7 +218,7 @@ nine parity scores equally.
 
 \input{generated/tab_train.tex}
 
-\clearpage
+\FloatBarrier
 \section{Full table of production moduli}
 
 \begingroup
@@ -232,6 +234,9 @@ From the repository root, install the packages listed in
 \path{code/ENVIRONMENT.txt}. Run \texttt{make test} for the library tests,
 \texttt{make data} for the experiments (including both implementation checks),
 and \texttt{make figures} to generate the plots, tables and numerical macros.
+The plots are written as pgfplots and TikZ sources with coordinates taken from
+\path{code/data/}, and both documents typeset them in their own fonts;
+\path{code/figures/preview.tex} collects them on separate pages.
 The production and probe scripts retrieve public vocabularies and model
 weights. The release archive includes the recorded outputs, so rebuilding
 the figures and tables does not require downloading models or training them.

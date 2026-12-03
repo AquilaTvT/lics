@@ -12,6 +12,7 @@ Main entry points
 - tokcount.spectrum.bpe_spectrum   live self-merges and the 2-adic spectrum of a merge list
 - tokcount.transducer.minimal      minimal subsequential transducer of a streaming tokenizer
 - tokcount.monoid                  transition monoids, aperiodicity, maximal subgroups
+- tokcount.language                the spectrum a regular language needs, token images
 """
 
 __version__ = "1.0.0"

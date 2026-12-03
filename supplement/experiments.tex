@@ -47,6 +47,28 @@ $S_3$ counter and \GreedyRandomSymFour{} contain an $S_4$ counter. Each count
 records vocabularies containing at least one group of the indicated type,
 so a vocabulary can contribute to several counts.
 
+\paragraph*{Languages through schedules.} This check of Theorem~\mref{thm:needs}
+is run by \path{experiments/e1e_languages.py}. Part~A draws a
+pair-rank schedule $T$ over $\{a,b\}$ with one to five fresh merges, favouring
+self-merges, and a token test $K$: first token, last token, an adjacent pair, or
+two occurrences of a token, possibly combined with a second test by a Boolean
+operation. The automaton for $L=\tk_T^{-1}(K)$ is the product of the minimal
+transducer of $\tk_T$ with an automaton for $K$, minimised. Each such $L$ is
+paired with $T$, with the realisation of $m_L$ from
+Theorem~\mref{thm:realisation}, with that realisation after halving each
+nontrivial modulus in turn, and with one extra doubling on a random necklace
+among $a,b,ab,aab,abb$. Part~B draws complete automata with two to five states
+and random accepting sets, pairs each with a random schedule or with the
+realisation of random moduli on those necklaces, and also with the realisation
+of $m_L$ whenever $m_L$ has finite support and dyadic values. For every pair,
+condition~(ii) uses the algorithm in the proof of Corollary~\mref{cor:needs} and
+Algorithm~\mref{alg:spectrum}. Condition~(iii) determinises the image of the
+minimal transducer, intersects it with $\spell^{-1}(L)$, minimises the result and
+generates its transition monoid. The syntactic monoids of the languages have up
+to \EoneEMaxMonoid{} elements. Of the \EoneEPairs{} pairs, \EoneETrue{} satisfy
+(ii) and \EoneEFalse{} do not; (iii) agrees in every case, and the image of every
+schedule involved equals the local language of Lemma~\ref{s:canonical}.
+
 \subsection{E2: production tokenizers}
 
 \paragraph*{Sources.} The token-rank encodings are \verb|r50k_base|,
@@ -112,8 +134,9 @@ in the segmentation graph of $\rho^{\Z}$, searching token lengths up to $40|\rho
 official encoder on a fixed text sample (the source of the Python standard-library
 modules \texttt{argparse}, \texttt{csv}, \texttt{json} and \texttt{textwrap}, plus
 runs of every printable character): between \SemDistinctMin{} and
-\SemDistinctMax{} distinct chunks per vocabulary, \SemMismatches{} mismatches. The proposition gives the equivalence under its fresh-target condition. This check
-compares the implementations on the sampled chunks.
+\SemDistinctMax{} distinct chunks per vocabulary, \SemMismatches{} mismatches.
+Proposition~\ref{s:pq} proves the equivalence for fresh targets; this check
+compares the actual implementations on the sampled chunks.
 
 \paragraph*{Merge lists that are not schedules.} For the Hugging Face BPE tokenizers we
 count the merges that use a token created only by a later merge: none for

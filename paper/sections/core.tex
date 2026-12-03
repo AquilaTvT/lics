@@ -15,16 +15,16 @@ monoid $N$ if $L=\eta^{-1}(F)$ for a morphism $\eta:A^*\to N$ and $F\subseteq N$
 syntactic monoid $M(L)$ divides every such $N$. $N$ \emph{divides} $N'$ if $N$ is a
 quotient of a submonoid of $N'$. A monoid is \emph{aperiodic} if it has no
 non-trivial subgroup. A finite group divides a finite monoid iff it divides one of
-its maximal subgroups~\cite{rhodes2009q}. By
+its maximal subgroups~\cite[Lemma~21]{weiss2020equations}. By
 Sch\"utzenberger and McNaughton--Papert~\cite{schutzenberger1965,mcnaughton1971},
-$L$ is star-free iff $M(L)$ is aperiodic iff $L$ is definable in $\FO[<]$. We write
+$L$ is star-free iff $M(L)$ is aperiodic iff $L$ is definable in $\FO[{<}]$. We write
 $\SF(A)$ for this class. For a prime $p$, a regular language is definable in
-$\FO[<]$ with modular quantifiers of modulus $p$ iff every subgroup of $M(L)$ is a
-$p$-group~\cite{stt1995,straubing1994}; we write $\FO[<,\MOD_p]$. The wreath product
+$\FO[{<}]$ with modular quantifiers of modulus $p$ iff every subgroup of $M(L)$ is a
+$p$-group~\cite{stt1995}, \cite[Chapter~VII]{straubing1994}; we write $\FO[{<},\MOD_p]$. The wreath product
 of transformation monoids is denoted $N\wr T$~\cite{eilenberg1976,straubing1994}. If
 every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of
 $N\wr T$, since $p$-groups are closed under extensions; if $N$ is aperiodic, every
-group dividing $N\wr T$ divides $T$~\cite{straubing1994,rhodes2009q}.
+group dividing $N\wr T$ divides $T$ (Lemma~\sref{s:groupfacts}).
 
 \subparagraph*{Transducers.} A subsequential transducer from $A$ to $B$ is a deterministic
 finite automaton $(Q,q_0,\delta)$ over $A$ with an output word $\lambda(q,a)\in B^*$
@@ -78,14 +78,14 @@ Let $\tk$ be sequential and $L\in\SF(\Del)$. Every non-trivial group dividing
 $M(\tk^{-1}(L))$ divides a counter of $\tk$. Hence
 (a) if $\tk$ is counter-free then $\SF^{\tk}=\SF(\Sig)$, and
 (b) if every counter of $\tk$ is a $p$-group then
-$\SF^{\tk}\subseteq\FO[<,\MOD_p](\Sig)$.
+$\SF^{\tk}\subseteq\FO[{<},\MOD_p](\Sig)$.
 \end{theorem}
 \begin{proof}
 By the wreath product principle $\tk^{-1}(L)$ is recognised by $N\wr\Tm_{\tk}$ with
 $N=M(L)$ aperiodic, so every group dividing $M(\tk^{-1}(L))$ divides
 $\Tm_{\tk}$, hence a maximal subgroup of it. For (a), $M(\tk^{-1}(L))$ is then
 aperiodic, and $\supseteq$ is \cref{prop:nothing-lost}. Part (b) follows from the
-characterisation of $\FO[<,\MOD_p]$.
+characterisation of $\FO[{<},\MOD_p]$.
 \end{proof}
 
 The theorem bounds the counting a tokenizer can hand to a star-free model by the
@@ -127,7 +127,8 @@ into two earlier tokens) model the byte-rank merging stage of
 \texttt{tiktoken}~\cite{tiktoken}. The priority-queue procedure repeatedly
 merges the leftmost adjacent pair of least rank. When every
 $t_i$ is new, merging never creates a pair of smaller rank, and this procedure
-computes $\tk_S$ (Proposition~\sref{s:pq} in the appendix; see also~\cite{berglund2023formalizing}).
+computes $\tk_S$ (Proposition~\sref{s:pq} in the appendix; see also~\cite{berglund2023formalizing}
+and~\cite[Lemma~1]{nidhogg2026ripple}).
 An implementation may also look up a whole piece before merging~\cite[p.~44]{nidhogg2026ripple}.
 On the four \texttt{tiktoken} vocabularies the ordered passes and the implementation agree on all
 \SemDistinctMin--\SemDistinctMax{} distinct chunks of a fixed text sample
@@ -137,9 +138,9 @@ merge that creates it, allowing a later merge to reactivate an earlier rule
 (\cref{sec:production}).
 
 A self-merge is a pair $(x,x)\in P_i$. Self-merges are common. GPT-2's merge list
-contains $\tok{-}\cdot\tok{-}$, $\tok{--}\cdot\tok{--}$, $\tok{----}\cdot\tok{----}$,
-and the doublings to blocks of 16, 32 and 64 hyphens, at ranks 182, 394, 726, 1527,
-3624 and 9841.
+contains $\tok{-}\cdot\tok{-}$, $\tok{-{}-}\cdot\tok{-{}-}$,
+$\tok{-{}-{}-{}-}\cdot\tok{-{}-{}-{}-}$, and the doublings to blocks of 16, 32 and
+64 hyphens, at ranks 182, 394, 726, 1527, 3624 and 9841, counted from zero.
 
 \begin{lemma}[Reachable pairs]\label{lem:normal}
 Parse the spelling of $t_i$ using the first $i-1$ passes. If the result is
@@ -179,7 +180,7 @@ $|t_i|/2$ and every token to equal the first half of $t_i$. Hence $(s,s)\in P_i$
 
 \begin{theorem}[BPE is 2-adic]\label{thm:2adic}
 For every merge schedule $S$, every counter of $\tk_S$ is a $2$-group. Consequently
-$\SF^{\tk_S}\subseteq\FO[<,\MOD_2]$: no ordered merge schedule lets a star-free model
+$\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]$: no ordered merge schedule lets a star-free model
 recognise a language whose syntactic monoid contains a group of odd order $>1$, such
 as $\{a^n: n\equiv 0\pmod 3\}$.
 \end{theorem}
@@ -347,19 +348,19 @@ For a particular pattern one can instead trace its necklace as in \cref{tab:neck
 For a primitive $\rho$, $d\ge 1$ and $0\le c<d$, let $R_{\rho,d,c}(p)$ hold at a position
 $p$ of $w$ if an occurrence of $\rho$ starts at $p$ and the number of occurrences
 starting at $p-|\rho|,p-2|\rho|,\dots$ without a gap is congruent to $c$ modulo $d$.
-These run-position predicates are definable in $\FO[<,\MOD_d]$. Let $\RunPos_S$ be the
+These run-position predicates are definable in $\FO[{<},\MOD_d]$. Let $\RunPos_S$ be the
 set of all $R_{\rho',d,c}$ with $\rho'$ conjugate to a spectrum pattern $\rho$ and
 $d\mid M_S(\rho)$.
 
 \begin{theorem}\label{thm:logic}
-For every merge schedule $S$: \quad $\FO[<]^{\tk_S}=\FO[<,\RunPos_S]$.
+For every merge schedule $S$: \quad $\FO[{<}]^{\tk_S}=\FO[{<},\RunPos_S]$.
 \end{theorem}
 \begin{proof}[Proof sketch]
 For $\subseteq$, let $\mathrm{Start}^{(i)}_t(p)$ say that after step $i$ a token $t$
-starts at character position $p$. A token-level $\FO[<]$ sentence is equivalent on
-$\tk_S(w)$ to an $\FO[<]$ sentence over $w$ with these predicates, since token
+starts at character position $p$. A token-level $\FO[{<}]$ sentence is equivalent on
+$\tk_S(w)$ to an $\FO[{<}]$ sentence over $w$ with these predicates, since token
 positions are character positions with bounded offsets. We show by induction on $i$
-that $\mathrm{Start}^{(i)}_t$ is $\FO[<,\RunPos_S]$-definable. A step without
+that $\mathrm{Start}^{(i)}_t$ is $\FO[{<},\RunPos_S]$-definable. A step without
 unbounded chains changes $\mathrm{Start}$ inside windows of bounded size. A live step
 pairs a run of $x$-tokens from its first token $r(p)$, which is $\FO$-definable from
 the preceding token starts. With $\spell(x)=\rho^{e}$, an $x$-token followed by
@@ -436,20 +437,116 @@ smaller and larger exponent at each necklace. Their union over all schedules
 is first-order logic with all dyadic run-position predicates: each sentence
 uses only finitely many, so a single schedule supplies them all.
 
+\subsection{The spectrum a language needs}\label{sec:needs}
+
+So far the schedule came first. Now fix a regular language $L\subseteq\Sig^*$
+with syntactic morphism $\eta_L$ and ask which schedules make it first-order
+definable. For a primitive word $u$, let $m_L(u)$ be the \emph{period} of
+$\eta_L(u)$: the least $p\ge1$ with $\eta_L(u)^{n+p}=\eta_L(u)^n$ for all large
+$n$. Since $(xy)^{n+1}=x(yx)^ny$, conjugate words have the same period, so $m_L$
+is a function on primitive necklaces. Writing $s^\omega$ for the idempotent power
+of $s$, $m_L(u)$ divides $M$ iff $\eta_L(u)^{\omega+M}=\eta_L(u)^\omega$.
+
+The image of a tokenizer has a simple description. For the priority-queue
+procedure it is the bigram characterisation of Vieira et
+al.~\cite[Theorem~1]{vieira2025canonical} (see
+also~\cite[Theorem~2]{nidhogg2026ripple}); Lemma~\sref{s:canonical} proves it
+for passes.
+
+\begin{lemma}[Canonical token words]\label{lem:canonical}
+A token word $t_1\cdots t_m$ lies in $\tk_S(\Sig^*)$ iff
+$\tk_S(\spell(t_j))=t_j$ for every $j$ and
+$\tk_S(\spell(t_jt_{j+1}))=t_jt_{j+1}$ for every $j<m$. In particular the image
+of $\tk_S$ is a star-free token language.
+\end{lemma}
+
+\begin{theorem}[The spectrum a language needs]\label{thm:needs}
+For a merge schedule $S$ and a regular language $L\subseteq\Sig^*$, the
+following are equivalent:
+\begin{enumerate}
+\item[(i)] $L\in\SF^{\tk_S}$;
+\item[(ii)] $m_L(\rho)$ divides $M_S(\rho)$ for every primitive necklace $\rho$,
+that is, $\eta_L(u)^{\omega+M_S(u)}=\eta_L(u)^\omega$ for every primitive word $u$;
+\item[(iii)] the token language $\tk_S(L)$ is star-free.
+\end{enumerate}
+\end{theorem}
+
+For the empty schedule, (ii) is Sch\"utzenberger's equation
+$x^{\omega+1}=x^\omega$, tested on images of primitive words. A schedule relaxes
+the exponent to $M_S(u)$ exactly at the patterns it counts. In the language of
+profinite equations~\cite{gehrke2008duality}, $\SF^{\tk_S}$ is defined by the
+equations $u^{\omega+M_S(u)}=u^\omega$ for primitive words $u$.
+
+\begin{proof}[Proof sketch]
+Since $\tk_S$ is injective, $L=\tk_S^{-1}(\tk_S(L))$, so (iii) implies (i).
+For (i)$\Rightarrow$(ii), let $L=\tk_S^{-1}(K)$ with $K$ star-free. As in the
+proof of \cref{thm:transfer}, $M(L)$ is a quotient of a submonoid of
+$N\wr\Tm_{\tk_S}$ with $N$ aperiodic. There the image of $u$ has the same period
+as $[u]$, because the aperiodic component adds no period
+(Lemma~\sref{s:groupfacts}). By Lemma~\sref{s:states}, the period of $[u]$
+divides $M_S(u)$. Quotients cannot increase a period.
+
+For (ii)$\Rightarrow$(iii), note $\tk_S(L)=\tk_S(\Sig^*)\cap\spell^{-1}(L)$. Run a
+counter-free automaton for the image (\cref{lem:canonical}) in parallel with
+$\eta_L\circ\spell$, and send the pair to a sink once the first component
+rejects. Let $v$ be a token word whose spelling $w=u^j$, with $u$ primitive, has
+a non-aperiodic image. Then $m_L(u)\nmid j$, hence $M_S(u)\nmid j$ by (ii). If
+$v^2$ occurred in a canonical word, every $v^n$ would be canonical by the lemma,
+so $v^n=\tk_S(u^{jn})$. For large $n$, \cref{lem:stability} makes the interior
+of this word a run of one token $X$ that spells a rotation of $u^{M_S(u)}$.
+Then $v$ consists of copies of $X$, and $M_S(u)$ divides $j$. So $v$ sends every
+state to the sink within two copies. Every other token word acts aperiodically
+on both components. The product automaton is therefore counter-free.
+\end{proof}
+
+\begin{corollary}[The least schedule]\label{cor:needs}
+A regular language $L$ lies in the shadow of some merge schedule iff every
+$m_L(\rho)$ is a power of two and only finitely many are greater than one. These
+necklaces then have length less than $|M(L)|$, and the schedule of
+\cref{thm:realisation} for $m_L$ has the least shadow containing $L$ and the
+fewest self-merges. Given a finite automaton for $L$, one can compute $m_L$ in
+time polynomial in $|M(L)|$ and decide, for a given $S$ or for some $S$, whether
+$L\in\SF^{\tk_S}$.
+\end{corollary}
+\begin{proof}
+The first claim combines \cref{thm:needs} with \cref{thm:realisation}, and
+leastness follows from \cref{cor:comparison}. Suppose only finitely many periods
+exceed one. The common-root argument of \cref{thm:structure}(b) then applies in
+$M(L)$: every word whose image is not aperiodic is a power of a single primitive
+word $u_x$ determined by its image $x$, namely the root of a shortest word with
+image $x$. Such a word has length less than $|M(L)|$. Conversely, whether every
+word with image $x$ is a power of $u_x$ is a reachability question in the
+product of the Cayley graph of $M(L)$ with a cycle of length $|u_x|$. If the
+test fails for some $x$, then $m_L$ is nontrivial on infinitely many necklaces.
+\end{proof}
+
+Decidability alone does not need the structure of BPE. A tokenizer is injective,
+so for any tokenizer $\tk$ computed by a finite transducer, $L\in\SF^{\tk}$ iff
+some star-free language contains $\tk(L)$ and avoids
+$\tk(\Sig^*)\setminus\tk(L)$. Both sets are regular, and this separation
+question is decidable~\cite{place2016separating}. What the spectrum adds is the
+answer in closed form.
+
+For example, the words in which every maximal $a$-run has length divisible by
+four need exactly $\{(a,4)\}$. The two doublings $(a,a)$, $(aa,aa)$ suffice, and
+no schedule with fewer self-merges does. The parity of the number of $a$'s has
+period two on the necklace of every $ab^k$, so no schedule exposes it: a merge
+schedule counts within runs and never across them.
+
 \begin{corollary}\label{cor:transformers}
 On nonempty inputs, the strictly masked unique hard-attention transformers
 without position embeddings of~\cite{yang2024masked} reading $\tk_S(w)$
-recognise exactly the restrictions of $\FO[<,\RunPos_S]$ languages to $\Sig^+$.
+recognise exactly the restrictions of $\FO[{<},\RunPos_S]$ languages to $\Sig^+$.
 For every merge schedule $S$ and every
 $|\Sig|\ge2$, the length parity language $\{w : |w| \text{ even}\}$ and every language
 with a group of odd order $>1$ in its syntactic monoid lie outside $\SF^{\tk_S}$.
 \end{corollary}
 \begin{proof}
-The first claim combines \cref{thm:logic} with~\cite{yang2024masked}. For length
-parity, take $k>\ell$ even; $\prim(ab^k)$ is longer than every token, so
-$\tk_S^{-1}(L)\cap(ab^k)^*$ is eventually constant for star-free $L$ by
-\cref{thm:structure}(a), while $|(ab^k)^n|=n(k+1)$ alternates in parity. The odd
-case is \cref{thm:2adic}.
+The first claim combines \cref{thm:logic} with~\cite{yang2024masked}. Length
+parity has period two on the necklace of every $ab^k$ with $k$ even, since
+$|(ab^k)^n|=n(k+1)$. A nontrivial group of odd order contains an element of odd
+prime order $r$, which is the image of a power of a primitive word whose period
+is divisible by $r$. \Cref{cor:needs} excludes both.
 \end{proof}
 
 \section{Greedy matching and unrestricted priority lists}\label{sec:greedy}
@@ -489,8 +586,13 @@ tokens. On pending prefixes $x^i$, $0\le i<5$, the code parser reads $x$
 as a five-cycle and $yx^5$ as a transposition. After a leading codeword
 $x^5$, a block word ends at a code boundary exactly when its last greedy token
 belongs to $C$: a residual $x^i$ with $1\le i<5$ flushes as singletons. Appending
-a power of $x$ distinguishes any two of the five states. The resulting $S_5$ divisor
-makes the character language $\mathrm{NC}^1$-complete~\cite[Theorem~7]{barrington1992regular}.
+a power of $x$ distinguishes any two of the five states. The $S_5$ divisor lies in
+a maximal subgroup of the syntactic monoid, which is therefore not solvable. Its
+word problem is $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
+reductions~\cite[Theorem~5]{barrington1989}. It reduces to the character
+language: a product of group elements, each written as a fixed word, is the
+identity iff it behaves like the identity in the finitely many contexts that
+separate group elements; see also~\cite{barrington1992regular}.
 \end{proof}
 
 \subparagraph*{Tracing a prescribed permutation action.}
@@ -512,7 +614,7 @@ For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$
 this gives $5+2$ letters and $10+7$ tokens and again an
 $\mathrm{NC}^1$-complete preimage.
 
-By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]\subseteq\mathrm{AC}^0[2]$ for
+By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]\subseteq\mathrm{AC}^0[2]$ for
 every ordered merge schedule, and $\mathrm{NC}^1$-complete languages are not in
 $\mathrm{AC}^0[2]$~\cite{razborov1987,smolensky1987}. So the separation between the
 two algorithms is unconditional. Greedy matching also counts globally: with every

@@ -74,7 +74,7 @@ one. The exceptions and their moduli form the spectrum of $S$.
 Each spectrum entry $(\rho,M)$ gives $|\rho|$ cyclic groups of order $M$, one
 per rotation. These are precisely the nontrivial maximal subgroups of the
 transition monoid of the minimal transducer of $\tk_S$. On characters,
-$\SF^{\tk_S}=\FO[<,\RunPos_S]$, where $\RunPos_S$ tests how many consecutive
+$\SF^{\tk_S}=\FO[{<},\RunPos_S]$, where $\RunPos_S$ tests how many consecutive
 copies precede a position within a run, modulo the spectrum entry for its
 pattern.
 \end{headline}
@@ -99,6 +99,17 @@ nonidentity elements of the same group. For the logical equality we translate
 token starts into character positions. On a run the decision to pair at a
 given position reduces to comparing its residue with the residue at the start
 of the run.
+
+The question can also be asked from the side of the language. Let $m_L(u)$ be the
+period of a primitive word $u$ in the syntactic monoid of a regular language $L$.
+Then $L$ is first-order definable through $\tk_S$ exactly when $m_L(u)$ divides
+$M_S(u)$ for every primitive $u$, and exactly when the token language $\tk_S(L)$
+is star-free (\cref{thm:needs}). The proof uses that a token word is canonical
+when its tokens and adjacent pairs are~\cite{vieira2025canonical}. A token word
+whose spelling has a nontrivial period in $L$ can then repeat inside canonical
+words only as a run of a steady token, whose length absorbs that period. Every language that some schedule exposes therefore has a
+least spectrum, computable from its automaton. The parity of the number of
+$a$'s has none: a schedule counts within runs and never across them.
 
 \subparagraph*{The greedy comparison.}
 Finite prefix codes already yield a sharp separation. Pin's theorem on the
@@ -143,12 +154,16 @@ $t\mid t$ exactly when arbitrarily long powers tile by $t$. This condition
 decides whether prepending can displace covering spans arbitrarily far.
 Our spectrum records the order at each primitive pattern and determines the
 entire star-free inverse-image class, including for passes with several splits
-of one target. Reutenauer and Sch\"utzenberger characterised aperiodic
-transductions by divisibility of language periods under inverse
-images~\cite{reutenauer1995}. Cadilhac, Carton and Paperman studied which
-varieties a rational function preserves under inverse images~\cite{cadilhac2017continuity}.
-Deciding whether an arbitrary bimachine has an equivalent aperiodic bimachine
-is PSPACE-complete~\cite{filiot2016aperiodicity}. Here the ordered passes
+of one target. Reutenauer and Sch\"utzenberger studied rational functions
+under which inverse images preserve a variety of languages; for the group
+languages these are exactly the functions realised by group
+transducers~\cite{reutenauer1995,cadilhac2017continuity}. Cadilhac, Carton and
+Paperman decide this continuity for several varieties, among them the star-free
+languages, for which it can be strictly weaker than realisability by an aperiodic
+transducer~\cite[Proposition~16]{cadilhac2017continuity}. For a merge schedule,
+continuity for the star-free languages already forces an aperiodic minimal
+transducer (\cref{thm:structure}(c)). Deciding whether a bimachine has an
+equivalent aperiodic bimachine is PSPACE-complete~\cite{filiot2016aperiodicity}. Here the ordered passes
 allow us to compute the spectrum directly from the spelled-out schedule.
 
 On token sequences, restrictions on attention and precision give different
@@ -159,6 +174,6 @@ study how transformers simulate automata. Here the group action takes place
 during segmentation. Other work studies tokenizers as stochastic maps,
 tokenization on Markov sources, and the conversion of token-level models into
 character-level models~\cite{gastaldi2025foundations,rajaraman2024theory,vieira2025characters}.
-The direction of digit grouping also affects arithmetic in language
+The direction of three-digit grouping changes the arithmetic accuracy of language
 models~\cite{singh2024arith}; left-to-right grouping is one of the $\ZZ3$ sources
 we measure.

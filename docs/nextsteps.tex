@@ -55,13 +55,15 @@ E1 和 E4 可在本地运行；E2 和 E3 还需要相应词表和模型文件，
 目录分别运行：
 \begin{verbatim}
 python experiments/e1_exhaustive.py
+python experiments/e1e_languages.py
 python experiments/e2_production.py
 python experiments/e2b_semantics.py
 python experiments/e2c_monotone.py
 python experiments/e3_probe.py
 python experiments/e4_train.py
 \end{verbatim}
-E1、E2 主实验、E3、E4 的 \texttt{--quick} 选项另存缩小规模的结果。
+E1、E1e、E2 主实验、E3、E4 的 \texttt{--quick} 选项另存缩小规模的结果，
+文件名带 \texttt{\_quick}，不纳入版本库。
 E2b 比较四个编码的实现；E2c 检查八个合并表中的操作数创建次序，这两个脚本
 按固定清单运行。E1、E3、E4 接受 \texttt{--seed}，默认基础种子为 637；
 E4 完整运行使用连续三个种子。E2 主实验的 \texttt{--only gpt2}
@@ -88,6 +90,12 @@ python -m tokcount spectrum --merges merges.txt
 任意群因子的存在性已由前缀码结果推出，其中 Schützenberger 的二字母实例
 给出八 token 的 $S_5$ 词表。参见
 \href{https://doi.org/10.1016/0304-3975(78)90050-6}{Pin，定理 1.1 及推论 1.3}。
+
+\paragraph{E1e。} \texttt{e1e\_languages.json} 汇总 \EoneEPairs{} 个调度与语言的配对，
+\texttt{e1e\_languages.csv} 逐行列出每一对：所属部分、调度的来源、调度的谱、
+语言所需的谱（需要无穷多个模数时记为 \texttt{infinite}）、两个判据及是否一致。
+其中 \EoneETrue{} 对满足条件 (ii)，\EoneEFalse{} 对不满足，两种计算全部一致。
+整个脚本约十秒，\texttt{make figures} 会拒绝任何不一致或缩小规模的记录。
 
 \paragraph{E2。} \texttt{e2\_production.csv} 有 $15\times107$ 条记录，
 \texttt{agree} 表示该行的有限窗口签名周期与候选模数相同。表中来源互斥：
@@ -152,6 +160,9 @@ PYTHON
 \bottomrule
 \end{tabular}
 \end{center}
+会议于 2027 年 6 月 21--24 日在蒙特利尔的魁北克大学蒙特利尔分校（UQAM）举行，
+6 月 19--20 日为研讨会。截稿日期不会延后。若有密切相关的工作投往别处，
+须事先告知程序委员会主席；利益冲突在投稿时申报；录用后须有一位作者注册并报告。
 
 \paragraph{注册标题。} What Tokenizers Count: The Spectrum of Byte-Pair Encoding
 
@@ -161,11 +172,11 @@ We characterise the character languages visible after an ordered merge schedule
 by a finite spectrum of primitive rotation classes and dyadic moduli. The spectrum
 determines the cyclic counters of the minimal transducer and the first-order
 predicates available at positions within runs. Pointwise divisibility decides
-inclusion between language classes. Conversely, a single schedule realises any
-prescribed finite spectrum with the minimum possible number of self-merges.
-For greedy longest match, a classical binary prefix code gives an eight-token
-vocabulary for which a test on the last token recognises an $\mathrm{NC}^1$-complete
-character language.
+inclusion between language classes, and every spectrum is realised with the
+fewest self-merges. Conversely, a regular language is visible exactly when its
+syntactic periods divide the moduli, which gives each such language a least
+spectrum. For greedy longest match, an eight-token binary vocabulary already
+yields an $\mathrm{NC}^1$-complete last-token test.
 
 \paragraph{提交与公开版本。} 正式上传前核对标题、作者顺序、单位、联系方式、
 图表引用、参考文献页及附录起始位置，并逐项核对官方作者须知。
@@ -173,7 +184,9 @@ character language.
 每人至多参与一篇。须在截稿后一周内将与正式提交一致的版本公开到 arXiv。
 提交文件使用合并版 \texttt{paper/submission.pdf}，独立正文可供日常阅读。
 代码及数据包位于 \texttt{release/tokcount-code-data.zip}；提供外部链接时
-请从未登录的读者视角核对是否可访问。
+请从未登录的读者视角核对是否可访问。录用后的终稿须按 LIPIcs 要求用
+pdf\LaTeX{} 编译，且不能保留条件编译：把附录直接写进一份主文件，
+不再使用 \texttt{submission.tex} 中的开关。
 
 \section{从已证结论出发的后续问题}
 
@@ -186,6 +199,16 @@ print(productive_spectrum(s))
 \end{verbatim}
 对同一个字符字母表，两个谱
 逐项取最大值，给出能涵盖两组星自由读出的最小可实现语言类。
+反向的入口在 \texttt{tokcount.language}：给出语言的确定自动机，
+\texttt{needed\_spectrum} 返回它所需的谱，需要无穷多个模数时返回
+\texttt{None}；再用 \texttt{synthesize\_spectrum} 合成自合并最少的调度。
+\begin{verbatim}
+from tokcount.language import DFA, needed_spectrum
+runs = DFA(("a", "b"), {"a": (1, 2, 3, 0, 4), "b": (0, 4, 4, 4, 4)},
+           0, frozenset({0}), 5)
+print(needed_spectrum(runs))      # {'a': 4}
+\end{verbatim}
+这里状态 0 至 3 记录当前 $a$ 游程的长度模 4，状态 4 拒绝。
 若把一条产生操作数的规则移到表尾，优先队列可以在编码输入上逐个读出前缀码字。
 因此，即使表内从无自合并，末 token 读出的句法幺半群也可含任意指定的有限幺半群因子。
 
@@ -194,6 +217,13 @@ print(productive_spectrum(s))
 差值同时有界且离散，是证明的关键。允许不可通约实数代价时，离散性不再直接成立。
 在本文规定的有理数代价和选优规则下，附录构造的函数转导机可用经典的
 孪生性质检验判定是否存在次序列实现。
+
+\paragraph{尚未解决的问题。} 有序调度一侧已经闭合：给定调度可以算谱，给定语言
+可以算它需要的谱，比较与实现都有定理。剩下的问题在别处。第一，给定贪心词表时
+哪些语言可见，可以化为星自由可分性来判定，但还没有谱这样的闭式刻画。第二，
+从语言的极小自动机计算所需的谱时，现在的算法要先构造句法幺半群，它可能比自动机
+大指数倍；是否有多项式算法尚不清楚。第三，违反次序前提的合并表（如 Llama-2、
+Mistral 的表）只要一条前移规则就能模拟前缀码，介于两者之间的情形还没有分类。
 
 \paragraph{将探针结论向外推广。} 新任务可沿三个相互独立的方向改变条件：
 添加不同的预切分机制并复测周期，换模型并保留相同探针与长度划分，

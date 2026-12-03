@@ -6,6 +6,7 @@ Let $N,T$ be finite transformation monoids.
 (i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
 (ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of $N\wr T$.
 (iii) A finite group divides a finite monoid $M$ iff it divides a maximal subgroup of $M$.
+(iv) If $N$ is aperiodic, an element $(f,t)$ of $N\wr T$ has the same period as $t$.
 \end{lemma}
 \begin{proof}
 Write $N\wr T$ as the semidirect product $N^{Q}\rtimes T$ where $Q$ is the state set of
@@ -20,10 +21,18 @@ that power is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
 $p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
 a subdirect product of $p$-groups) and $G'$ is a $p$-group, so $G$, an extension of
 $G'$ by $K$, is a $p$-group. Divisors are handled by (iii) and the fact that quotients
-of $p$-groups are $p$-groups. For (iii) see~\cite[Lemma~4.6.10]{rhodes2009q}: if $G$ is a
-quotient of a submonoid $M'$ of $M$, take a minimal submonoid mapping onto $G$; its
-minimal ideal contains a group that maps onto $G$, and that group lies in a maximal
-subgroup of $M$.
+of $p$-groups are $p$-groups. For (iii) see~\cite[Lemma~21]{weiss2020equations}. In
+short, if a submonoid $M'$ of $M$ maps onto $G$, so does its minimal ideal $K$,
+whose image is an ideal of $G$. For an idempotent $e\in K$, the group $eKe$ maps
+onto $G$ and lies in a maximal subgroup of $M$.
+
+For (iv), the projection onto $T$ shows that the period of $t$ divides that of
+$a=(f,t)$. Conversely let $p$ be the period of $t$, and let $k$ be a multiple of
+$p$ so large that $e=t^k$ is idempotent. Then $a^k=(g,e)$ for some $g$, and
+$(g,e)^n=(h_n,e)$ with $h_n(q)=g(q)\,g(qe)^{n-1}$. In the aperiodic monoid $N$
+the powers $g(qe)^{n-1}$ are eventually constant, so $a^{kn}$ is eventually
+constant in $n$ and the period of $a$ divides $k$. This holds for all large
+multiples $k$ of $p$, so the period of $a$ divides $p$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:transfer}]
@@ -75,7 +84,7 @@ token and for token-rank vocabularies (one rank per token). Our test suite check
 equality on random schedules; experiment E2 checks it against \texttt{tiktoken} on the
 production vocabularies.
 
-\begin{lemma}[Token boundaries {\cite[Lemma~2(ii)]{berglund2023formalizing}}]\label{s:factor}
+\begin{lemma}[Token boundaries, cf.~{\cite[Lemma~2(i) and Remark~3]{berglund2023formalizing}}]\label{s:factor}
 If $U$ is a consecutive block of tokens in $\tk_{\le i}(w)$, then
 $\tk_{\le i}(\spell(U))=U$.
 \end{lemma}
@@ -141,9 +150,9 @@ monoids~\cite{eilenberg1976}. By Lemma~\mref{lem:step} and
 Lemma~\ref{s:groupfacts}(ii), all its subgroups are $2$-groups. Restricting to
 reachable states and passing to the minimal transducer (a quotient of the trim
 cascade, after making outputs onward, which does not change transitions) preserves
-this. Theorem~\mref{thm:transfer}(b) gives $\SF^{\tk_S}\subseteq\FO[<,\MOD_2]$. A
+this. Theorem~\mref{thm:transfer}(b) gives $\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]$. A
 language with a group of odd order $>1$ in its syntactic monoid is not in
-$\FO[<,\MOD_2]$ by~\cite{stt1995}.
+$\FO[{<},\MOD_2]$ by~\cite{stt1995}.
 \end{proof}
 
 \subsection{Overlap chains and steady states}
@@ -360,7 +369,7 @@ encode exponentially long spellings; the bound uses the expanded input.
 \begin{proof}[Proof of Theorem~\mref{thm:logic}]
 \emph{Tokens as character positions.} A token word $u=\tk_S(w)$ is determined by the
 predicates $\mathrm{Start}_t(p)$ (``a token $t$ of $u$ starts at position $p$ of
-$w$''). A token-level $\FO[<]$ sentence $\psi$ translates into a character-level
+$w$''). A token-level $\FO[{<}]$ sentence $\psi$ translates into a character-level
 sentence $\psi^\flat$ over these predicates: relativise quantifiers to positions
 satisfying $\bigvee_t\mathrm{Start}_t$, keep $<$, and replace the label $t$ by
 $\mathrm{Start}_t$. Conversely, a character-level formula with predicates
@@ -368,11 +377,11 @@ $\mathrm{Start}_t$ and letters translates into a token-level formula by represen
 a character position as a pair (token position, offset $<\ell$): quantifiers become a
 token quantifier followed by a finite disjunction over offsets, the order is
 lexicographic, and letters and $\mathrm{Start}_t$ are read off the token label. So
-$\FO[<]^{\tk_S}=\FO[<,\{\mathrm{Start}_t\}]$, and it remains to show
-$\FO[<,\{\mathrm{Start}_t\}]=\FO[<,\RunPos_S]$.
+$\FO[{<}]^{\tk_S}=\FO[{<},\{\mathrm{Start}_t\}]$, and it remains to show
+$\FO[{<},\{\mathrm{Start}_t\}]=\FO[{<},\RunPos_S]$.
 
 \emph{$\subseteq$.} We show by induction on $i$ that the predicates
-$\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[<,\RunPos_S]$. For
+$\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[{<},\RunPos_S]$. For
 $i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. At step $i$, a newly merged $t_i$
 starts at the left member of an eligible pair at an even offset from the beginning
 of its overlap chain. A token outside the selected pairs keeps its old label,
@@ -416,17 +425,123 @@ character and a fixed offset of one. This constructs the formula with arbitrary
 contexts on both sides of the chain.
 \end{proof}
 
+\subsection{Languages and their least spectra}
+
+\begin{lemma}[Canonical token words]\label{s:canonical}
+For every merge schedule $S$, a token word $t_1\cdots t_m$ lies in $\tk_S(\Sig^*)$
+iff $\tk_S(\spell(t_j))=t_j$ for all $j$ and
+$\tk_S(\spell(t_jt_{j+1}))=t_jt_{j+1}$ for all $j<m$.
+\end{lemma}
+\begin{proof}
+If $t_1\cdots t_m=\tk_S(w)$, Lemma~\ref{s:factor} applied to the blocks $t_j$ and
+$t_jt_{j+1}$ gives the conditions. Conversely, assume them and run the passes on
+$\spell(t_1\cdots t_m)$. Call the $m-1$ cuts between consecutive blocks
+\emph{list cuts}. Suppose some merge crosses a list cut, let $i$ be the first pass
+with such a merge, and take its leftmost one, across the cut between $t_j$ and
+$t_{j+1}$. Before pass $i$ no list cut has been crossed, so the tokens over each
+block are those of its spelling in isolation, as in Lemma~\ref{s:factor}. The
+same holds for the word $\spell(t_jt_{j+1})$ in isolation, whose middle cut is
+not crossed before pass $i$ because its final parse is $t_jt_{j+1}$. In pass $i$
+no merge crosses the cut before $t_j$, so the scan copies the token before that
+cut and starts afresh at $t_j$. Up to the crossing merge it reads only tokens
+inside $t_jt_{j+1}$, so the isolated scan of $\spell(t_jt_{j+1})$ makes the same
+choices and crosses its middle cut, which is never restored. This contradicts
+$\tk_S(\spell(t_jt_{j+1}))=t_jt_{j+1}$. Hence no list cut is crossed, each block
+evolves as in isolation, and the result is $t_1\cdots t_m$.
+\end{proof}
+
+Consequently the image of $\tk_S$ is recognised by the automaton whose states
+are a start state, one state for each token $t$ with $\tk_S(\spell(t))=t$, and a
+sink. Every nonempty token word $v$ sends a state either to the sink or to the
+state of its last token, and which of the two happens is the same for every
+power $v^n$, $n\ge2$. So $[v]^2=[v]^3$, and the image is star-free.
+
+\begin{proof}[Proof of Theorem~\mref{thm:needs}]
+\emph{(iii)$\Rightarrow$(i).} The tokenizer is injective, so
+$L=\tk_S^{-1}(\tk_S(L))$.
+
+\emph{(i)$\Rightarrow$(ii).} Let $L=\tk_S^{-1}(K)$ with $K$ star-free, recognised
+by an aperiodic monoid $N$. The cascade in the proof of
+Theorem~\mref{thm:transfer} defines a morphism $\psi:\Sig^*\to N\wr\Tm_{\tk_S}$
+recognising $L$, so $\eta_L=\theta\circ\psi$ for a morphism $\theta$ from
+$\psi(\Sig^*)$ onto $M(L)$. A morphism cannot increase periods. By
+Lemma~\ref{s:groupfacts}(iv), $\psi(u)$ has the period of $[u]$. By
+Lemma~\ref{s:states}, every state $q$ of the minimal transducer satisfies
+$q\cdot u^{n+M_S(u)}=q\cdot u^n$ for large $n$, so the period of $[u]$ divides
+$M_S(u)$.
+
+\emph{(ii)$\Rightarrow$(iii).} A token word lies in $\tk_S(L)$ iff it is canonical
+and its spelling lies in $L$. Let $D$ be the automaton for the image described
+above, and let $B$ have the states $(q,x)$ with $q$ a state of $D$ other than the
+sink and $x\in M(L)$, plus one sink $\bot$. A token $t$ sends $(q,x)$ to
+$(q\cdot t,\,x\,\eta_L(\spell(t)))$, or to $\bot$ if $q\cdot t$ is the sink of $D$.
+With the accepting states $(q,x)$, $x\in\eta_L(L)$, the automaton $B$ recognises
+$\tk_S(L)$. We show that its transition monoid is aperiodic.
+
+Let $v$ be a nonempty token word and $w=\spell(v)$. If $\eta_L(w)$ is
+aperiodic, both components are eventually constant along $v^n$. Otherwise write
+$w=u^j$ with $u$ primitive. As $\eta_L(w)=\eta_L(u)^j$ is not aperiodic,
+$m_L(u)\nmid j$, so $M:=M_S(u)$ does not divide $j$ by (ii), and $M\ge2$.
+Suppose $q\cdot v^2$ is not the sink for some state $q$. Then all tokens of $v$
+and all bigrams of $v^2$ are canonical, so every $v^n$ is canonical by
+Lemma~\ref{s:canonical} and $v^n=\tk_S(u^{jn})$. By (S1) and (S2) of
+Lemma~\ref{s:stability} with empty contexts,
+$\tk_S(u^N)=A\,X^{m_N}B_{N\bmod M}$ with $|A|,|B_r|\le c$, where $X$ is a single
+token spelling a conjugate of $u^{M}$ and $m_N\to\infty$. Take $n$ with
+$|v^n|\ge|v|+2c$. A whole period of the periodic token word $v^n$ lies inside
+the block $X^{m_{jn}}$, so every token of $v$ is $X$ and $j|u|=|w|=|v|\,M|u|$.
+This contradicts $M\nmid j$. Hence $v^2$ sends every state of $B$ to $\bot$, and
+$[v]^2=[v]^3$. The transition monoid of $B$ is aperiodic, so $\tk_S(L)$ is
+star-free~\cite{schutzenberger1965}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\mref{cor:needs}]
+If $L\in\SF^{\tk_S}$, then $m_L$ divides $M_S$, so its values are powers of two
+and it is nontrivial only on $\Spec(S)$. Conversely, if $m_L$ has these two
+properties, Theorem~\mref{thm:realisation} gives a schedule $S_L$ with
+$M_{S_L}=m_L$, and $L\in\SF^{\tk_{S_L}}$ by Theorem~\mref{thm:needs}. If also
+$L\in\SF^{\tk_T}$, then $m_L$ divides $M_T$, so
+$\SF^{\tk_{S_L}}\subseteq\SF^{\tk_T}$ by Corollary~\mref{cor:comparison}, and $T$
+needs at least $\log_2 M_T(\rho)\ge\log_2 m_L(\rho)$ self-merges for each
+necklace $\rho$, as in the proof of Theorem~\mref{thm:realisation}.
+
+Now assume that $m_L(\rho)>1$ for only finitely many necklaces $\rho$. Let
+$x\in M(L)$ be non-aperiodic, let $G$ be the maximal subgroup at $x^\omega$, and
+$g=x^{\omega+1}\in G\setminus\{x^\omega\}$. If $\eta_L(w)=\eta_L(w')=x$, then $g$
+is the image of $w^a$ and of $w'^b$ for all large $a,b\equiv1\pmod{|G|}$. If
+$\prim(w)\ne\prim(w')$, the word $w^aw'^b$ is primitive by
+Lyndon--Sch\"utzenberger, and for large $a,b$ its necklace lies outside the
+finite set where $m_L>1$. So $g^2$, its image, is aperiodic and hence equal to
+the identity of $G$. The same argument for $w^{2a}w'^b$ gives $g^3$ equal to the
+identity, so $g$ is the identity, a contradiction. Hence all words with image
+$x$ have one primitive root $u_x$, and a shortest such word has length less than
+$|M(L)|$, since breadth-first search from the identity reaches every element
+within $|M(L)|-1$ letters.
+
+This yields the algorithm. Compute $M(L)$ from a minimal automaton, together with
+a shortest word for each element. For each non-aperiodic $x$, let $u_x$ be the
+root of that word, and explore the pairs $(y,i)$ of an element $y$ and a phase
+$i$ of the word read so far in $u_x^\infty$, with an extra value for words that
+are not prefixes of $u_x^\infty$, starting from $(1,0)$. Every word with image
+$x$ is a power of $u_x$ iff no reachable pair has $y=x$ and phase other than
+zero. If all tests succeed, $m_L$ is nontrivial exactly on the necklaces of the
+words $u_x$, with value the period of $\eta_L(u_x)$. If one fails, $m_L$ is
+nontrivial on infinitely many necklaces by the previous paragraph. Each search
+visits at most $|M(L)|\,(|u_x|+1)$ pairs, so the whole computation is polynomial
+in $|M(L)|$ and $|\Sig|$. Together with
+Algorithm~\mref{alg:spectrum} for $\Spec(S)$, Theorem~\mref{thm:needs} decides
+whether $L\in\SF^{\tk_S}$.
+\end{proof}
+
 \begin{proof}[Proof of Corollary~\mref{cor:transformers}]
 The first sentence combines Theorem~\mref{thm:logic} with the characterisation
 of strictly masked unique hard attention on nonempty token words without
 position embeddings~\cite{yang2024masked}. Nonempty character inputs produce
-nonempty token words. For length parity, let $k>\ell$ be even and
-$\sigma=ab^k$, which is primitive and longer than every token. By
-Theorem~\mref{thm:structure}(a), $[\sigma]$ is aperiodic, so for star-free $L$ the
-membership of $\sigma^n$ in $\tk_S^{-1}(L)$ is eventually constant in $n$ (the
-syntactic image of $\sigma^n$ in the recognising monoid $N\wr\Tm_{\tk_S}$ is eventually
-constant because both components are). But $|\sigma^n|=n(k+1)$ has the parity of $n$.
-The statement about odd groups is Theorem~\mref{thm:2adic}.
+nonempty token words. For length parity and $k$ even, $|(ab^k)^n|=n(k+1)$ has
+the parity of $n$, so $m_L(ab^k)=2$ for infinitely many necklaces. If a subgroup
+of $M(L)$ contains an element of odd prime order $r$, that element is
+$\eta_L(u)^j$ for a primitive $u$, and $r$ divides $m_L(u)$. In both cases
+Corollary~\mref{cor:needs} excludes $L$ from every shadow.
 \end{proof}
 
 \section{Proofs for Section~\mref{sec:greedy}}
@@ -474,9 +589,9 @@ nonempty identity word in the generators after initialisation so that both tests
 have at least two blocks. So $\beta$ factors through
 the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. For
 $A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
-letters and $7+10=17$ tokens. Regular languages whose syntactic monoid contains a
-non-solvable group are $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
-reductions~\cite[Theorem~7]{barrington1992regular}.
+letters and $7+10=17$ tokens. As in the main proof, the non-solvable group makes
+the preimage $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
+reductions~\cite[Theorem~5]{barrington1989}.
 \end{proof}
 
 \begin{proposition}\label{s:parity}
@@ -514,8 +629,8 @@ the words $h(xsy\#)$ and $h(xty\#)$ have the same $L$-membership.
 Consequently $xsy\in C^*$ iff $xty\in C^*$, so $s,t$ have the same
 syntactic image for $C^*$. This gives a surjection from the submonoid
 $\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a nonsolvable
-group as the prescribed divisor, which yields an $\mathrm{NC}^1$-complete
-regular $L$~\cite[Theorem~7]{barrington1992regular}.
+group as the prescribed divisor, which makes $L$ $\mathrm{NC}^1$-complete as in
+Theorem~\mref{thm:universal}.
 \end{proof}
 
 \begin{proposition}[Minimum-cost segmentation]\label{s:unigram}

@@ -1,0 +1,25 @@
+{
+ "agree": 7631,
+ "automata_part_b": 1500,
+ "bigram_characterisation_holds": 1383,
+ "cases": {
+  "A: one extra doubling": 1500,
+  "A: one modulus halved": 698,
+  "A: own schedule": 1500,
+  "A: realisation": 1500,
+  "B: random": 1500,
+  "B: realisation": 933
+ },
+ "compared": 7631,
+ "criterion_false": 1422,
+ "criterion_true": 6209,
+ "languages_part_a": 1500,
+ "largest_syntactic_monoid": 2110,
+ "pairs": 7631,
+ "quick": false,
+ "random_automata_infinite": 549,
+ "schedules_checked_for_bigrams": 1383,
+ "seconds": 7.3,
+ "seed": 637,
+ "skipped": 0
+}

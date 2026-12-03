@@ -9,10 +9,12 @@
 *.synctex.gz
 *.toc
 *.xdv
+*.vtc
 # Python
 __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
-# scratch
+# scratch and smoke-test outputs
 code/data/e3_quick.log
+code/data/*_quick.*

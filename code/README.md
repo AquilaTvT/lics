@@ -48,6 +48,19 @@ schedule = synthesize_spectrum("ab", {"a": 4, "ab": 8})
 print(productive_spectrum(schedule))  # {'a': 4, 'ab': 8}
 ```
 
+Going the other way, `tokcount.language` reads off the spectrum a regular
+language needs. The language below holds when every maximal `a`-run has length
+divisible by four; states 0 to 3 count the current run and state 4 rejects.
+
+```python
+from tokcount.language import DFA, needed_spectrum, image_is_star_free
+
+runs = DFA(("a", "b"), {"a": (1, 2, 3, 0, 4), "b": (0, 4, 4, 4, 4)}, 0, frozenset({0}), 5)
+print(needed_spectrum(runs))                                   # {'a': 4}
+print(image_is_star_free(synthesize_spectrum("ab", {"a": 4}), runs))   # True
+print(image_is_star_free(synthesize_spectrum("ab", {"a": 2}), runs))   # False
+```
+
 | module | contents |
 |---|---|
 | `tokcount/bpe.py` | merge schedules, ordered passes, streaming cascade, priority-queue reference and prefix-code construction |
@@ -56,6 +69,7 @@ print(productive_spectrum(schedule))  # {'a': 4, 'ab': 8}
 | `tokcount/monoid.py` | transition monoids, aperiodicity, maximal subgroups and their isomorphism types |
 | `tokcount/spectrum.py` | spectrum by isolated target parsing (Algorithm 1) or periodic necklaces, productive pairs, synthesis from prescribed moduli |
 | `tokcount/production.py` | loaders for tiktoken and Hugging Face tokenizers, measured and predicted moduli |
+| `tokcount/language.py` | automata for regular languages, the periods a language needs, preimages and images under a schedule |
 | `tokcount/words.py` | primitive roots, Lyndon representatives, necklaces |
 
 ## Experiments
@@ -63,6 +77,7 @@ print(productive_spectrum(schedule))  # {'a': 4, 'ab': 8}
 | script | paper | output | time (4 cores) |
 |---|---|---|---|
 | `experiments/e1_exhaustive.py` | machine checks of the structure theorems | `data/e1_summary.json`, `data/e1a_by_k.csv`, `data/e1d_groups.csv` | ~15 min |
+| `experiments/e1e_languages.py` | languages through schedules: the needed spectrum against star-free token images | `data/e1e_languages.json`, `data/e1e_languages.csv` | ~10 s |
 | `experiments/e2_production.py` | fifteen production tokenizers | `data/e2_production.csv` | ~40 min |
 | `experiments/e2b_semantics.py` | pass semantics vs. official tiktoken | `data/e2b_semantics.json` | ~10 min |
 | `experiments/e2c_monotone.py` | forward references in the eight pair-rank merge lists | `data/e2_monotone.json` | |
@@ -86,6 +101,9 @@ The four main experiment drivers accept `--quick` for a smoke test. All randomne
   spectra and check Pythia's space period with and without preprocessing.
   To use local copies, pass `--input-dir DIR` with files named after the
   tokenizer column (`.tiktoken` for rank files, `.json` for Hugging Face).
+* `e1e_languages.csv`: one row per schedule and language: which part of the
+  experiment, how the schedule was chosen, its spectrum, the needed spectrum of
+  the language (or `infinite`), the two criteria and whether they agree.
 * `e3_probe.csv`: model, pattern, layer, modulus m, probe accuracy, accuracy of a
   probe that reads only the last eight token identities, prediction gcd(m, M)/m, M.
 * `e4_train.csv`: task, tokenizer, seed, modulus, in-distribution and extrapolation

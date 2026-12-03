@@ -1,4 +1,4 @@
-% What the Tokenizer Counts -- LIPIcs version (LICS 2027 format: LIPIcs, at most 22
+% What Tokenizers Count -- LIPIcs version (LICS 2027 format: LIPIcs, at most 22
 % pages excluding references; a clearly marked appendix may follow).
 %   main.tex        paper only; the appendix is the separate supplement
 %   submission.tex  paper followed by the full appendix (single PDF for submission)
@@ -80,6 +80,10 @@ The spectrum is computable in $O(N\log(2+N))$ time for total target spelling
 length $N$. Inclusion between the classes of two schedules is pointwise
 divisibility of their spectra, and every finite spectrum is realised by a
 schedule with the fewest possible self-merges and the shortest possible tokens.
+Conversely, a regular language is definable through a schedule exactly when the
+period of each primitive word in its syntactic monoid divides the modulus of that
+word, so each language that some schedule exposes has a least spectrum,
+computable from its automaton.
 The order of the merge list matters: moving one rule to the end of a list
 without self-pairs lets a priority-queue tokenizer simulate a prefix code and
 recognise an $\mathrm{NC}^1$-complete language from its last token, even over two
@@ -111,7 +115,9 @@ periodic inputs in deployed tokenizers and in two model experiments.
 \section{Conclusion}\label{sec:conclusion}
 
 The spectrum says exactly what a star-free recogniser can express through an
-ordered BPE schedule, and it can be used in reverse. To expose the length of an
+ordered BPE schedule, and \cref{thm:needs} lets it be used in reverse: a
+regular language is exposed by exactly those schedules whose moduli are
+multiples of its periods. To expose the length of an
 $a$-run modulo four and the number of $ab$ copies in a run modulo eight, and
 nothing else, a schedule needs exactly five self-merges. No finite choice of
 patterns gives the parity of arbitrary words over two letters, whereas greedy

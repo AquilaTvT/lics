@@ -6,8 +6,11 @@ character languages a star-free token readout recognises. Pointwise divisibility
 of the moduli decides inclusion between the language classes of two schedules.
 Every finite spectrum can also be realised by a fresh-target pair-rank schedule.
 The construction attains the minimum number of self-merges and the minimum
-possible maximum token length. Under greedy longest match a last-token test
-can already have an NC¹-complete character preimage.
+possible maximum token length. Conversely, a regular language is definable
+through a schedule exactly when the period of each primitive word in its
+syntactic monoid divides that word's modulus, so each language has a least
+sufficient spectrum. Under greedy longest match a last-token test can already
+have an NC¹-complete character preimage.
 
 | deliverable | file |
 |---|---|
@@ -23,7 +26,7 @@ Build everything from the raw data:
 
 ```
 make test       # unit tests
-make data       # rerun the four experiments (2-3 h on 4 CPU cores)
+make data       # rerun the experiments (2-3 h on 4 CPU cores)
 make figures    # figures, tables and every quoted number, from code/data/
 make pdf        # paper, supplement and the two notes
 make release    # code + data bundle

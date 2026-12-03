@@ -529,6 +529,28 @@ def e1_numbers(macros):
     macros["AfiveLetters"] = str(a5["alphabet_size"])
 
 
+def e1e_numbers(macros):
+    """Languages through schedules: criterion (ii) against star-freeness of the image (iii)."""
+    d = json.load(open(os.path.join(DATA, "e1e_languages.json")))
+    if d["quick"] or d["languages_part_a"] != 1500 or d["automata_part_b"] != 1500:
+        raise ValueError("E1e must be the full run")
+    if d["skipped"] or d["compared"] != d["pairs"] or d["agree"] != d["compared"]:
+        raise ValueError("E1e found a disagreement or skipped a pair")
+    if d["bigram_characterisation_holds"] != d["schedules_checked_for_bigrams"]:
+        raise ValueError("E1e: the image of a schedule is not the bigram-local language")
+    rows = read_csv("e1e_languages.csv")
+    if len(rows) != d["pairs"] or any(r["agree"] != "1" for r in rows):
+        raise ValueError("E1e table and summary disagree")
+    macros["EoneEPairs"] = fmt_int(d["pairs"])
+    macros["EoneETrue"] = fmt_int(d["criterion_true"])
+    macros["EoneEFalse"] = fmt_int(d["criterion_false"])
+    macros["EoneELanguages"] = fmt_int(d["languages_part_a"])
+    macros["EoneEAutomata"] = fmt_int(d["automata_part_b"])
+    macros["EoneEInfinite"] = fmt_int(d["random_automata_infinite"])
+    macros["EoneESchedules"] = fmt_int(d["schedules_checked_for_bigrams"])
+    macros["EoneEMaxMonoid"] = fmt_int(d["largest_syntactic_monoid"])
+
+
 REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRank", "EoneCCases", "EoneCAgree",
             "EoneCLong", "EoneCNontrivial", "EoneGroupTypes", "EoneDExhaustiveVocab", "EoneDExhaustiveGroups", "EoneDRandomVocab",
             "EoneDRandomNonabelian", "EoneDRandomAll", "AfiveOrder", "AfiveTokens", "AfiveLetters", "ProdPairs",
@@ -538,7 +560,8 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "ProbeSameRefMaxGap", "ProbeDiffRefCount", "ProbeDiffRefMinGap", "ProbeDiffRefMeanGap", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
-            "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows"]
+            "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows", "EoneEPairs", "EoneETrue",
+            "EoneEFalse", "EoneELanguages", "EoneEAutomata", "EoneEInfinite", "EoneESchedules", "EoneEMaxMonoid"]
 
 
 def write_macros(macros):
@@ -605,6 +628,7 @@ def main():
     rows, prows, trows = (read_csv(f) for f in ("e2_production.csv", "e3_probe.csv", "e4_train.csv"))
     validate_measurements(rows, prows, trows)
     e1_numbers(macros)
+    e1e_numbers(macros)
     semantics_numbers(macros)
     monotone_numbers(macros)
     fig_production(rows, macros)

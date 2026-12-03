@@ -280,3 +280,29 @@ def test_greedy_readout_at_a_code_boundary():
     assert missing == ["01"]
     restored = BPE.from_merges("01", merges[-1:] + merges[:-1])
     assert productive_spectrum(restored) == {}
+
+
+def test_priority_list_run_is_a_left_to_right_tree_scan():
+    """The priority-queue run of the encoded code equals a one-pass scan on every binary input."""
+    code = {"a", "ba", "bba", "bbb", "#", "b#", "bb#"}
+    _, merges = binary_priority_code(code)
+    priority = BPE.from_merges("01", merges)
+    tree = {left + right for left, right in merges}
+
+    def scan(bits):
+        out, i = [], 0
+        while i < len(bits):
+            if bits.startswith("01", i):
+                token, i = "01", i + 2
+                while i < len(bits) and token + bits[i] in tree:
+                    token, i = token + bits[i], i + 1
+                out.append(token)
+            else:
+                out.append(bits[i])
+                i += 1
+        return out
+
+    for size in range(14):
+        for bits in product("01", repeat=size):
+            word = "".join(bits)
+            assert priority.encode_reference(word) == scan(word)

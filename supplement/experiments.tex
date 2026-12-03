@@ -18,7 +18,7 @@ subsequential transducer~\cite{choffrut2003minimizing,mohri1997}; a unit test ch
 computes the tokenizer on random inputs. To compute the spectrum independently,
 E1 follows the periodic token sequence of each candidate primitive root
 as in Definition~\mref{def:spectrum}, using an index of the merge ranks to
-skip passes that leave the necklace unchanged. For each enumerated and random
+skip passes that leave the token necklace unchanged. For each enumerated and random
 schedule in the group checks, the released driver also compares the result
 with the isolated-pair computation in Algorithm~\mref{alg:spectrum}.
 
@@ -119,7 +119,7 @@ with the encoding's own regular expression. For Hugging Face tokenizers we use t
 \texttt{merges} list (pair rank) and the tokenizer's normaliser and pre-tokenizer.
 If one chunk covers the run, the pattern as it appears inside the chunk (after
 byte-level or meta-space mapping) is reduced to its primitive root, and E2
-scans the passes in order on the corresponding necklace
+scans the passes in order on the corresponding token necklace
 (Definition~\mref{def:spectrum}); if the
 run is cut into bounded chunks, the prediction is the period of the cut in copies of
 $\rho$; if the pre-tokenizer deletes the run (whitespace splitting), the prediction is
@@ -151,7 +151,7 @@ block one space at a time up to the longest space token (16 spaces). This affect
 
 \paragraph*{Independent spectrum computation.}
 On twelve BPE tables pinned by file digest in \path{production_spectra.csv},
-the necklace computation and Algorithm~\mref{alg:spectrum} give identical
+the token-necklace computation and Algorithm~\mref{alg:spectrum} give identical
 spectra for the ordered passes. For Mistral and Llama-2 this comparison
 uses literal pass order. Pythia's merge table assigns modulus 512 to
 \texttt{U+0120}, the token alphabet's representation of the space byte

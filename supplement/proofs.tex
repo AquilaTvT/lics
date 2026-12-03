@@ -121,7 +121,7 @@ excludes this spelling from the vocabulary. Appending the single rule
 $(u,v)$ gives the new spelling its singleton parse and preserves every old
 singleton parse. This applies to the unequal pairs and to each self-pair:
 stability supplies two consecutive copies even for a pair crossing the chosen
-origin of the periodic necklace.
+origin of the periodic token necklace.
 
 \subsection{One step}
 
@@ -130,14 +130,18 @@ The transducer is described in the main text; let $\mathcal L_i$ be the set of l
 members of pairs in $P_i$. For a letter $y$ (a token), the map $p\mapsto p\cdot y$
 sends every state into $\{\bot,y\}$ if $y\in\mathcal L_i$ and into $\{\bot\}$
 otherwise. A subgroup $G$ of the transition monoid with identity $e$ acts faithfully by
-permutations on the image $I$ of $e$, and every element of $G$ maps $I$ onto $I$; for a non-trivial group, $e$ is a positive power of a non-identity element represented by a nonempty word, so $|I|\le 2$. If $|I|=2$, write $I=\{s_1,s_2\}$
-and let $g=[y_1\cdots y_r]$ swap them. The intermediate images
-$I\cdot y_1\cdots y_j$ have two elements each, so every $y_j\in\mathcal L_i$ and the
-two points travel as follows: one of them is in $\bot$ and moves to $y_j$, the other
-is $y_{j-1}$ (or $s\in I$ for $j=1$) and moves to $\bot$, which requires
-$(y_{j-1},y_j)\in P_i$. Hence one point alternates between $\bot$ and a token, and
-$g$ swaps the two points only if $r$ is odd, $\bot\in I$, and $I=\{\bot,s\}$ with
-$y_r=s$ and $(s,y_1),(y_1,y_2),\dots,(y_{r-1},s)\in P_i$. All these pairs spell
+permutations on the image $I$ of $e$, and every element of $G$ maps $I$ onto $I$. If $G$
+is nontrivial, $e$ is a power of a non-identity element represented by a nonempty
+word, so $|I|\le 2$. Let $g=[y_1\cdots y_r]\in G$ be a non-identity element. It maps
+all states into $\{\bot,y_r\}$ and $I$ onto $I$, so $I=\{\bot,s\}$ with $s=y_r$, and
+$g$ swaps $\bot$ and $s$. Put $y_0=s$. The images of $\bot$ and $s$ after
+$y_1\cdots y_j$ stay distinct, so they are $\bot$ and $y_j$, and $y_j\in\mathcal L_i$.
+From $\bot$ the letter $y_j$ leads to $y_j$; from $y_{j-1}$ it leads to $\bot$ exactly
+when $(y_{j-1},y_j)\in P_i$, and to $y_j$ otherwise. By induction on $j$ the two
+points sit at $\bot$ and $y_{j-1}$ before reading $y_j$, so
+$(y_{j-1},y_j)\in P_i$, and the point that started at $\bot$ is at $y_j$ for odd
+$j$ and at $\bot$ for even $j$. As $g$ sends $\bot$ to $s=y_r$, $r$ is odd, and
+$(s,y_1),(y_1,y_2),\dots,(y_{r-1},s)\in P_i$. All these pairs spell
 $\spell(t_i)$, so $|y_{j}|+|y_{j+1}|=|t_i|$ around a cycle of odd length $r$; hence
 all $|y_j|=|t_i|/2$, every $y_j$ is the first half of $t_i$, and $(s,s)\in P_i$.
 \end{proof}
@@ -170,7 +174,7 @@ For every $i\le k$:
 \begin{enumerate}
 \item[(S1)] If $e_i>1$ then $\gamma_i$ is a single token $X_i$ with
 $\spell(X_i)=\rho'^{\,e_i}$ for a conjugate $\rho'$ of $\rho$; if $e_i=1$ then
-$\gamma_i$ spells one conjugate of $\rho$.
+one period of $\gamma_i$ spells a conjugate of $\rho$.
 \item[(S2)] For all $x,z\in\Sig^*$ there are $c,n_0$ and token words $A$, $B_r$
 ($0\le r<e_i$), $|A|,|B_r|\le c$, such that for $n\ge n_0$,
 $\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B_{n\bmod e_i}$, where $\gamma$ is a fixed
@@ -179,41 +183,47 @@ rotation of $\gamma_i$ and $m_n=(n-d_{n\bmod e_i})/e_i$ for integers $d_r$.
 of both contexts: inside any factor $\rho^n$, deleting a prefix and suffix of at
 most $D_i(\rho)$ characters leaves a (possibly empty) concatenation of whole
 copies of a rotation of $\gamma_i$ in the actual tokenization.
-\item[(S3)] When $i<k$, in $\gamma_i^{\Z}$, overlap chains of step $i+1$ have length at most
-$|\gamma_i|$, unless $\gamma_i=[x]$ and $(x,x)\in P_{i+1}$.
+\item[(S3)] When $i<k$, every cyclic adjacency of the token necklace $\gamma_i$ is a
+pair of $P_{i+1}$ only if $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
+in all other cases overlap chains of step $i+1$ in $\gamma_i^{\Z}$ have length at
+most $|\gamma_i|$.
 \item[(S4)] When $i<k$, there is a constant $C_i$ such that every overlap chain of step $i+1$ in
-$\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $x^m$
-of one token with step $i+1$ live for $\prim(\spell(x))$.
+$\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $y^m$
+of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-These statements are proved together by induction on $i$: (S1) for $i$ uses (S3)
-for $i-1$, and (S3), (S4) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can be absorbed into the
-central block. For fixed contexts the number absorbed on the left is fixed, and
-the number on the right depends only on the residue.
+These statements and the soundness of Definition~\mref{def:spectrum} are proved
+together by induction on $i$. The cut used in the definition at step $i$ exists
+by (S3) for $i-1$, and the result does not depend on it, since the scan restarts
+at every adjacency outside $P_i$. (S1) for $i$ uses (S3) for $i-1$, and (S3),
+(S4) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can
+be absorbed into the central block. For fixed contexts the number absorbed on the
+left is fixed, and the number on the right depends only on the residue.
 
-(S1) $\gamma_0$ spells $\rho$. A live step turns $[x]$ into $[t_i]$ with
-$\spell(t_i)=\spell(x)^2$, doubling $e$. A non-live step on a single-token necklace
-$[x]$ changes nothing, since the only adjacencies are $(x,x)\notin P_i$. A non-live
-step on a necklace with at least two tokens preserves the spelled word of a period
-(cut at an edge that is not in a chain). Its new necklace is primitive,
-since a proper power of token words would spell a proper power of characters.
+(S1) $\gamma_0$ spells $\rho$. A live step turns $[y]$ into $[t_i]$ with
+$\spell(t_i)=\spell(y)^2$, doubling $e$. A non-live step on a one-token necklace
+$[y]$ changes nothing, since the only adjacency is $(y,y)\notin P_i$. A non-live
+step on a token necklace with at least two tokens preserves the spelled word of a
+period (cut at an edge that is not in a chain). Its new token necklace is
+primitive, since a proper power of token words would spell a proper power of
+characters.
 
 (S2) Induction on $i$; $i=0$ is trivial with $A=x$, $\gamma=\rho$, $B=z$, $e_0=1$.
 Assume (S2) for $i-1$, giving $A\gamma^{m}B_r$ with $\gamma$ a rotation of
 $\gamma_{i-1}$.
 
-\emph{Live step.} Then $\gamma=[x]$, $(x,x)\in P_i$, and the word is $Ax^mB_r$ with
-$x^m$ a maximal run. A pair of $P_i$ that involves $x$ is $(x,x)$: a pair $(a,x)$ or
-$(x,a)$ spells $\spell(t_i)=\spell(x)^2$, so $\spell(a)=\spell(x)$ and $a=x$ (tokens
+\emph{Live step.} Then $\gamma=[y]$, $(y,y)\in P_i$, and the word is $Ay^mB_r$ with
+$y^m$ a maximal run. A pair of $P_i$ that involves $y$ is $(y,y)$: a pair $(a,y)$ or
+$(y,a)$ spells $\spell(t_i)=\spell(y)^2$, so $\spell(a)=\spell(y)$ and $a=y$ (tokens
 are identified with their spellings). Hence no chain crosses the ends of the run, the
 run is paired from its first token, and it becomes
-$t_i^{\lfloor m/2\rfloor}x^{m\bmod 2}$, while $A$ and $B_r$ are rewritten on their
+$t_i^{\lfloor m/2\rfloor}y^{m\bmod 2}$, while $A$ and $B_r$ are rewritten on their
 own into $A'$ and $B''_r$. The parity of $m=m_n$ depends on $n\bmod 2e_{i-1}=n\bmod
-e_i$, so $B'_{n\bmod e_i}=x^{m\bmod 2}B''_r$, and the new exponent
+e_i$, so $B'_{n\bmod e_i}=y^{m\bmod 2}B''_r$, and the new exponent
 $\lfloor m_n/2\rfloor$ is affine in $n$ with slope $1/e_i$ on each residue class.
 
-\emph{Non-live step.} If $\gamma=[x]$ with $(x,x)\notin P_i$, the run is untouched
+\emph{Non-live step.} If $\gamma=[y]$ with $(y,y)\notin P_i$, the run is untouched
 and only the boundaries change. Otherwise $|\gamma|\ge 2$ and by (S3) for $i-1$ all
 chains inside $\gamma^{\Z}$ have length $\le|\gamma|$, start at the same offsets in
 every period, and are therefore rewritten identically in every period. A chain that
@@ -226,8 +236,8 @@ $\gamma'$ a rotation of $\gamma_i$.
 (U) At step zero use the given factor. At a non-live step, start and end the
 retained interior at occurrences of the same missing cyclic edge. Such an edge
 occurs once per period or more. No merge crosses either cut, and the interior is
-rewritten one period at a time. At a live step, all interior tokens are $x$.
-Regardless of pairing phase at the left cut, dropping at most one $x$ at each
+rewritten one period at a time. At a live step, all interior tokens are $y$.
+Regardless of pairing phase at the left cut, dropping at most one $y$ at each
 end leaves pairs that become $t_i$. In either case the additional characters
 discarded at each end are at most two old spelled periods. A factor too short
 to contain a complete interior can be covered by the two enlarged boundary
@@ -237,16 +247,16 @@ windows. This proves (U) inductively.
 on some finite input. By Lemma~\mref{lem:normal}, at most one pair from
 $P_{i+1}$ can occur there. If a chain covers all cyclic adjacencies, these
 are therefore repetitions of the same pair. Consecutive pairs share a
-token, so the necklace consists entirely of copies of one token $x$.
-Its primitive token period is then $[x]$ with $(x,x)\in P_{i+1}$.
+token, so the token necklace consists entirely of copies of one token $y$.
+Its primitive token period is then $[y]$ with $(y,y)\in P_{i+1}$.
 
 (S4) On any input all eligible pairs again have the same two labels.
 If the operands differ, no two eligible pairs can overlap. Otherwise each
-chain is a run of a token $x$. Write $\spell(x)=\sigma^a$ with $\sigma$
+chain is a run of a token $y$. Write $\spell(y)=\sigma^a$ with $\sigma$
 primitive. By Lemmas~\ref{s:factor} and~\ref{s:tile}, the existence of the
-pair gives $\tk_{\le i}(\sigma^{am})=[x]^m$ for every $m\ge1$.
+pair gives $\tk_{\le i}(\sigma^{am})=[y]^m$ for every $m\ge1$.
 By (S2) arbitrarily many periods of $\gamma_i(\sigma)$ occur in these
-outputs, so $\gamma_i(\sigma)=[x]$ and pass $i+1$ is live for $\sigma$.
+outputs, so $\gamma_i(\sigma)=[y]$ and pass $i+1$ is live for $\sigma$.
 Thus every chain of two or more overlapping pairs is of the stated live form.
 \end{proof}
 
@@ -259,10 +269,13 @@ $n$.
 \end{lemma}
 \begin{proof}
 Work first in the streaming cascade, without flushing at the end of a prefix.
-On $x\rho^\omega$, the output stream after stage $i$ has an ultimately periodic
-tail $\gamma_i^\omega$ up to rotation. Indeed the finite prefix affects a live
-step only through the phase of pairing, and a missing edge restarts a non-live scan.
-The base stream is $x\rho^\omega$.
+The tokens emitted by the first $i$ stages while reading $x\rho^n$ form a prefix of
+$\tk_{\le i}(x\rho^{n'})$ for every $n'\ge n$, because a stage emits a token only
+when no continuation can change it. By (S2) of Lemma~\ref{s:stability} with empty
+right context, these words are $A\gamma^{m_{n'}}B_{n'\bmod e_i}$ with
+$m_{n'}\to\infty$, and the pending buffers have bounded size. Hence the stream
+emitted after stage $i$ on $x\rho^\omega$ is $A\gamma^\omega$ with $\gamma$ a
+rotation of $\gamma_i$. The base stream is $x\rho^\omega$.
 
 We show by induction that the first $i$ states repeat after $e_i$ copies of $\rho$
 at every sufficiently late copy boundary. For $i=0$ this is vacuous. By induction,
@@ -339,7 +352,8 @@ syntactic monoid contains $\ZZ2$.
 
 (d) The split lists have total size at most $N=\sum_i|\spell(t_i)|$ because
 each cut in a spelling determines at most one pair. We assume character
-and token identifiers fit in a machine word. A balanced search tree on
+and token identifiers fit in a machine word; equal spellings carry equal
+identifiers, since tokens are identified with their spellings. A balanced search tree on
 ordered pairs stores the rank and target of each retained rule. By
 Proposition~\ref{s:pq}, its priority-queue parse agrees with the retained
 passes on every spelling. On a spelling of length $m$, keep a doubly linked
@@ -428,26 +442,26 @@ contexts on both sides of the chain.
 \subsection{Languages and their least spectra}
 
 \begin{lemma}[Canonical token words]\label{s:canonical}
-For every merge schedule $S$, a token word $t_1\cdots t_m$ lies in $\tk_S(\Sig^*)$
-iff $\tk_S(\spell(t_j))=t_j$ for all $j$ and
-$\tk_S(\spell(t_jt_{j+1}))=t_jt_{j+1}$ for all $j<m$.
+For every merge schedule $S$, a token word $y_1\cdots y_m$ lies in $\tk_S(\Sig^*)$
+iff $\tk_S(\spell(y_j))=y_j$ for all $j$ and
+$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$ for all $j<m$.
 \end{lemma}
 \begin{proof}
-If $t_1\cdots t_m=\tk_S(w)$, Lemma~\ref{s:factor} applied to the blocks $t_j$ and
-$t_jt_{j+1}$ gives the conditions. Conversely, assume them and run the passes on
-$\spell(t_1\cdots t_m)$. Call the $m-1$ cuts between consecutive blocks
+If $y_1\cdots y_m=\tk_S(w)$, Lemma~\ref{s:factor} applied to the blocks $y_j$ and
+$y_jy_{j+1}$ gives the conditions. Conversely, assume them and run the passes on
+$\spell(y_1\cdots y_m)$. Call the $m-1$ cuts between consecutive blocks
 \emph{list cuts}. Suppose some merge crosses a list cut, let $i$ be the first pass
-with such a merge, and take its leftmost one, across the cut between $t_j$ and
-$t_{j+1}$. Before pass $i$ no list cut has been crossed, so the tokens over each
+with such a merge, and take its leftmost one, across the cut between $y_j$ and
+$y_{j+1}$. Before pass $i$ no list cut has been crossed, so the tokens over each
 block are those of its spelling in isolation, as in Lemma~\ref{s:factor}. The
-same holds for the word $\spell(t_jt_{j+1})$ in isolation, whose middle cut is
-not crossed before pass $i$ because its final parse is $t_jt_{j+1}$. In pass $i$
-no merge crosses the cut before $t_j$, so the scan copies the token before that
-cut and starts afresh at $t_j$. Up to the crossing merge it reads only tokens
-inside $t_jt_{j+1}$, so the isolated scan of $\spell(t_jt_{j+1})$ makes the same
+same holds for the word $\spell(y_jy_{j+1})$ in isolation, whose middle cut is
+not crossed before pass $i$ because its final parse is $y_jy_{j+1}$. In pass $i$
+no merge crosses the cut before $y_j$, so the scan copies the token before that
+cut and starts afresh at $y_j$. Up to the crossing merge it reads only tokens
+inside $y_jy_{j+1}$, so the isolated scan of $\spell(y_jy_{j+1})$ makes the same
 choices and crosses its middle cut, which is never restored. This contradicts
-$\tk_S(\spell(t_jt_{j+1}))=t_jt_{j+1}$. Hence no list cut is crossed, each block
-evolves as in isolation, and the result is $t_1\cdots t_m$.
+$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$. Hence no list cut is crossed, each block
+evolves as in isolation, and the result is $y_1\cdots y_m$.
 \end{proof}
 
 Consequently the image of $\tk_S$ is recognised by the automaton whose states
@@ -601,7 +615,8 @@ at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cu
 
 \begin{proof}[Proof of Proposition~\mref{prop:priority}, details]
 For a given finite monoid choose a finite complete prefix code $C\subseteq A^+$
-as in~\cite[Theorem~1.1 and Corollary~1.5]{pin1978code}. The prefix code
+as in~\cite[Theorem~1.1 and Corollary~1.5]{pin1978code}; Theorem~1.1 there states
+that the code can be chosen complete. The prefix code
 $D$ from the main proof parses $w\#$, $w\in A^*$, into the complete
 $C$-codewords of $w$ followed by $p\#$, where $p$ is its residual proper
 prefix. Indeed no codeword of $C$ prefixes a proper prefix, and the fresh
@@ -621,8 +636,15 @@ codewords share the prefix $011$. Hence the only forward reference is the
 left operand of $(01,1)$, whose producer is the last rule.
 
 Let $L$ be the preimage on the full input alphabet of the test for final
-token $h(\#)$. This is regular: global-priority tokenization is
-subsequential for every finite pair dictionary~\cite[Cor.~5]{nidhogg2026ripple}.
+token $h(\#)$. It is regular. Every rule other than $(0,1)$ has a left operand
+with at least two bits and a single-bit right operand, so on any binary input a
+multi-bit token arises only from $(0,1)$ and grows only to the right, one bit at a
+time. Since $(0,1)$ has the lowest priority, at most one token can grow at any
+time, single bits left of the current seed never change, and a token that cannot
+grow never grows later. The run is therefore a left-to-right scan: copy single
+bits up to the next occurrence of $01$, extend a token from there along the tree
+as far as the input allows, and repeat after it. With one bit of lookahead this is
+computed by a subsequential transducer; see also~\cite[Cor.~5]{nidhogg2026ripple}.
 Let $\eta$ be the syntactic morphism of $L$. If
 $\eta(h(s))=\eta(h(t))$ for $s,t\in A^*$, then for any $x,y\in A^*$
 the words $h(xsy\#)$ and $h(xty\#)$ have the same $L$-membership.

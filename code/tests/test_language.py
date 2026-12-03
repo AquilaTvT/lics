@@ -78,3 +78,57 @@ def test_preimages_need_a_divisor_of_their_schedule():
         need = needed_spectrum(L)
         assert need is not None and divides_spectrum(need, productive_spectrum(T))
         assert image_is_star_free(synthesize_spectrum("ab", need), L)
+
+
+def _transformation(dfa, word):
+    t = tuple(range(dfa.n))
+    for a in word:
+        t = tuple(dfa.delta[a][q] for q in t)
+    return t
+
+
+def _has_long_cycle(t):
+    """True iff the transformation has a cycle of length at least two (it is not aperiodic)."""
+    for s in range(len(t)):
+        seen, q = [], s
+        while q not in seen:
+            seen.append(q)
+            q = t[q]
+        if len(seen) - seen.index(q) >= 2:
+            return True
+    return False
+
+
+def _two_word_witness(dfa, max_len):
+    """Words with the same non-aperiodic image that differ before either ends."""
+    by_image = {}
+    for length in range(1, max_len + 1):
+        for k in range(2 ** length):
+            w = tuple("ab"[(k >> i) & 1] for i in range(length))
+            t = _transformation(dfa, w)
+            if _has_long_cycle(t):
+                for v in by_image.get(t, ()):
+                    m = min(len(v), len(w))
+                    if v[:m] != w[:m]:
+                        return v, w
+                by_image.setdefault(t, []).append(w)
+    return None
+
+
+def test_infinite_support_has_a_two_word_witness():
+    # the criterion behind the PSPACE upper bound: m_L is nontrivial on infinitely many
+    # necklaces iff two words with one non-aperiodic image differ before either ends
+    rng = random.Random(DEFAULT_SEED)
+    infinite = 0
+    for _ in range(150):
+        n = rng.randint(2, 4)
+        delta = {a: tuple(rng.randrange(n) for _ in range(n)) for a in "ab"}
+        acc = frozenset(q for q in range(n) if rng.random() < 0.5) or frozenset({0})
+        dfa = minimize(DFA(("a", "b"), delta, 0, acc, n))
+        witness = _two_word_witness(dfa, 6)
+        if needed_spectrum(dfa) is None:
+            infinite += 1
+            assert witness is not None
+        else:
+            assert witness is None
+    assert infinite > 0

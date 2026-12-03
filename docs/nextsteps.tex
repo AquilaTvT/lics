@@ -63,7 +63,9 @@ python experiments/e3_probe.py
 python experiments/e4_train.py
 \end{verbatim}
 E1、E1e、E2 主实验、E3、E4 的 \texttt{--quick} 选项另存缩小规模的结果，
-文件名带 \texttt{\_quick}，不纳入版本库。
+文件名带 \texttt{\_quick}，不纳入版本库。E2 的快速窗口只能测出小于 200 的周期，
+所以 Pythia 连字符（周期 256）在快速结果中没有测量值，这一行显示为不一致；
+完整运行测得 256。
 E2b 比较四个编码的实现；E2c 检查八个合并表中的操作数创建次序，这两个脚本
 按固定清单运行。E1、E3、E4 接受 \texttt{--seed}，默认基础种子为 637；
 E4 完整运行使用连续三个种子。E2 主实验的 \texttt{--only gpt2}

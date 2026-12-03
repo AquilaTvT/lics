@@ -504,8 +504,10 @@ the exponent to $M_S(u)$ exactly at the patterns it counts. In the language of
 profinite equations~\cite{gehrke2008duality}, $\SF^{\tk_S}$ is defined by the
 equations $u^{\omega+M_S(u)}=u^\omega$ for primitive words $u$. These are equations
 between profinite words, not identities: the class is closed under Boolean
-operations and quotients but not under inverse morphisms, since the morphism
-sending $a$ and $b$ to $a$ pulls $(aa)^*$ back to the words of even length.
+operations and quotients but not under inverse morphisms. If $M_S(a)\ge2$, for
+instance, then $(aa)^*\in\SF^{\tk_S}$, but the morphism sending $a$ and $b$ to $a$
+pulls it back to the words of even length, which lie in no shadow
+(\cref{cor:transformers}).
 
 \begin{proof}[Proof sketch]
 The equivalence of (i) and (iii) needs only \cref{lem:canonical}: if

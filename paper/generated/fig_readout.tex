@@ -14,8 +14,8 @@
 \addplot[only marks, mark=triangle, mark size=1.85pt, draw=tcRed, line width=0.45pt]
   coordinates {(1.0090,0.9914) (1.0090,0.9943) (1.0090,0.9885) (0.2090,0.1782) (1.0090,0.9856) (0.1519,0.0690) (1.0090,0.9914) (0.3423,0.2787) (1.0090,0.9885) (0.5090,0.4080) (1.0090,0.9885) (0.2590,0.1810) (1.0090,1.0000) (0.3423,0.3276) (1.0090,1.0000) (0.2090,0.2213) (0.3423,0.2989) (0.1519,0.1322) (1.0090,1.0000) (0.1201,0.0891) (0.3423,0.3420) (0.5090,0.4828) (0.3423,0.3448) (0.2590,0.2299) (1.0090,1.0000) (0.3423,0.1983) (1.0090,1.0000) (0.2090,0.0546) (0.3423,0.1466) (0.1519,0.0374) (1.0090,1.0000) (0.1201,0.0747) (0.3423,0.1178) (1.0090,1.0000) (0.3423,0.0948) (1.0090,0.9540) (1.0090,1.0000) (0.3423,0.3103) (1.0090,1.0000) (0.2090,0.1638) (0.3423,0.2787) (0.1519,0.0546) (1.0090,1.0000) (0.1201,0.0862) (0.3423,0.2759) (1.0090,1.0000) (0.3423,0.2759) (1.0090,1.0000) (1.0090,1.0000) (0.3423,0.2902) (1.0090,1.0000) (0.2090,0.2069) (0.3423,0.2989) (0.1519,0.1322) (1.0090,1.0000) (0.1201,0.0776) (0.3423,0.2960) (0.5090,0.4655) (0.3423,0.3764) (0.2590,0.2414)};
 \addlegendentry{Pythia-160m}
-\draw[tcInkSoft, line width=0.35pt] (axis cs:0.3443,0.3536) -- (axis cs:0.50,0.16) node[anchor=west, font=\scriptsize, text=tcInk, inner sep=1pt] {GPT-2, spaces, $m=3$};
-\draw[tcInkSoft, line width=0.35pt] (axis cs:0.985,0.9743) -- (axis cs:0.80,0.62) node[anchor=north, font=\scriptsize, text=tcInk, inner sep=1pt, align=center] {Pythia,\\ spaces, $m=3$};
+\draw[tcInkSoft, line width=0.35pt] (axis cs:0.3443,0.3536) -- (axis cs:0.50,0.16) node[anchor=west, font=\footnotesize, text=tcInk, inner sep=1pt] {GPT-2, spaces, $m=3$};
+\draw[tcInkSoft, line width=0.35pt] (axis cs:0.985,0.9743) -- (axis cs:0.80,0.62) node[anchor=north, font=\footnotesize, text=tcInk, inner sep=1pt, align=center] {Pythia,\\ spaces, $m=3$};
 \nextgroupplot
 \addplot[tcRule, densely dashed, line width=0.5pt, forget plot] coordinates {(0,0) (1,1)};
 \addplot[only marks, mark=o, mark size=1.5pt, draw=tcInkSoft, line width=0.45pt]
@@ -27,8 +27,8 @@
 \addplot[only marks, mark=triangle, mark size=1.85pt, draw=tcRed, line width=0.45pt]
   coordinates {(0.5120,0.4785) (1.0120,0.8086) (0.2620,0.2461) (0.5120,0.4844) (0.1370,0.1191) (0.5120,0.4922) (1.0120,0.8398) (0.2620,0.2129) (0.5120,0.3965) (0.1370,0.1055) (0.5120,0.4707) (1.0120,0.7734) (0.2620,0.2441) (0.5120,0.3574) (0.1370,0.1211) (1.0120,1.0000) (1.0120,1.0000) (0.5120,0.5234) (1.0120,1.0000) (0.2620,0.2988) (1.0120,1.0000) (1.0120,1.0000) (0.5120,0.4941) (1.0120,1.0000) (0.2620,0.2656) (1.0120,1.0000) (1.0120,1.0000) (0.5120,0.5430) (1.0120,1.0000) (0.2620,0.2441) (1.0120,1.0000) (1.0120,1.0000) (1.0120,1.0000)};
 \addlegendentry{greedy}
-\draw[tcInkSoft, line width=0.35pt] (axis cs:0.985,0.7634) -- (axis cs:0.80,0.30) node[anchor=north, font=\scriptsize, text=tcInk, inner sep=1pt, align=center] {greedy $\{a,aaa\}$,\\ $n\bmod 3$};
+\draw[tcInkSoft, line width=0.35pt] (axis cs:0.985,0.7634) -- (axis cs:0.80,0.30) node[anchor=north, font=\footnotesize, text=tcInk, inner sep=1pt, align=center] {greedy $\{a,aaa\}$,\\ $n\bmod 3$};
 \end{groupplot}
-\node[anchor=north, font=\footnotesize, text=tcInk] at ([yshift=-0.85cm]group c1r1.south) {(a) Pretrained models, linear probes};
-\node[anchor=north, font=\footnotesize, text=tcInk] at ([yshift=-0.85cm]group c2r1.south) {(b) Networks trained from scratch};
+\node[anchor=north, font=\small, text=tcInk] at ([yshift=-0.9cm]group c1r1.south) {(a) Pretrained models, linear probes};
+\node[anchor=north, font=\small, text=tcInk] at ([yshift=-0.9cm]group c2r1.south) {(b) Networks trained from scratch};
 \end{tikzpicture}

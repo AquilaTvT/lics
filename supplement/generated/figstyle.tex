@@ -1,7 +1,7 @@
 % Figure style shared by the paper, the supplement and the code bundle.
 % Every figure is drawn by TikZ or pgfplots inside the document, so it uses the
-% fonts of the text: 8.5 pt (\footnotesize) for labels, 7 pt (\scriptsize) for
-% ticks and cell entries.
+% fonts of the text: 9 pt (\small, the caption size) for axis labels and main
+% labels, 8.5 pt (\footnotesize) for ticks, legends and cell entries.
 %
 % Colours: a dark ink, two greys, and two hues from ColorBrewer's RdBu scale.
 % Blue marks what an ordered merge schedule counts (powers of two); red marks
@@ -37,10 +37,10 @@
   tick style={draw=tcInk, line width=0.4pt},
   major tick length=2.2pt, minor tick length=1.3pt,
   tick align=outside, xtick pos=bottom, ytick pos=left,
-  tick label style={font=\scriptsize, text=tcInk, inner sep=1.5pt},
-  label style={font=\footnotesize, text=tcInk, inner sep=1.5pt},
+  tick label style={font=\footnotesize, text=tcInk, inner sep=1.5pt},
+  label style={font=\small, text=tcInk, inner sep=1.5pt},
   grid style={draw=tcGrid, line width=0.35pt},
-  legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt, row sep=-1pt,
+  legend style={font=\footnotesize, draw=none, fill=none, inner sep=1pt, row sep=-1pt,
     /tikz/every even column/.append style={column sep=6pt}},
   legend cell align=left,
   every axis plot/.append style={line join=round},

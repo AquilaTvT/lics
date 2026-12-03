@@ -4,20 +4,20 @@
   width=2.15cm, height=2.1cm, xmin=-0.5, xmax=12.5, ymin=0, ymax=0.20,
   xtick={0,6,12}, ytick={0,0.1,0.2,0.3}, yticklabel style={/pgf/number format/precision=1},
   title style={font=\footnotesize, text=tcInk, align=center, yshift=-3pt}]
-\nextgroupplot[title={spaces\\[-1pt]{\scriptsize $M=1$, $24$}}, ylabel={mean $|\text{acc.}-\text{ref.}|$}, legend to name=probelayers, legend columns=2]
+\nextgroupplot[title={spaces\\[-1pt]{\footnotesize $M=1$, $24$}}, ylabel={mean $|\text{acc.}-\text{ref.}|$}, legend to name=probelayers, legend columns=2]
 \addplot[tcBlue, line width=0.8pt, mark=*, mark size=0.9pt] coordinates {(0.0000,0.0094) (1.0000,0.0039) (2.0000,0.0104) (3.0000,0.0094) (4.0000,0.0130) (5.0000,0.0162) (6.0000,0.0118) (7.0000,0.0109) (8.0000,0.0116) (9.0000,0.0109) (10.0000,0.0087) (11.0000,0.0092) (12.0000,0.0132)};
 \addplot[tcRed, line width=0.8pt, mark=triangle*, mark size=1.2pt] coordinates {(0.0000,0.0176) (1.0000,0.0202) (2.0000,0.0219) (3.0000,0.0247) (4.0000,0.0317) (5.0000,0.0341) (6.0000,0.0319) (7.0000,0.0350) (8.0000,0.0264) (9.0000,0.0226) (10.0000,0.0235) (11.0000,0.0267) (12.0000,0.0264)};
 \legend{GPT-2, Pythia-160m}
-\nextgroupplot[title={\texttt{a}\\[-1pt]{\scriptsize $M=4$, $8$}}]
+\nextgroupplot[title={\texttt{a}\\[-1pt]{\footnotesize $M=4$, $8$}}]
 \addplot[tcBlue, line width=0.8pt, mark=*, mark size=0.9pt] coordinates {(0.0000,0.0116) (1.0000,0.0137) (2.0000,0.0115) (3.0000,0.0137) (4.0000,0.0147) (5.0000,0.0164) (6.0000,0.0140) (7.0000,0.0132) (8.0000,0.0126) (9.0000,0.0119) (10.0000,0.0125) (11.0000,0.0098) (12.0000,0.0070)};
 \addplot[tcRed, line width=0.8pt, mark=triangle*, mark size=1.2pt] coordinates {(0.0000,0.0785) (1.0000,0.0180) (2.0000,0.0134) (3.0000,0.0201) (4.0000,0.0146) (5.0000,0.0179) (6.0000,0.0210) (7.0000,0.0196) (8.0000,0.0220) (9.0000,0.0153) (10.0000,0.0151) (11.0000,0.0132) (12.0000,0.0158)};
-\nextgroupplot[title={\texttt{!}\\[-1pt]{\scriptsize $M=8$, $8$}}, xlabel={layer}]
+\nextgroupplot[title={\texttt{!}\\[-1pt]{\footnotesize $M=8$, $8$}}, xlabel={layer}]
 \addplot[tcBlue, line width=0.8pt, mark=*, mark size=0.9pt] coordinates {(0.0000,0.0754) (1.0000,0.0135) (2.0000,0.0121) (3.0000,0.0107) (4.0000,0.0108) (5.0000,0.0096) (6.0000,0.0099) (7.0000,0.0151) (8.0000,0.0120) (9.0000,0.0127) (10.0000,0.0097) (11.0000,0.0092) (12.0000,0.0086)};
 \addplot[tcRed, line width=0.8pt, mark=triangle*, mark size=1.2pt] coordinates {(0.0000,0.1240) (1.0000,0.0132) (2.0000,0.0201) (3.0000,0.0148) (4.0000,0.0157) (5.0000,0.0196) (6.0000,0.0126) (7.0000,0.0167) (8.0000,0.0206) (9.0000,0.0215) (10.0000,0.0192) (11.0000,0.0165) (12.0000,0.0136)};
-\nextgroupplot[title={\texttt{0}\\[-1pt]{\scriptsize $M=16$, $32$}}]
+\nextgroupplot[title={\texttt{0}\\[-1pt]{\footnotesize $M=16$, $32$}}]
 \addplot[tcBlue, line width=0.8pt, mark=*, mark size=0.9pt] coordinates {(0.0000,0.1051) (1.0000,0.0151) (2.0000,0.0133) (3.0000,0.0155) (4.0000,0.0214) (5.0000,0.0232) (6.0000,0.0238) (7.0000,0.0267) (8.0000,0.0207) (9.0000,0.0194) (10.0000,0.0249) (11.0000,0.0237) (12.0000,0.0220)};
 \addplot[tcRed, line width=0.8pt, mark=triangle*, mark size=1.2pt] coordinates {(0.0000,0.1403) (1.0000,0.0254) (2.0000,0.0314) (3.0000,0.0352) (4.0000,0.0299) (5.0000,0.0287) (6.0000,0.0285) (7.0000,0.0304) (8.0000,0.0318) (9.0000,0.0283) (10.0000,0.0280) (11.0000,0.0292) (12.0000,0.0283)};
-\nextgroupplot[title={hyphens\\[-1pt]{\scriptsize $M=64$, $256$}}]
+\nextgroupplot[title={hyphens\\[-1pt]{\footnotesize $M=64$, $256$}}]
 \addplot[tcBlue, line width=0.8pt, mark=*, mark size=0.9pt] coordinates {(0.0000,0.0908) (1.0000,0.0508) (2.0000,0.0453) (3.0000,0.0508) (4.0000,0.0548) (5.0000,0.0620) (6.0000,0.0630) (7.0000,0.0618) (8.0000,0.0632) (9.0000,0.0682) (10.0000,0.0651) (11.0000,0.0556) (12.0000,0.0436)};
 \addplot[tcRed, line width=0.8pt, mark=triangle*, mark size=1.2pt] coordinates {(0.0000,0.1123) (1.0000,0.1111) (2.0000,0.0965) (3.0000,0.0975) (4.0000,0.0941) (5.0000,0.0857) (6.0000,0.0924) (7.0000,0.0939) (8.0000,0.0975) (9.0000,0.0929) (10.0000,0.0994) (11.0000,0.1037) (12.0000,0.0924)};
 \end{groupplot}

@@ -197,6 +197,8 @@ order.}
 
 \subsection{E4: training}
 
+\input{generated/tab_train.tex}
+
 \paragraph*{Model.} Two transformer blocks (pre-layer-norm, width 64, 4 heads, MLP
 width 256), causal attention with a learned per-head bias for relative distance
 clipped at 16, no absolute positions, readout from the last real position through one
@@ -215,8 +217,6 @@ $\{\texttt a,\dots,\texttt a^6\}$ ($M=6$). For task (b): characters; BPE with al
 bigram merges followed by their doublings; greedy longest match with all bigrams.
 The deviation \TrainMAE{} in the main text weights the 60 run-head scores and the
 nine parity scores equally.
-
-\input{generated/tab_train.tex}
 
 \FloatBarrier
 \section{Full table of production moduli}

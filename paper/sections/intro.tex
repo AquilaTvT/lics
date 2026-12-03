@@ -21,15 +21,12 @@ a recogniser can distinguish on \emph{arbitrary} words?
 \begin{figure}[tb]
 \centering
 \input{figures/overview}
-\caption{The tokenizer does the counting. (a)~The schedule $(a,a)$, $(aa,aa)$ cuts a
-run into blocks of four and leaves a suffix (blue) that spells $n\bmod 4$; greedy
-matching with $\{a,aaa\}$ leaves one (red) that spells $n\bmod 3$. (b)~The results
-of this paper. \Cref{alg:spectrum} computes the spectrum of an ordered schedule,
-every finite spectrum is realised (\cref{thm:realisation}), and the spectrum
-determines the counters, the first-order shadow and the equations that define it.
-A language exposed by some schedule has a least spectrum (\cref{cor:needs}). Under
-greedy matching, or with one forward reference in a merge list, every finite monoid
-occurs.}
+\caption{Two segmentation rules on one run, and the results of this paper.
+(a)~The schedule $(a,a)$, $(aa,aa)$ leaves a suffix (blue) that spells $n\bmod 4$;
+greedy matching with $\{a,aaa\}$ leaves one (red) that spells $n\bmod 3$. (b)~The
+spectrum of an ordered schedule, the results that link it to schedules and to
+languages, and what it determines. The dashed box states what happens outside
+ordered schedules.}
 \label{fig:overview}
 \end{figure}
 
@@ -60,9 +57,8 @@ $M_T(\rho)$ for every primitive pattern. If divisibility fails, the words
 $\rho^n$ already witness the difference. For a schedule with total target
 spelling length $N$, we compute its spectrum in $O(N\log(2+N))$ time.
 The converse is
-constructive: prescribe a modulus on each of finitely many primitive rotation
-classes, and a single pair-rank schedule realises those powers of two with
-no other entries. Each doubling costs exactly one self-merge
+constructive: prescribe a power of two on each of finitely many primitive rotation
+classes, and a single pair-rank schedule realises exactly these moduli. Each doubling costs exactly one self-merge
 (\cref{cor:comparison,thm:realisation}).
 
 The algebraic upper bound starts with the pending token in a single merge
@@ -81,7 +77,8 @@ period of a primitive word $u$ in the syntactic monoid of a regular language $L$
 Then $L$ is first-order definable through $\tk_S$ exactly when $m_L(u)$ divides
 $M_S(u)$ for every primitive $u$, and exactly when the token language $\tk_S(L)$
 is star-free (\cref{thm:needs}). The proof uses that a token word is canonical
-when its tokens and adjacent pairs are~\cite{vieira2025canonical}. A token word
+exactly when each of its tokens and each adjacent pair is
+canonical~\cite{vieira2025canonical}. A token word
 whose spelling has a nontrivial period in $L$ can then repeat inside canonical
 words only as a run of a steady token, whose length absorbs that period. Every language that some schedule exposes therefore has a
 least spectrum, computable from its automaton. The parity of the number of
@@ -164,3 +161,11 @@ character-level models~\cite{gastaldi2025foundations,rajaraman2024theory,vieira2
 The direction of three-digit grouping changes the arithmetic accuracy of language
 models~\cite{singh2024arith}; left-to-right grouping is one of the $\ZZ3$ sources
 we measure.
+
+\subparagraph*{Outline.}
+\Cref{sec:prelim} recalls words, monoids and transducers, and \cref{sec:framework}
+sets up tokenizers and the transfer theorem. \Cref{sec:bpe} develops the spectrum:
+the structure of the counters, the logic, comparison and realisation, and the
+languages a schedule exposes. \Cref{sec:greedy} treats greedy matching, priority
+lists with a forward reference and Unigram, and \cref{sec:experiments} reports the
+experiments. Full proofs and experimental details are in the appendix.

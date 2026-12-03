@@ -13,24 +13,25 @@ some schedule exposes has a least spectrum; deciding this for a given schedule o
 for some schedule is PSPACE-complete. Under greedy longest match a last-token test
 can already have an NC¹-complete character preimage.
 
-| deliverable | file |
+| deliverable | file in `deliverables/` (built from) |
 |---|---|
-| paper (LIPIcs format, as required for LICS 2027) | `paper/main.pdf` (sources in `paper/`) |
-| paper followed by the full appendix, single PDF for submission | `paper/submission.pdf` |
-| supplementary material: full proofs, experiment details, full data table | `supplement/supplement.pdf` |
-| research notes: from the question to the results (Chinese) | `docs/process.pdf` |
-| step-by-step handbook for reproduction, submission and follow-up work (Chinese) | `docs/nextsteps.pdf` |
-| code and data bundle (package, experiments, raw data, figures) | `release/tokcount-code-data.zip` |
+| paper (LIPIcs format, as required for LICS 2027) | `What Tokenizers Count - The Spectrum of Byte-Pair Encoding.pdf` (`paper/main.pdf`) |
+| paper followed by the full appendix, single PDF for submission | `What Tokenizers Count - The Spectrum of Byte-Pair Encoding (with Appendix).pdf` (`paper/submission.pdf`) |
+| supplementary material: full proofs, experiment details, full data table | `What Tokenizers Count - The Spectrum of Byte-Pair Encoding (Supplementary Material).pdf` (`supplement/supplement.pdf`) |
+| research notes: from the question to the results (Chinese) | `分词器在数什么 - 字节对编码的谱（研究问题、证明与实验记录）.pdf` (`docs/process.pdf`) |
+| handbook for reproduction, submission and follow-up work (Chinese) | `分词器在数什么 - 字节对编码的谱（复现与投稿手册）.pdf` (`docs/nextsteps.pdf`) |
+| code and data bundle (package, experiments, raw data, figures) | `What Tokenizers Count - The Spectrum of Byte-Pair Encoding (Code and Data).zip` (`release/tokcount-code-data.zip`) |
 | code | `code/` (see `code/README.md`) |
 
 Build everything from the raw data:
 
 ```
-make test       # unit tests
-make data       # rerun the experiments (2-3 h on 4 CPU cores)
-make figures    # figure sources (TikZ/pgfplots), tables and every quoted number, from code/data/
-make pdf        # paper, supplement and the two notes
-make release    # code + data bundle
+make test          # unit tests
+make data          # rerun the experiments (2-3 h on 4 CPU cores)
+make figures       # figure sources (TikZ/pgfplots), tables and every quoted number, from code/data/
+make pdf           # paper, supplement and the two notes
+make release       # code + data bundle
+make deliverables  # final files under their titles, with checksums
 ```
 
 The numerical summary macros in the PDFs come from `code/figures/out/numbers.tex`, which

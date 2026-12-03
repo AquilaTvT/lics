@@ -14,7 +14,8 @@
 
 仓库根目录的 \texttt{paper/submission.pdf} 包含正文、参考文献和附录。
 \texttt{paper/main.pdf} 是独立正文，\texttt{supplement/supplement.pdf}
-是独立附录。用 \texttt{code/data/} 中保存的 CSV 与 JSON 即可重画图表，
+是独立附录。\texttt{make deliverables} 把这些文件按标题命名后复制到
+\texttt{deliverables/}，并附 SHA-256 清单。用 \texttt{code/data/} 中保存的 CSV 与 JSON 即可重画图表，
 无需下载模型。原实验为 CPU 运行，软件版本载于 \texttt{code/ENVIRONMENT.txt}。
 
 在仓库根目录建立 Python 环境：
@@ -149,8 +150,10 @@ PYTHON
 官方征稿启事规定英文正文用 LIPIcs 格式，限 22 页，参考文献另计。
 详细证明可置于清楚标识的附录，程序委员会自行决定是否阅读。正文开头需向
 非本方向读者说明问题、结果、意义、与已有研究的关系及方法。
-本届采用单盲评审，作者为 Zihan Shen，单位为 Independent Researcher，
-地点为 Tokyo。论文须在截稿前通过 HotCRP 提交，链接由会方公布；细节以会方的完整作者须知为准。
+本届采用单盲评审，投稿署名。作者依次为 Zihan Shen（Independent Researcher，东京）、
+柴健喆 Jianzhe Chai（东京科学大学博士生，\texttt{jianzhe.chai@riken.jp}）和
+通讯作者谢宇昕 Yuxin Xie（北京大学硕士生，\texttt{yuxinxie@stu.pku.edu.cn}）。
+论文须在截稿前通过 HotCRP 提交，链接由会方公布；细节以会方的完整作者须知为准。
 \href{https://lics.siglog.org/lics27/cfp.php}{LICS 2027 官方征稿启事}。
 
 \begin{center}
@@ -187,7 +190,8 @@ yields an $\mathrm{NC}^1$-complete last-token test.
 图表引用、参考文献页及附录起始位置，并逐项核对官方作者须知。
 每人可参与的投稿至多三篇；在所有作者均无既往 LICS 论文的投稿中，
 每人至多参与一篇。须在截稿后一周内将与正式提交一致的版本公开到 arXiv。
-提交文件使用合并版 \texttt{paper/submission.pdf}，独立正文可供日常阅读。
+提交文件使用合并版，即 \texttt{deliverables/} 中标有 (with Appendix) 的 PDF，
+独立正文可供日常阅读。
 代码及数据包位于 \texttt{release/tokcount-code-data.zip}；提供外部链接时
 请从未登录的读者视角核对是否可访问。录用后的终稿须按 LIPIcs 要求用
 pdf\LaTeX{} 编译，且不能保留条件编译：把附录直接写进一份主文件，

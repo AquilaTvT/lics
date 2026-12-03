@@ -14,9 +14,12 @@ PDFLATEX = latexmk -pdf -interaction=nonstopmode -halt-on-error
 XELATEX = latexmk -xelatex -interaction=nonstopmode -halt-on-error
 endif
 
-.PHONY: all test data figures pdf release clean
+TITLE = What Tokenizers Count - The Spectrum of Byte-Pair Encoding
+TITLE_ZH = 分词器在数什么 - 字节对编码的谱
 
-all: figures pdf release
+.PHONY: all test data figures pdf release deliverables clean
+
+all: figures pdf release deliverables
 
 test:
 	cd code && $(PY) -m pytest -q tests
@@ -47,6 +50,17 @@ pdf: figures
 
 release: figures
 	$(PY) code/tools/make_release.py
+
+# final files under their titles, with checksums
+deliverables:
+	mkdir -p deliverables
+	cp paper/main.pdf "deliverables/$(TITLE).pdf"
+	cp paper/submission.pdf "deliverables/$(TITLE) (with Appendix).pdf"
+	cp supplement/supplement.pdf "deliverables/$(TITLE) (Supplementary Material).pdf"
+	cp docs/process.pdf "deliverables/$(TITLE_ZH)（研究问题、证明与实验记录）.pdf"
+	cp docs/nextsteps.pdf "deliverables/$(TITLE_ZH)（复现与投稿手册）.pdf"
+	cp release/tokcount-code-data.zip "deliverables/$(TITLE) (Code and Data).zip"
+	cd deliverables && sha256sum *.pdf *.zip > MANIFEST.sha256
 
 clean:
 	cd paper && latexmk -C main.tex && latexmk -C submission.tex

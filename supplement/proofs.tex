@@ -84,7 +84,7 @@ token and for token-rank vocabularies (one rank per token). Our test suite check
 equality on random schedules; experiment E2 checks it against \texttt{tiktoken} on the
 production vocabularies.
 
-\begin{lemma}[Token boundaries, cf.~{\cite[Lemma~2(i) and Remark~3]{berglund2023formalizing}}]\label{s:factor}
+\begin{lemma}[Token boundaries, cf.~{\cite[Lemma~2(i) and Rem.~3]{berglund2023formalizing}}]\label{s:factor}
 If $U$ is a consecutive block of tokens in $\tk_{\le i}(w)$, then
 $\tk_{\le i}(\spell(U))=U$.
 \end{lemma}
@@ -183,10 +183,10 @@ rotation of $\gamma_i$ and $m_n=(n-d_{n\bmod e_i})/e_i$ for integers $d_r$.
 of both contexts: inside any factor $\rho^n$, deleting a prefix and suffix of at
 most $D_i(\rho)$ characters leaves a (possibly empty) concatenation of whole
 copies of a rotation of $\gamma_i$ in the actual tokenization.
-\item[(E)] When $i<k$, every cyclic adjacency of the token necklace $\gamma_i$ is a
-pair of $P_{i+1}$ only if $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
-in all other cases overlap chains of step $i+1$ in $\gamma_i^{\Z}$ have length at
-most $|\gamma_i|$.
+\item[(E)] When $i<k$: if every cyclic adjacency of the token necklace $\gamma_i$ is
+a pair of $P_{i+1}$, then $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
+otherwise every overlap chain of step $i+1$ in $\gamma_i^{\Z}$ has length at most
+$|\gamma_i|$.
 \item[(S3)] When $i<k$, there is a constant $C_i$ such that every overlap chain of step $i+1$ in
 $\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $y^m$
 of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
@@ -298,24 +298,24 @@ transducer is a quotient on states, so it inherits the period bound.
 (a) Let $\sigma=\prim(w)$. If $\sigma$ is not conjugate to a spectrum pattern then
 $e_k(\sigma)=1$ (patterns with a live step are, up to conjugacy, exactly the spectrum
 patterns), and Lemma~\ref{s:states} applied to every reachable state (each is
-$q_0\cdot x$ for some $x$) gives $[\sigma]^{N+1}=[\sigma]^N$ for large $N$, hence the
-same for $[w]=[\sigma]^j$. A live pattern spells a power that equals the spelling of
+$q_0\cdot x$ for some $x$) gives $\trf{\sigma}^{n+1}=\trf{\sigma}^n$ for large $n$, hence the
+same for $\trf{w}=\trf{\sigma}^j$. A live pattern spells a power that equals the spelling of
 a token, so its length is at most $\ell$.
 
 (b) Let $G$ be a counter with identity $e$. If $g\in G\setminus\{e\}$ is represented by
-$w$, then $[w]$ is not aperiodic, so by (a) $w=\rho^a$ with $\rho$ primitive and
+$w$, then $\trf{w}$ is not aperiodic, so by (a) $w=\rho^a$ with $\rho$ primitive and
 conjugate to a spectrum pattern. Since $g^{1+j|G|}=g$, we may take $a\ge 2$ and as
-large as we like. Suppose $h=[\sigma^b]\in G\setminus\{e\}$ with $\sigma\ne\rho$
+large as we like. Suppose $h=\trf{\sigma^b}\in G\setminus\{e\}$ with $\sigma\ne\rho$
 primitive, $b\ge 2$. The word $\rho^a\sigma^b$ is not a proper power by
 Lyndon--Sch\"utzenberger, and for large $a,b$ it is longer than $\ell$, so its
-primitive root (itself) is not a spectrum pattern and $gh=[\rho^a\sigma^b]$ is
+primitive root (itself) is not a spectrum pattern and $gh=\trf{\rho^a\sigma^b}$ is
 aperiodic by (a); being a group element, $gh=e$. The same argument for $g^2h$ (with
 the representative $\rho^{2a}\sigma^b$) gives $g^2h=e$, hence $g=e$, a contradiction.
-So every non-identity element of $G$ is a power of $[\rho]$ for a single primitive
-$\rho$. The semigroup of positive powers of $[\rho]$ has a unique idempotent, which must be
+So every non-identity element of $G$ is a power of $\trf{\rho}$ for a single primitive
+$\rho$. The semigroup of positive powers of $\trf{\rho}$ has a unique idempotent, which must be
 $e$, and its maximal subgroup $C$ is cyclic and contained in $G$; as $G\setminus\{e\}$
-lies in the powers of $[\rho]$ that are $\mathcal H$-equivalent to $e$, $G=C$ is
-cyclic. By Lemma~\ref{s:states}, $[\rho]^{n+M}=[\rho]^n$ for large $n$ with
+lies in the powers of $\trf{\rho}$ that are $\mathcal H$-equivalent to $e$, $G=C$ is
+cyclic. By Lemma~\ref{s:states}, $\trf{\rho}^{n+M}=\trf{\rho}^n$ for large $n$ with
 $M=e_k(\rho)$, so $|G|$ divides $M$.
 
 Conversely let $(\rho,M)\in\Spec(S)$ and suppose that the eventual period $j$ of
@@ -338,7 +338,7 @@ the empty word separately.
 The same argument applies to each rotation $u$ of $\rho$. Its eventual powers
 form a group of order $M$ by Lemma~\ref{s:states} and the lower bound on the
 initial orbit. In the maximal subgroup at this idempotent the preceding
-common-root argument forces every non-identity element to be a power of $[u]$;
+common-root argument forces every non-identity element to be a power of $\trf{u}$;
 any such group element is an eventual power, by raising it to large powers
 congruent to one modulo its order. Hence the group is maximal. Distinct
 primitive words give distinct maximal subgroups by the same common-root
@@ -421,19 +421,19 @@ the whole occurrence, and cannot be extended by $v$ at either end. Membership in
 $v^*$ is first-order by the local test in the structure proof. Primitivity
 aligns $p$ with $y$ inside that interval.
 
-Put $l=|v|$ and $D=D_k(v)$ from (U). In a chain longer than
-$2D+3Ml$, all token starts in $[y+D,h-D-Ml]$ are consecutive starts of the
-final token $X$ of length $Ml$. The first such start $b$ is at bounded distance
+Put $\ell_v=|v|$ and $D=D_k(v)$ from (U). In a chain longer than
+$2D+3M\ell_v$, all token starts in $[y+D,h-D-M\ell_v]$ are consecutive starts of the
+final token $X$ of length $M\ell_v$. The first such start $b$ is at bounded distance
 from $y$, and the last at bounded distance from $h$. If $p<b$, its distance
 from $y$ is bounded. Otherwise take $b'$ to be the last such start at or before
-$p$. Then $b'-b$ is a multiple of $Ml$, and $p-b'$ is bounded even in the right
+$p$. Then $b'-b$ is a multiple of $M\ell_v$, and $p-b'$ is bounded even in the right
 boundary window. Thus
 \[
- p-y\equiv (b-y)+(p-b')\pmod {Ml}.
+ p-y\equiv (b-y)+(p-b')\pmod {M\ell_v}.
 \]
 Both terms on the right are tested by finite disjunctions over bounded character
 distances, using the final token starts. The required test for $R_{v,d,c}$ is
-$p-y\equiv cl\pmod{dl}$, with $d\mid M$. In short chains bounded distances alone
+$p-y\equiv c\ell_v\pmod{d\ell_v}$, with $d\mid M$. In short chains bounded distances alone
 suffice. The exclusive endpoint can equivalently be represented by the last
 character and a fixed offset of one. This constructs the formula with arbitrary
 contexts on both sides of the chain.
@@ -468,7 +468,7 @@ Consequently the image of $\tk_S$ is recognised by the automaton whose states
 are a start state, one state for each token $t$ with $\tk_S(\spell(t))=t$, and a
 sink. Every nonempty token word $v$ sends a state either to the sink or to the
 state of its last token, and which of the two happens is the same for every
-power $v^n$, $n\ge2$. So $[v]^2=[v]^3$, and the image is star-free.
+power $v^n$, $n\ge2$. So $\trf{v}^2=\trf{v}^3$, and the image is star-free.
 
 \begin{proof}[Proof of Theorem~\mref{thm:needs}]
 \emph{(iii)$\Rightarrow$(i).} The tokenizer is injective, so
@@ -479,9 +479,9 @@ by an aperiodic monoid $N$. The cascade in the proof of
 Theorem~\mref{thm:transfer} defines a morphism $\psi:\Sig^*\to N\wr\Tm_{\tk_S}$
 recognising $L$, so $\eta_L=\theta\circ\psi$ for a morphism $\theta$ from
 $\psi(\Sig^*)$ onto $M(L)$. A morphism cannot increase periods. By
-Lemma~\ref{s:groupfacts}(iv), $\psi(u)$ has the period of $[u]$. By
+Lemma~\ref{s:groupfacts}(iv), $\psi(u)$ has the period of $\trf{u}$. By
 Lemma~\ref{s:states}, every state $q$ of the minimal transducer satisfies
-$q\cdot u^{n+M_S(u)}=q\cdot u^n$ for large $n$, so the period of $[u]$ divides
+$q\cdot u^{n+M_S(u)}=q\cdot u^n$ for large $n$, so the period of $\trf{u}$ divides
 $M_S(u)$.
 
 \emph{(ii)$\Rightarrow$(iii).} A token word lies in $\tk_S(L)$ iff it is canonical
@@ -506,7 +506,7 @@ token spelling a conjugate of $u^{d}$ and $m_r\to\infty$. Take $n$ with
 $|v^n|\ge|v|+2c$. A whole period of the periodic token word $v^n$ lies inside
 the block $X^{m_{jn}}$, so every token of $v$ is $X$ and $j|u|=|w|=|v|\,d|u|$.
 This contradicts $d\nmid j$. Hence $v^2$ sends every state of $\mathcal B$ to
-$\bot$, and $[v]^2=[v]^3$. The transition monoid of $\mathcal B$ is aperiodic, so
+$\bot$, and $\trf{v}^2=\trf{v}^3$. The transition monoid of $\mathcal B$ is aperiodic, so
 $\tk_S(L)$ is
 star-free~\cite{schutzenberger1965}.
 \end{proof}
@@ -564,31 +564,32 @@ So $m_{L_\#}$ is nontrivial on infinitely many necklaces, and $L_\#$ lies in no
 shadow by Corollary~\mref{cor:needs}.
 
 \emph{Upper bounds.} Minimise the automaton. The transition monoid of the minimal
-automaton is $M(L)$, and the image of a word $w$ is its transformation $[w]$ of the
-states. The period of a transformation is the least common multiple of the cycle
-lengths of its functional graph, so $[w]$ is aperiodic iff all its cycles have
+automaton is $M(L)$, and $\eta_L(w)$ is the transformation of the states induced
+by $w$. The period of a transformation is the least common multiple of the cycle
+lengths of its functional graph, so $\eta_L(w)$ is aperiodic iff all its cycles have
 length one. As $\mathrm{NPSPACE}=\mathrm{PSPACE}$~\cite{savitch1970} and PSPACE is
 closed under complement, it suffices to certify the negative answers in
 nondeterministic polynomial space.
 
 For a given $S$, compute $\Spec(S)$ by Algorithm~\mref{alg:spectrum}. By
 Theorem~\mref{thm:needs}, $L\notin\SF^{\tk_S}$ iff (a) for some $(\rho,M)\in\Spec(S)$
-the period of $[\rho]$ does not divide $M$, or (b) some primitive $u$ not conjugate
-to a spectrum pattern has non-aperiodic $[u]$. Test (a) takes polynomial time,
+the period of $\eta_L(\rho)$ does not divide $M$, or (b) some primitive $u$ not conjugate
+to a spectrum pattern has non-aperiodic $\eta_L(u)$. Test (a) takes polynomial time,
 since $|\rho|$ is at most the largest token length. For (b), let $P$ be the set of
-nonempty powers of rotations of spectrum patterns, recognised by an automaton with
-at most $1+\sum_\rho|\rho|^2$ states. A witness $u$ of (b) is not in $P$.
-Conversely, if $w\notin P$ and $[w]$ is not aperiodic, then $\prim(w)$ is not
-conjugate to a spectrum pattern, and $[\prim(w)]$ is not aperiodic because $[w]$ is
-a power of it. A search guesses $w$ letter by letter and keeps only $[w]$ and the
-state of the automaton for $P$.
+nonempty powers of rotations of spectrum patterns, recognised by a nondeterministic
+automaton with at most $1+\sum_\rho|\rho|^2$ states: an initial state and one cycle of
+length $|\rho|$ for each rotation of each pattern. A witness $u$ of (b) is not in $P$.
+Conversely, if $w\notin P$ and $\eta_L(w)$ is not aperiodic, then $\prim(w)$ is not
+conjugate to a spectrum pattern, and $\eta_L(\prim(w))$ is not aperiodic because $\eta_L(w)$ is
+a power of it. A search guesses $w$ letter by letter and keeps only $\eta_L(w)$ and the
+set of states of this automaton reached on $w$.
 
 For the second problem, Corollary~\mref{cor:needs} shows that $L$ lies in no
 shadow iff (c) some $m_L(\rho)$ is not a power of two, or (d) $m_L$ is nontrivial on
-infinitely many necklaces. If $w=u^k$ with $u$ primitive, the period of $[w]$
-divides that of $[u]$, and the two are equal for $w=u$; so (c) holds iff some $[w]$
+infinitely many necklaces. If $w=u^k$ with $u$ primitive, the period of $\eta_L(w)$
+divides that of $\eta_L(u)$, and the two are equal for $w=u$; so (c) holds iff some $\eta_L(w)$
 has a cycle whose length is not a power of two. We show that (d) holds iff (e)
-there are words $w_1,w_2$ with $[w_1]=[w_2]$ non-aperiodic that differ at some
+there are words $w_1,w_2$ with $\eta_L(w_1)=\eta_L(w_2)$ non-aperiodic that differ at some
 position $i\le\min(|w_1|,|w_2|)$. If (e) holds, $w_1$ and $w_2$ have distinct
 primitive roots, because two powers of one word are comparable in the prefix
 order; the proof of Corollary~\mref{cor:needs} then gives (d). Conversely, if (d)
@@ -625,15 +626,17 @@ From $i\in\{2,3,4\}$, it completes $x^iyx^{5-i}$ and leaves $x^i$.
 These actions generate $S_5$. The five states are reached by $x^i$ and
 distinguished by extending one of them to zero with a power of $x$, so the
 syntactic image of the two block generators maps onto $S_5$.
-On these block contexts the terminal $x^i$ flushes as $i$ singleton tokens.
-Consequently even testing only whether the last token belongs to $C$ separates
-zero from the other states after a nonempty prefix of full codewords. Both
-readouts therefore give an $\mathrm{NC}^1$-complete preimage.
+On these block contexts the terminal $x^i$ flushes as $i$ singleton tokens, so
+the number of trailing singletons gives the state, and already the test whether
+the last token belongs to $C$ separates state zero from the others after a
+nonempty prefix of full codewords. Either test therefore gives an
+$\mathrm{NC}^1$-complete preimage.
 
 For the construction that records the prescribed generators explicitly,
 let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
 $\sigma_g$, $g\in\Gamma$, generate $G$. The vocabulary is $V=\Sig\cup\{X_{j,g}\}$ with
-$\Sig=\{t_1,\dots,t_n\}\cup\Gamma$. The buffer of greedy longest match after reading
+$\Sig=\{t_1,\dots,t_n\}\cup\Gamma$, and $Y=t_1\cdots t_n$ as in the main text. The buffer of
+greedy longest match after reading
 a prefix is the suffix not yet emitted; we use the implementation that keeps a complete token until the next
 input letter or final flush. Fix $j$ and $g$. Starting from buffer $s_j=t_{n-j+1}\cdots t_n$ (a prefix of
 $X_{j,g'}$ for all $g'$), reading $g$ gives $s_jg$, a prefix only of $X_{j,g}$.
@@ -641,12 +644,12 @@ Reading $t_1\cdots t_{n-\sigma_g(j)}$ gives exactly $X_{j,g}$; it is a token and
 token extends it. On the next letter $t_{n-\sigma_g(j)+1}$ (which exists because
 $\sigma_g(j)\ge 1$) the buffer is no longer a prefix of a token, the longest token
 prefix $X_{j,g}$ is emitted, and the buffer becomes $t_{n-\sigma_g(j)+1}$, a prefix
-of $s_{\sigma_g(j)}$ and so of tokens $X_{\sigma_g(j),\cdot}$; reading the rest of $T$
-gives $s_{\sigma_g(j)}$. From the empty buffer, the block $gT$ emits $g$ and ends in
+of $s_{\sigma_g(j)}$ and so of tokens $X_{\sigma_g(j),\cdot}$; reading the rest of $Y$
+gives $s_{\sigma_g(j)}$. From the empty buffer, the block $gY$ emits $g$ and ends in
 $s_n$. At the end of the input the buffer $s_r$ is flushed as $r$ one-letter tokens,
 because no token is a prefix of $s_r$ except its first letter.
 
-Let $L=V^*\{X_{j,g}:1\le j\le n,\ g\in\Gamma\}\Sig$, a star-free language. For $m\ge2$ and $w=(g_1T)(g_2T)\cdots(g_mT)$, $\tk_V(w)$
+Let $L=V^*\{X_{j,g}:1\le j\le n,\ g\in\Gamma\}\Sig$, a star-free language. For $m\ge2$ and $w=(g_1Y)(g_2Y)\cdots(g_mY)$, $\tk_V(w)$
 ends with $X_{\cdot,g_m}$ followed by $r$ letters, where $r$ is the state reached, so
 $w\in\tk_V^{-1}(L)$ iff the state after the last block is $1$. Let $B$ be the
 submonoid of $\Sig^*$ generated by the blocks and $\beta:B\to G$ the action on
@@ -661,7 +664,7 @@ the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. Fo
 $A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
 letters and $7+10=17$ tokens. As in the main proof, the non-solvable group makes
 the preimage $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
-reductions~\cite[Theorem~5]{barrington1989}.
+reductions~\cite[Thm.~5]{barrington1989}.
 \end{proof}
 
 \begin{proposition}\label{s:parity}
@@ -671,7 +674,7 @@ at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cu
 
 \begin{proof}[Proof of Proposition~\mref{prop:priority}, details]
 For a given finite monoid choose a finite complete prefix code $C\subseteq A^+$
-as in~\cite[Theorem~1.1 and Corollary~1.5]{pin1978code}; Theorem~1.1 there states
+as in~\cite[Thm.~1.1 and Cor.~1.5]{pin1978code}; Theorem~1.1 there states
 that the code can be chosen complete. The prefix code
 $C_\#$ from the main proof parses $w\#$, $w\in A^*$, into the complete
 $C$-codewords of $w$ followed by $p\#$, where $p$ is its residual proper
@@ -706,7 +709,7 @@ $\eta(h(s))=\eta(h(t))$ for $s,t\in A^*$, then for any $x,y\in A^*$
 the words $h(xsy\#)$ and $h(xty\#)$ have the same $L$-membership.
 Consequently $xsy\in C^*$ iff $xty\in C^*$, so $s,t$ have the same
 syntactic image for $C^*$. This gives a surjection from the submonoid
-$\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a nonsolvable
+$\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a non-solvable
 group as the prescribed divisor, which makes $L$ $\mathrm{NC}^1$-complete as in
 Theorem~\mref{thm:universal}.
 \end{proof}

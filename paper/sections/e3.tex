@@ -1,8 +1,9 @@
 \begin{figure}[tb]
 \centering
 \input{generated/fig_readout}
-\caption{Accuracy on runs longer than any seen in training, against the residue-only
-reference $\gcd(m,M)/m$; the dashed line is equality. (a)~Linear probes of two pretrained
+\caption{Accuracy on inputs longer than any seen in training, against the reference:
+$\gcd(m,M)/m$ for run residues, $1/2$ or $1$ for length parity (\cref{sec:train}); the
+dashed line is equality. (a)~Linear probes of two pretrained
 models at layer~\ProbeLayer, for 5 patterns and 12 moduli each; ringed, the space runs at
 $m=3$, where the two tokenizers differ ($M=1$ and $M=24$). (b)~Two-layer networks trained on
 lengths 1--96 and tested on 97--384 with three seeds, for run residues and for the parity of
@@ -21,8 +22,8 @@ The token-only control uses the identities of the last eight tokens.
 A reader that knows only $n\bmod M$, where $M$ is the tokenizer's period for the
 pattern on the probe template, is right about $n\bmod m$ with probability
 $\gcd(m,M)/m$ when $n$ is uniform over a full period. This is our reference. The
-test interval does not cover whole periods and the model also sees token
-positions, so deviations in either direction are possible.
+test interval covers no whole number of periods and the model also sees token
+positions, so the reference is a benchmark, not a bound.
 
 We report the middle layer, \ProbeLayer; every layer from 1 to 12 gives a mean
 absolute deviation from the reference between \ProbeLayerMAEMin{} and

@@ -1,6 +1,6 @@
 We trained a two-layer causal transformer from scratch with each segmentation
 rule, keeping width (64), clipped relative position bias (16), training budget
-and length ranges fixed. Each fit used one of three seeds. Training lengths
+and length ranges fixed. We trained each rule with three seeds. Training lengths
 were 1--96 and extrapolation lengths 97--384 (\cref{fig:readout}(b)).
 
 On $\tok{x}\tok{a}^n$, five heads predict $n\bmod m$ for

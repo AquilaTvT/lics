@@ -2,20 +2,17 @@ We enumerated every pair-rank schedule over $\{a,b\}$ with one to five merges in
 which each merge creates a new token, \EoneLists{} schedules in total. For each we
 built the minimal subsequential transducer (onward normalisation and partition
 refinement), generated its transition monoid and listed its maximal subgroups. In all
-\EoneOK{} cases (i) every maximal subgroup is cyclic of order a power of two, (ii)
-the monoid is aperiodic exactly when the necklace computation
-of \cref{def:spectrum} gives an empty spectrum
-(\EoneAperiodic{} schedules), and (iii) for every nonempty spectrum the largest
-group order equals its largest modulus. A fourth check compares the complete multiset of nontrivial maximal-subgroup orders
-with the spectrum, counting $|\rho|$ copies of each $M_S(\rho)$. All schedules pass.
-The same four checks hold for \EoneBLists{} random schedules over
+\EoneOK{} cases every nontrivial maximal subgroup is cyclic, and the multiset of their
+orders contains exactly $|\rho|$ copies of $M_S(\rho)$ for each entry of the spectrum
+computed as in \cref{def:spectrum}; in particular the monoid is aperiodic exactly when
+that spectrum is empty (\EoneAperiodic{} schedules). The same checks hold for \EoneBLists{} random schedules over
 two and three letters with up to ten steps, \EoneBTokenRank{} of them token-rank. For
 period locality we drew \EoneCCases{} schedules and contexts $x,z$, sampling $\sigma$ either randomly or from a power
 of a rotated live pattern when one was available. We measured the period of the
 compressed token signatures for $x\sigma^nz$ on $48\le n<208$. It equals the
 prediction $M_S(\rho)/\gcd(M_S(\rho),k)$, for $\sigma$ conjugate to $\rho^k$, in all
-\EoneCAgree{} cases, including all \EoneCLong{} cases in which the primitive root of
-$\sigma$ is longer than every token and the period is $1$.
+\EoneCAgree{} cases; in the \EoneCLong{} cases where the primitive root of $\sigma$ is
+longer than every token, the period is $1$, as \cref{thm:structure}(a) predicts.
 
 For \cref{thm:needs} we drew \EoneELanguages{} languages $\tk_T^{-1}(K)$, with
 $T$ a random binary pair-rank schedule with fresh targets and $K$ a test on the

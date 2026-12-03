@@ -23,10 +23,12 @@ a recogniser can distinguish on \emph{arbitrary} words?
 \input{figures/overview}
 \caption{Two segmentation rules on one run, and the results of this paper.
 (a)~The schedule $S=(\tok{a},\tok{a}),(\tok{aa},\tok{aa})$ leaves a suffix (blue) that
-spells $n\bmod 4$, so $\Spec(S)=\{(\tok{a},4)\}$; greedy matching with
-$\{\tok{a},\tok{aaa}\}$ leaves one (red) that spells $n\bmod 3$. (b)~Above the rule,
+spells $n\bmod 4$, so $\Spec(S)=\{(a,4)\}$; greedy matching with
+$\{\tok{a},\tok{aaa}\}$ leaves one (red) that spells $n\bmod 3$. (b)~Above the line,
 ordered merge schedules: each arrow is a result, from what it starts with to what it
-gives. Below it, greedy matching and priority lists, which reach every finite monoid.}
+gives. Below it, greedy matching and priority lists with a forward reference, under
+which a test on the last token can have any finite monoid as a divisor of its
+syntactic monoid.}
 \label{fig:overview}
 \end{figure}
 
@@ -39,7 +41,7 @@ ordered pair or several splits of the same target token. For a primitive word
 $\rho$, follow one period of the tokenization in the interior of a long run
 $\rho^n$. An ordinary merge changes the token boundaries within a period. A
 self-merge acting on a period consisting of a single token doubles the number
-of copies of $\rho$ spelt by that period. The final number $M_S(\rho)$ depends
+of copies of $\rho$ spelled by that period. The final number $M_S(\rho)$ depends
 only on the rotation class of $\rho$. All but finitely many classes have modulus
 one. The exceptions and their moduli form the spectrum of $S$.
 
@@ -48,7 +50,7 @@ Each spectrum entry $(\rho,M)$ gives $|\rho|$ cyclic groups of order $M$, one
 per rotation. These are precisely the nontrivial maximal subgroups of the
 transition monoid of the minimal transducer of $\tk_S$. On characters,
 $\SF^{\tk_S}=\FO[{<},\RunPos_S]$, where $\RunPos_S$ tests how many consecutive
-copies precede a position within a run, modulo the spectrum entry for its
+copies precede a position within a run, modulo divisors of the modulus of its
 pattern.
 \end{headline}
 
@@ -67,14 +69,15 @@ Composition accounts for the power-of-two restriction but leaves open the
 possibility of noncyclic groups. To exclude them, we first show that a word
 with sufficiently long primitive root acts aperiodically. Products of high
 powers of two distinct primitive words then rule out their representing
-nonidentity elements of the same group. For the logical equality we translate
+non-identity elements of the same group. For the logical equality we translate
 token starts into character positions. On a run the decision to pair at a
 given position reduces to comparing its residue with the residue at the start
 of the run.
 
 The question can also be asked from the side of the language. Let $m_L(u)$ be the
 period of a primitive word $u$ in the syntactic monoid of a regular language $L$.
-Then $L$ is first-order definable through $\tk_S$ exactly when $m_L(u)$ divides
+Then $L$ is first-order definable through $\tk_S$ (we say that $S$ \emph{exposes}
+$L$) exactly when $m_L(u)$ divides
 $M_S(u)$ for every primitive $u$, and exactly when the token language $\tk_S(L)$
 is star-free (\cref{thm:needs}). The proof uses that a token word is canonical
 exactly when each of its tokens and each adjacent pair is
@@ -82,18 +85,18 @@ canonical~\cite{vieira2025canonical}. A token word
 whose spelling has a nontrivial period in $L$ can then repeat inside canonical
 words only as a run of a steady token, whose length absorbs that period. Every
 language that some schedule exposes therefore has a least spectrum, computable
-from its automaton, and deciding whether a given schedule or some schedule
-exposes it is PSPACE-complete, as hard as star-freeness. The parity of the
-number of $a$'s has no spectrum: a schedule counts within runs and never across
+from its automaton. Deciding whether a given schedule, or some schedule, exposes a
+language is PSPACE-complete, as hard as star-freeness. No schedule exposes the
+parity of the number of $a$'s: a schedule counts within runs and never across
 them.
 
 \subparagraph*{The greedy comparison.}
 Finite prefix codes already yield a sharp separation. Pin's theorem on the
 syntactic monoids of code stars~\cite{pin1978code} implies that every finite
 monoid divides the syntactic monoid of some greedy preimage of a star-free
-language. Indeed, greedily reading a concatenation of codewords recovers
-those codewords. In fact one can make a single end-marker token report
-whether the code parser ended at a boundary. Sch\"utzenberger's binary code
+language: greedy matching recovers every concatenation of codewords, and a single
+end-marker token reports whether the code parser ended at a codeword boundary.
+Sch\"utzenberger's binary code
 already gives an $\mathrm{NC}^1$-complete preimage on eight vocabulary tokens
 with a test on the final token (\cref{thm:universal}). For comparison we trace
 a prescribed pair of generators of $A_5$ directly in the greedy buffer and
@@ -104,9 +107,10 @@ the code on a fixed character encoding.
 
 \subparagraph*{Evidence.}
 The spectrum agrees with explicitly computed transition monoids on all
-\EoneLists{} binary pair-rank schedules with at most five merges. Production
-tokenizers add a digit splitter, greedily matched strings or a scored vocabulary
-to BPE, or replace it; predictions that include these stages match the measured
+\EoneLists{} binary pair-rank schedules with fresh targets and one to five merges.
+Production tokenizers put a digit splitter or greedily matched added tokens in front
+of BPE, or replace BPE by WordPiece or Unigram; predictions that include these
+stages match the measured
 periods on all \ProdPairs{} tokenizer--pattern pairs, and every period that is not
 a power of two comes from one of these stages (\cref{sec:production}). Two
 pretrained models, GPT-2 small and Pythia-160m, encode a run length to a linear
@@ -117,12 +121,14 @@ come in blocks of up to 24, recovers a space run modulo three with accuracy
 
 \subparagraph*{Contributions.}
 The transfer theorem and the bound by $2$-groups (\cref{thm:transfer,thm:2adic})
-follow from the wreath product principle. The new results describe the counters of
+follow from the wreath product principle and a one-pass analysis. The new results
+describe the counters of
 an ordered schedule exactly (\cref{thm:structure}), characterise its star-free
 shadow in first-order logic (\cref{thm:logic}), and compare and realise spectra
-(\cref{cor:comparison,thm:realisation}). From the side of the language they
-characterise what a schedule exposes, with the least spectrum and the complexity
-of the question (\cref{thm:needs}, \cref{cor:needs} and \cref{prop:pspace}).
+(\cref{cor:comparison,thm:realisation}). From the side of the language, they
+characterise the languages a schedule exposes, give each such language a least
+spectrum, and show that deciding exposure is PSPACE-complete (\cref{thm:needs},
+\cref{cor:needs} and \cref{prop:pspace}).
 Finally, greedy matching and priority lists with a forward reference are separated
 from ordered schedules (\cref{thm:universal,prop:priority}).
 
@@ -140,23 +146,23 @@ the effective self-pairs of~\cite[Def.~14 and Thm.~12]{nidhogg2026ripple} coinci
 our live self-merges. In that setting the prefix dictionary parses $tt$ as
 $t\mid t$ exactly when arbitrarily long powers tile by $t$. This condition
 decides whether prepending can displace covering spans arbitrarily far.
-Our spectrum records the order at each primitive pattern and determines the
+Our spectrum records the modulus at each primitive pattern and determines the
 entire star-free inverse-image class, including for passes with several splits
 of one target. Reutenauer and Sch\"utzenberger studied rational functions
 under which inverse images preserve a variety of languages; for the group
 languages these are exactly the functions realised by group
-transducers~\cite{reutenauer1995,cadilhac2017continuity}. Cadilhac, Carton and
+transducers~\cite{cadilhac2017continuity,reutenauer1995}. Cadilhac, Carton and
 Paperman decide this continuity for several varieties, among them the star-free
 languages, for which it can be strictly weaker than realisability by an aperiodic
-transducer~\cite[Proposition~16]{cadilhac2017continuity}. For a merge schedule,
+transducer~\cite[Prop.~16]{cadilhac2017continuity}. For a merge schedule,
 continuity for the star-free languages already forces an aperiodic minimal
 transducer (\cref{thm:structure}(c)). Deciding whether a bimachine has an
 equivalent aperiodic bimachine is PSPACE-complete~\cite{filiot2016aperiodicity}. Here the ordered passes
 allow us to compute the spectrum directly from the spelled-out schedule.
 
 On token sequences, restrictions on attention and precision give different
-expressivity bounds~\cite{hahn2020theoretical,chiang2023tighter,yang2024counting,strobl2024survey}
-and, for particular models, exact logical characterisations~\cite{yang2024masked,li2025fixed}.
+expressivity bounds~\cite{chiang2023tighter,hahn2020theoretical,strobl2024survey,yang2024counting}
+and, for particular models, exact logical characterisations~\cite{li2025fixed,yang2024masked}.
 Liu et al.~\cite{liu2023shortcuts} use finite semigroup decompositions to
 study how transformers simulate automata. Here the group action takes place
 during segmentation. Other work studies tokenizers as stochastic maps,

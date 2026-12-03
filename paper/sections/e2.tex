@@ -25,10 +25,11 @@ source the predictor assigns to them. Prediction and measurement agree on every 
 \centering
 \input{generated/fig_production}
 \caption{Measured periods on 13 of the 107 patterns (\textvisiblespace{} and
-\texttt{\textbackslash n} are space and newline). Blue: powers of two, as the spectrum
-predicts, darker for longer periods; unshaded: period~1. Red, in bold: other periods, from
-preprocessing (cl100k's three-digit chunks, Pythia's added space tokens) or from WordPiece
-and Unigram segmentation. Every entry agrees with its prediction.}
+\texttt{\textbackslash n} are space and newline). Blue: powers of two, darker for longer
+periods; in the BPE rows they are spectrum predictions, except the out-of-order runs of
+Mistral and Llama-2. Unshaded: period~1. Red, in bold: other periods, from preprocessing
+(three-digit chunks in cl100k, o200k and OLMo-2; added space tokens in Pythia and Phi-2) or
+from WordPiece and Unigram segmentation. Every entry agrees with its prediction.}
 \label{fig:production}
 \end{figure}
 
@@ -42,9 +43,9 @@ the window width for which the signatures agree at every overlapping length.
 \subparagraph*{Prediction.} A normaliser, pre-tokenizer or added-token matcher is
 a further transducer in front of the merge stage, and we predict its effect
 separately. On a run of 600 copies we apply the
-normaliser and pre-tokenizer to locate the interior chunk boundaries. A
-bounded cut contributes its own period in copies of the pattern, as with the
-three-digit rule. For an unbroken run inside a BPE chunk, write the mapped
+normaliser and pre-tokenizer to locate the interior chunk boundaries. A cut into
+chunks of bounded length contributes the period of the cut, counted in copies of the
+pattern, as with the three-digit rule. For an unbroken run inside a BPE chunk, write the mapped
 pattern as $\sigma^k$ with $\sigma$ primitive. The
 prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking the
 necklace of $\sigma$ through the merge passes. Other branches use the
@@ -55,8 +56,7 @@ ignores where ties place the remaining tokens (Proposition~\sref{s:unigram}).
 \subparagraph*{Order of the merges.} The creation-order check found no forward
 reference in \MonoListsClean{} of the \MonoListsAll{} Hugging Face lists.
 Mistral and Llama-2 contained \NonMonoMistral{} and \NonMonoLlama{} offending
-merges respectively. The difference showed up in our first comparison: in
-Llama-2 the merge of two single spaces comes after every rule that extends a
+merges respectively. In Llama-2 the merge of two single spaces comes after every rule that extends a
 block of spaces, so the priority queue grows the leftmost block to sixteen spaces
 before starting the next, and the measured period was 16 where the spectrum
 predicted 2. For the \ProdNonMonoRows{} patterns whose power-building merges are
@@ -78,12 +78,12 @@ Digit chunking produced modulus three for cl100k, o200k and OLMo-2. The
 whitespace added tokens of Pythia and Phi-2 gave moduli 9, 24 and 31.
 These sources matter even when the deployed system is described as using BPE.
 
-\subparagraph*{Complete spectra.} \Cref{alg:spectrum} also gives the whole
-spectrum of each of the \SpecTables{} BPE tables, pinned by file digest in the
-archive. The \SpecOrdered{} tables without forward references have between
-\SpecEntriesMin{} (\SpecEntriesMinName) and \SpecEntriesMax{}
-(\SpecEntriesMaxName) spectrum entries and between \SpecSelfMin{} and
-\SpecSelfMax{} live self-merges; cl100k has \SpecGptFourEntries. Every modulus is
-at most \SpecModSecond{} except in \SpecModTopName's table, which gives the space
-symbol \SpecModTop. Its added tokens match runs of up to 24 spaces before BPE
-sees them, which is why the measured period is 24.
+\subparagraph*{Complete spectra.} \Cref{alg:spectrum} also gives the complete
+spectrum of each of the \SpecOrdered{} BPE tables without forward references,
+pinned by file digest in the archive. They have between \SpecEntriesMin{}
+(\SpecEntriesMinName) and \SpecEntriesMax{} (\SpecEntriesMaxName) spectrum
+entries and between \SpecSelfMin{} and \SpecSelfMax{} live self-merges; cl100k
+has \SpecGptFourEntries{} entries. Every modulus is at most \SpecModSecond{}
+except in \SpecModTopName's table, which assigns modulus \SpecModTop{} to the
+space symbol. Its added tokens match runs of up to 24 spaces before BPE sees
+them, so the measured period of space runs is 24 (\cref{tab:production}).

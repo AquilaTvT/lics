@@ -13,8 +13,10 @@
 \usepackage{mathtools}
 \usepackage{longtable}
 \usepackage{placeins}
+\usepackage{stmaryrd}
 
 \newcommand{\Sig}{\Sigma}
+\newcommand{\trf}[1]{\llbracket #1\rrbracket}
 \newcommand{\Del}{\Delta}
 \newcommand{\spell}{\pi}
 \newcommand{\tk}{\tau}
@@ -70,8 +72,8 @@
 \maketitle
 
 \begin{abstract}
-A star-free recogniser cannot tell a run of even length from one of odd length,
-yet after byte-pair encoding it can: the tokenizer has done the counting.
+No star-free recogniser separates the runs of even length from those of odd
+length, yet after byte-pair encoding one does: the tokenizer has done the counting.
 We characterise exactly which character languages such a recogniser defines
 through an ordered merge schedule. A finite \emph{spectrum} lists the primitive
 patterns the schedule counts, each with a power-of-two modulus $M$. The definable
@@ -85,11 +87,11 @@ length $N$. Inclusion between the classes of two schedules is pointwise
 divisibility of their spectra, and every finite spectrum is realised with the
 fewest possible self-merges. Conversely, a regular language is definable through
 a schedule exactly when the period of each primitive word in its syntactic monoid
-divides the modulus of that word. Each language that some schedule exposes thus
-has a least spectrum, and deciding definability through a given schedule or
-through some schedule is PSPACE-complete. The ordering matters: moving one
-rule to the end of a list without self-merges lets a priority-queue tokenizer
-recognise an $\mathrm{NC}^1$-complete language from its last token. On fifteen
+divides the modulus of that word. Each language definable through some schedule
+thus has a least spectrum, and deciding definability through a given schedule or
+through some schedule is PSPACE-complete. The ordering matters: once one rule of a
+list without self-merges is moved to the end, a test on the last token of the
+priority-queue tokenizer defines an $\mathrm{NC}^1$-complete language. On fifteen
 production tokenizers, predictions from the merge lists, vocabularies and
 pre-tokenizers match all \ProdPairs{} measured periods.
 \end{abstract}
@@ -126,22 +128,23 @@ nothing else, a schedule needs at least five self-merges, and five suffice. No f
 patterns gives the parity of arbitrary words over two letters, whereas greedy
 matching with all bigrams reads it off the final token.
 
-In deployed tokenizers all \ProdBPECounters{} nontrivial periods predicted by the
-spectrum were measured exactly. The periods that are not powers of two came from preprocessing (three-digit chunking, greedy whitespace
-tokens) and from WordPiece and Unigram segmentation. Two pretrained models, GPT-2
-small and Pythia-160m, encode a run length to a linear probe about as well as their
-tokens expose it.
+In deployed tokenizers the measurements confirm all \ProdBPECounters{} nontrivial
+periods that the spectrum predicts. The periods that are not powers of two came from
+preprocessing (three-digit chunking, greedy whitespace tokens) and from WordPiece and
+Unigram segmentation. In GPT-2 small and Pythia-160m, a linear probe reads a run
+length modulo $m$ about as accurately as the tokenizer's period $M$ allows (mean
+deviation \ProbeMAE{} from $\gcd(m,M)/m$).
 Finally, the ordering hypothesis is not a technicality: moving one producing rule
 to the end of an otherwise ordered list already gives a priority-queue tokenizer
 the power of a prefix code, and a test on its last token can then have any finite
 monoid as a divisor of its syntactic monoid.
 
-Two questions remain open. Models with position encodings or soft attention can
-count by themselves, and the wreath product principle of \cref{sec:prelim} only
-bounds how their groups combine with the counters of the tokenizer;
-\cref{sec:train} is a first empirical look. For greedy matching and Unigram,
-membership in the shadow is decidable for each vocabulary
-(\cref{sec:needs}), but we know no closed form comparable to the spectrum.
+Two questions remain open. First, models with position encodings or soft attention
+can count by themselves; the wreath product principle of \cref{sec:prelim} only
+bounds how their groups combine with the counters of the tokenizer, and
+\cref{sec:train} is a first empirical look. Second, for greedy matching and Unigram,
+membership in the shadow is decidable for each vocabulary (\cref{sec:needs} and
+Proposition~\sref{s:unigram}), but we know no closed form comparable to the spectrum.
 
 \bibliography{refs}
 

@@ -324,7 +324,7 @@ def fig_readout(acc, trows):
            r"  xtick={0,0.25,0.5,0.75,1}, ytick={0,0.25,0.5,0.75,1},",
            r"  xticklabels={0,,0.5,,1}, yticklabels={0,,0.5,,1},",
            r"  xticklabel style={text height=1.5ex, text depth=0.3ex},",
-           r"  xlabel={reference $\gcd(m,M)/m$}, clip=false,",
+           r"  xlabel={reference accuracy}, clip=false,",
            r"  legend style={at={(0.02,0.98)}, anchor=north west}]",
            r"\nextgroupplot[ylabel={accuracy on longer runs}]",
            r"\addplot[tcRule, densely dashed, line width=0.5pt, forget plot] coordinates {(0,0) (1,1)};",

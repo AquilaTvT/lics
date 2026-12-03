@@ -6,22 +6,25 @@ $n\bmod m$ from the last token's hidden state~\cite{alain2016probes}, training
 on $64\le n<332$ and testing on $332\le n<448$ (348 test examples per pattern).
 The token-only control uses the identities of the last eight tokens.
 
-If the only observation is $n\bmod M$ and $n$ is uniform over a complete
-period of length $\operatorname{lcm}(m,M)$, each observation leaves
-$m/\gcd(m,M)$ equiprobable answers. We use the resulting accuracy
-$\gcd(m,M)/m$ as a reference. Here $M$ is measured on the probe template.
-The finite test interval need not contain a whole period, and the model
-receives additional information, including token positions.
+A reader that knows only $n\bmod M$, where $M$ is the tokenizer's period for the
+pattern on the probe template, is right about $n\bmod m$ with probability
+$\gcd(m,M)/m$ when $n$ is uniform over a full period. This is our reference. The
+test interval does not cover whole periods and the model also sees token
+positions, so deviations in either direction are possible.
 
-At layer \ProbeLayer{} the mean absolute deviation from this reference was
-\ProbeMAE{} over 120 model--pattern--modulus combinations
-(\cref{fig:probe}). In the \ProbeExposedCount{} combinations with $m\mid M$,
-mean accuracy was \ProbeExposedMean. For spaces modulo three the
-accuracies were \ProbeGptSpaceThree{} for GPT-2 ($M=1$) and
-\ProbePythiaSpaceThree{} for Pythia ($M=24$). Across the 120 combinations
-the mean absolute gap between the hidden-state and token-only readouts was
-\ProbeTokGap. These measurements concern linear decoding at the last position
-on held-out lengths. The appendix reports all thirteen layers.
+At layer \ProbeLayer{} the mean absolute deviation from the reference is
+\ProbeMAE{} over 120 model--pattern--modulus combinations (\cref{fig:probe}),
+and the \ProbeExposedCount{} combinations with $m\mid M$ are read with mean accuracy
+\ProbeExposedMean. The two models differ where their tokenizers differ: on the
+\ProbeSameRefCount{} pattern--modulus pairs for which both tokenizers give the same
+reference their accuracies are within \ProbeSameRefMaxGap{} of each other, and on
+the other \ProbeDiffRefCount{} they are at least \ProbeDiffRefMinGap{} apart
+(\ProbeDiffRefMeanGap{} on average). For space runs modulo three, GPT-2, which never merges spaces ($M=1$), stays
+near chance (\ProbeGptSpaceThree); Pythia, whose whitespace tokens give $M=24$,
+reaches \ProbePythiaSpaceThree. A probe that sees only the identities of the last
+eight tokens differs from the hidden-state probe by \ProbeTokGap{} on average:
+to a linear probe, what these models know about a run length is what their last
+few tokens say.
 
 \begin{figure}[!htbp]
 \centering
@@ -30,6 +33,6 @@ on held-out lengths. The appendix reports all thirteen layers.
 Each row names the repeated pattern and gives its tokenizer period $M$ in
 parentheses. Columns give the target modulus $m$. Bold entries have $m\mid M$.
 Shading gives the signed difference between the cell accuracy and the
-residue-only reference $\gcd(m,M)/m$.}
+residue-only reference $\gcd(m,M)/m$. The appendix shows all thirteen layers.}
 \label{fig:probe}
 \end{figure}

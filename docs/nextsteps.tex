@@ -29,7 +29,7 @@ make figures
 \texttt{code/figures/out/}，再复制给正文及附录。
 TikZ 示意图随正文一起编译。可用 Tectonic，或使用 \texttt{latexmk} 搭配
 pdf\LaTeX、BibTeX 和 Xe\LaTeX。两种方式均需 LIPIcs 模板所用的宏包、
-\texttt{ctex} 与 Fandol 字体。归档中的 PDF 用 Tectonic 编译。
+\texttt{ctex} 与 Fandol 字体。归档中的 PDF 由 XeTeX 引擎生成（Tectonic 或 \texttt{latexmk -xelatex}）。
 在同一环境中运行：
 \begin{verbatim}
 make pdf
@@ -97,7 +97,7 @@ WordPiece 续接词匹配 69 行，Unigram 代价率 206 行。共 \ProdAgree{} 
 在另两份 JSON 中，\texttt{e2b\_semantics} 的单位是标准库样本中的不同片段，
 \texttt{e2\_monotone} 的单位是合并表中的规则。
 对 Mistral 和 Llama-2 两张越序表，各有 10 个模式用贪心候选，各有 97 个
-模式用谱预测。这 194 个谱预测的依据是与所测窗口相符；完整词表违反了调度次序前提。
+模式用谱预测；后者超出定理的次序前提，它们的相符是经验结果。
 核对 JSON 与主 CSV 时应保留各自的计数单位。BERT 的 100 字符词长上限在实验中已提高。
 另可从 \texttt{code/} 运行
 \texttt{python experiments/check\_production\_spectra.py}。独立复核使用
@@ -130,7 +130,6 @@ PYTHON
 \end{verbatim}
 全局奇偶任务中，贪心二元组、BPE、字符三组的外推平均准确率分别为
 \TrainParityGreedy、\TrainParityBPE、\TrainParityChars。
-两层 softmax 模型在固定训练设置下的成绩不决定任意模型的可学习性。
 
 \section{LICS 2027 投稿}
 
@@ -199,6 +198,7 @@ print(productive_spectrum(s))
 \paragraph{将探针结论向外推广。} 新任务可沿三个相互独立的方向改变条件：
 添加不同的预切分机制并复测周期，换模型并保留相同探针与长度划分，
 或改变训练和测试的长度分布并测余数的实际频率。
-若某项准确率超过均衡参照，首先应区分有限长度分布、token 身份及模型表示提供的信息。
-现有实验给出了特定输入上的读出精度，尚未测量生产文本中的使用频率与任务收益。
+若某项准确率超过均衡参照，先区分有限长度分布、token 身份和模型表示各自提供了什么。
+现有实验只测了特定输入上的读出精度；这些周期在生产文本中出现得多频繁、
+对下游任务有多大影响，是接下来要测的。
 \end{document}

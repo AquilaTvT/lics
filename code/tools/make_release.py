@@ -18,7 +18,7 @@ NAME = "tokcount-code-data"
 INCLUDE = ["README.md", "requirements.txt", "ENVIRONMENT.txt", "tokcount", "experiments", "figures", "tests",
            "data", "tools"]
 SKIP_DIRS = {"__pycache__", ".pytest_cache"}
-SKIP_SUFFIX = (".pyc",)
+SKIP_SUFFIX = (".pyc", ".log")
 
 
 def files():

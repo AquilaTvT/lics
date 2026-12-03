@@ -3,10 +3,10 @@
 A star-free recogniser cannot distinguish all even lengths from all odd lengths
 over a one-letter alphabet. Give it the same input after a tokenizer has paired
 adjacent letters from the left, and it suffices to inspect the last token. Which
-distinctions can the segmentation itself make available? This question arises
-whenever a model is characterised over tokens and its input is supplied as text.
-On nonempty inputs, for example, strictly masked unique hard-attention transformers
-without position embeddings recognise exactly the star-free token languages~\cite{yang2024masked}.
+distinctions can the segmentation itself make available? The question arises
+whenever a model is characterised over tokens but reads text: masked hard-attention
+transformers, for example, recognise exactly the star-free token
+languages~\cite{yang2024masked} (precise conditions in \cref{cor:transformers}).
 
 Consider the BPE schedule that first merges $\tok{a}\cdot\tok{a}$ and then
 $\tok{aa}\cdot\tok{aa}$. The tokenization of $a^n$ consists of
@@ -116,13 +116,16 @@ produced at a later rank, a priority list of unequal pairs can already simulate
 the code on a fixed character encoding.
 
 \subparagraph*{Evidence.}
-We compare the spectrum with explicit transition monoids for all \EoneLists{}
-binary pair-rank schedules with one to five fresh-target merges. For production
-tokenizers the relevant object may also include a digit splitter, a list of
-greedily matched strings or a scored vocabulary. Predictions incorporating
-these stages match the measured signature periods in all \ProdPairs{} cases
-(\cref{sec:production}). Finally we examine how well two pretrained models
-and small models trained from scratch expose these distinctions to a readout.
+The spectrum agrees with explicitly computed transition monoids on all
+\EoneLists{} binary pair-rank schedules with at most five merges. Production
+tokenizers add a digit splitter, greedily matched strings or a scored vocabulary
+to BPE, or replace it; predictions that include these stages match the measured
+periods on all \ProdPairs{} tokenizer--pattern pairs, and every period produced
+by an ordered schedule is a power of two (\cref{sec:production}). The models
+behind these tokenizers know a run length about as well as their tokens expose
+it. Pythia, whose whitespace tokens come in blocks of up to 24, recovers a space
+run modulo three with accuracy \ProbePythiaSpaceThree; GPT-2, which never merges
+spaces, stays near chance (\ProbeGptSpaceThree).
 
 \subparagraph*{Related work.}
 Berglund and van der Merwe formalised incremental and streaming
@@ -157,5 +160,5 @@ during segmentation. Other work studies tokenizers as stochastic maps,
 tokenization on Markov sources, and the conversion of token-level models into
 character-level models~\cite{gastaldi2025foundations,rajaraman2024theory,vieira2025characters}.
 The direction of digit grouping also affects arithmetic in language
-models~\cite{singh2024arith}. Our measurements concern which input residues
-are recoverable under a specified readout.
+models~\cite{singh2024arith}; left-to-right grouping is one of the $\ZZ3$ sources
+we measure.

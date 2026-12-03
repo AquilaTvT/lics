@@ -66,25 +66,25 @@
 \maketitle
 
 \begin{abstract}
-Byte-pair encoding can expose the parity of a run to a star-free recogniser.
-We characterise the character languages such a recogniser can define after an
-ordered merge schedule. Its finite \emph{spectrum} lists the primitive patterns
-that the schedule counts and assigns each a modulus $M$, a power of two.
-The languages are exactly those definable in first-order logic with order and
-predicates for the number of consecutive pattern copies preceding a position,
-taken modulo $M$. In the transition monoid of the minimal transducer, each
-rotation of the pattern gives one cyclic group of order $M$. These are all the
-nontrivial maximal subgroups.
+A star-free recogniser cannot tell a run of even length from one of odd length,
+yet after byte-pair encoding it can: the tokenizer has done the counting.
+We characterise exactly which character languages such a recogniser defines
+through an ordered merge schedule. A finite \emph{spectrum} lists the primitive
+patterns the schedule counts, each with a power-of-two modulus $M$. The definable
+languages are those of first-order logic with predicates counting consecutive
+pattern copies modulo $M$, and the nontrivial maximal subgroups of the minimal
+transducer are exactly one cyclic group of order $M$ for each rotation of each
+pattern.
 
-For total target spelling length $N$, we compute the spectrum in
-$O(N\log(2+N))$ time. Pointwise divisibility decides inclusion between the
-language classes. Conversely, we construct a schedule for any prescribed finite
-spectrum, minimising both the number of self-merges and the maximum token length.
-Even over two letters, moving one rule to the end of a list without self-pairs
-can let a priority-queue tokenizer simulate a prefix code and
-recognise an $\mathrm{NC}^1$-complete language by testing the last token.
-Across fifteen production tokenizers, predictions that account for preprocessing
-and segmentation agree with all \ProdPairs{} measured periods in the tested windows.
+The spectrum is computable in $O(N\log(2+N))$ time for total target spelling
+length $N$. Inclusion between the classes of two schedules is pointwise
+divisibility of their spectra, and every finite spectrum is realised by a
+schedule with the fewest possible self-merges and the shortest possible tokens.
+The order of the merge list matters: moving one rule to the end of a list
+without self-pairs lets a priority-queue tokenizer simulate a prefix code and
+recognise an $\mathrm{NC}^1$-complete language from its last token, even over two
+letters. On fifteen production tokenizers, predictions from the merge lists and
+preprocessing rules match all \ProdPairs{} measured periods.
 \end{abstract}
 
 \input{sections/intro.tex}
@@ -110,26 +110,22 @@ periodic inputs in deployed tokenizers and in two model experiments.
 
 \section{Conclusion}\label{sec:conclusion}
 
-The spectrum classifies what a star-free recogniser can express through an
-ordered BPE schedule. It can also be used in reverse. A schedule can expose, for example,
-the length of an $a$-run modulo four and the number of $ab$ copies in a run
-modulo eight, with modulus one on every other primitive rotation class. These
-requirements need exactly five self-merges. No finite choice of patterns
-suffices for the parity of arbitrary words on two letters. Greedy matching
-with all bigrams exposes that parity in the length of the final token.
+The spectrum says exactly what a star-free recogniser can express through an
+ordered BPE schedule, and it can be used in reverse. To expose the length of an
+$a$-run modulo four and the number of $ab$ copies in a run modulo eight, and
+nothing else, a schedule needs exactly five self-merges. No finite choice of
+patterns gives the parity of arbitrary words over two letters, whereas greedy
+matching with all bigrams reads it off the final token.
 
-The production measurements illustrate why the semantics of a merge schedule
-matter. All \ProdBPECounters{} nontrivial periods among the \ProdBPEPairs{}
-spectrum predictions were powers of two. A three-digit pre-tokenizer and a
-greedy whitespace rule produced periods outside this family. A probe trained
-on the resulting tokens tests whether a representation makes a residue easy to
-read. Its accuracy depends on the readout and the distribution of lengths.
-
-The two production lists with forward references illustrate why the operand-order
-hypothesis matters. Moving a single producing rule to the end of an otherwise
-ordered list can give a priority-queue tokenizer the power to follow a prefix
-code. A test on its last token can then have any prescribed finite monoid as
-a divisor of its syntactic monoid, even though every rule merges unequal tokens.
+In deployed tokenizers all \ProdBPECounters{} nontrivial periods measured where
+the spectrum applies were powers of two; the other periods came from preprocessing
+(three-digit chunking, greedy whitespace tokens) and from WordPiece and Unigram
+segmentation.
+The models behind them read a run length about as well as their tokens expose it.
+Finally, the ordering hypothesis is not a technicality: moving one producing rule
+to the end of an otherwise ordered list already gives a priority-queue tokenizer
+the power of a prefix code, and a test on its last token can then have any finite
+monoid as a divisor of its syntactic monoid.
 
 \bibliography{refs}
 

@@ -17,20 +17,18 @@ matching (gr.) the final token determines parity.}
 
 On $\tok{x}\tok{a}^n$, five heads predict $n\bmod m$ for
 $m\in\{2,3,4,6,8\}$. Mean extrapolation accuracy for the three exposed
-moduli was \TrainBPEExposed{} under BPE doubling ($M=8$) and
+moduli is \TrainBPEExposed{} under BPE doubling ($M=8$) and
 \TrainGreedySixExposed{} under greedy matching with tokens of every length
 from one to six. Greedy $\{\tok a,\tok{aaa}\}$ also exposes $n\bmod3$,
-through zero, one or two trailing singletons. For that head mean accuracy
-was \TrainGreedyThreeModThreeID{} at training lengths and
-\TrainGreedyThreeModThree{} at extrapolation lengths. Visibility to a
-star-free readout therefore need not yield perfect extrapolation by the
-trained network.
+through zero, one or two trailing singletons. That head reaches
+\TrainGreedyThreeModThreeID{} at training lengths but only
+\TrainGreedyThreeModThree{} under extrapolation: a residue that is first-order
+visible is not automatically one that gradient training learns to read.
 
-On random binary words, extrapolation accuracy for length parity was
-\TrainParityGreedy{} with greedy bigrams, \TrainParityChars{} with characters
-and \TrainParityBPE{} with BPE bigrams and their doublings. The star-free
-separation identifies a readout available with greedy bigrams. It imposes
-no accuracy bound on this soft-attention network. Across the \TrainRuns{}
-fits the mean absolute deviation from the plotted references was \TrainMAE{},
-averaging over 60 run-head scores and nine parity scores, with equal weight
-per score.
+On random binary words, extrapolation accuracy for length parity is
+\TrainParityGreedy{} with greedy bigrams, \TrainParityChars{} with characters and
+\TrainParityBPE{} with BPE bigrams and their doublings. Of the three, only the
+tokenizer that makes parity readable from the last token lets the network learn
+it; the separation theorem says nothing about soft attention, so this agreement is
+empirical. Over all \TrainRuns{} fits the mean absolute deviation from the
+references is \TrainMAE.

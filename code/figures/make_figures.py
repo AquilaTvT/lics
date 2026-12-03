@@ -274,6 +274,17 @@ def fig_probe(rows, macros):
     macros["ProbePythiaDashThree"] = "%.2f" % get("pythia-160m", "-", 3)[0]
     macros["ProbeGptDashThree"] = "%.2f" % get("gpt2", "-", 3)[0]
     macros["ProbeGptDashThirtytwo"] = "%.2f" % get("gpt2", "-", 32)[0]
+    # GPT-2 against Pythia: pairs whose two tokenizers give the same reference vs not
+    same, diff = [], []
+    for (mid, p, layer, m), v in acc.items():
+        if mid == "gpt2" and layer == PROBE_LAYER:
+            w = acc[("pythia-160m", p, layer, m)]
+            (same if v[2] == w[2] else diff).append(abs(v[0] - w[0]))
+    macros["ProbeSameRefCount"] = str(len(same))
+    macros["ProbeSameRefMaxGap"] = "%.2f" % max(same)
+    macros["ProbeDiffRefCount"] = str(len(diff))
+    macros["ProbeDiffRefMinGap"] = "%.2f" % min(diff)
+    macros["ProbeDiffRefMeanGap"] = "%.2f" % (sum(diff) / len(diff))
 
 
 def fig_probe_layers(rows):
@@ -523,7 +534,8 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "EoneDRandomNonabelian", "EoneDRandomAll", "AfiveOrder", "AfiveTokens", "AfiveLetters", "ProdPairs",
             "ProdAgree", "ProdTokenizers", "ProdBPEPairs", "ProdBPENonPow", "ProdBPECounters", "ProdMaxBPE",
             "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbePythiaDashThree", "ProbeGptDashThree",
-            "ProbeGptDashThirtytwo", "ProbeTokGap", "ProbeExposedMean", "ProbeExposedCount", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
+            "ProbeGptDashThirtytwo", "ProbeTokGap", "ProbeExposedMean", "ProbeExposedCount", "ProbeSameRefCount",
+            "ProbeSameRefMaxGap", "ProbeDiffRefCount", "ProbeDiffRefMinGap", "ProbeDiffRefMeanGap", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
             "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows"]

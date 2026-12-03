@@ -188,6 +188,8 @@ $(\texttt{aa},\texttt{aa})$, $(\texttt{aaaa},\texttt{aaaa})$ ($M=8$); greedy
 longest match with $\{\texttt a,\texttt{aaa}\}$ ($M=3$) and with
 $\{\texttt a,\dots,\texttt a^6\}$ ($M=6$). For task (b): characters; BPE with all
 bigram merges followed by their doublings; greedy longest match with all bigrams.
+The deviation \TrainMAE{} in the main text weights the 60 run-head scores and the
+nine parity scores equally.
 
 \input{generated/tab_train.tex}
 

@@ -24,8 +24,9 @@ $\lfloor n/4\rfloor$ 个长块。只看最后两个 token 就能分出四种余�
 若 $\tau$ 有次序列转导机，则其最小转导机的转移幺半群是一个内在对象。
 本文称其中的非平凡极大子群为计数器。圈积原理给出一条必要条件：
 $\mathrm{SF}^{\tau}$ 中语言的语法幺半群的每个非平凡群因子都整除某个计数器。
-这里的整除允许先取子群再取商。严格掩码、无位置嵌入的唯一硬注意力模型
-提供了星自由语言的一个实例。实验所用的 softmax 模型另有训练和精度假设。
+这里的整除允许先取子群再取商。严格掩码、无位置嵌入的唯一硬注意力 Transformer
+恰好识别星自由的 token 语言，是这类识别器的典型例子；实验中的 softmax 模型
+不在这一刻画之内，模型实验是经验对照。
 
 研究初期也考虑过线性状态空间模型与递推序列、探针的一致性与 Stone 对偶、
 以及概念可辨识性与 Beth 可定义性。选择分词问题的依据是有一个可直接计算的对象：
@@ -105,8 +106,8 @@ $011$，把合并 $(0,1)$ 的规则放在最后。第一次合并后，高优先
 则最优切分是有理转导。把代价放大为整数后，最近 $\ell$ 个前缀的最优代价值差有界：
 越过一个待比较位置的 token 至多长 $\ell$，用单字符修补的代价也有界。
 因此有穷状态足以检验一组边界是否沿最优边前进，再以字典序选定边界。
-本论证针对精确的加法与指定的平局规则。周期输入上比较每字符平均代价
-可给出候选模数；最小平均代价本身并不规定有限串上所有例外 token 的位置。
+论证假定精确的有理数加法和上述平局规则。在周期输入上，每字符平均代价
+最小的循环给出预测的周期，但不决定并列时 token 落在哪里。
 
 \section{实验怎样检验这些结论}
 
@@ -117,7 +118,6 @@ $011$，把合并 $(0,1)$ 的规则放在最后。第一次合并后，高优先
 以及 \EoneCCases{} 个带左右上下文的周期输入，其中 \EoneCLong{} 个的本原根
 长于最长 token。贪心对照覆盖 \EoneDExhaustiveVocab{} 个二字母短词表和
 \EoneDRandomVocab{} 个随机词表；后者中出现 \EoneDRandomNonabelian。
-搜索给出了具体见证，不能据此估计这些群在生产词表中的频率。
 
 \paragraph{E2：在具体流水线上定位周期。} 选取 4 个 \texttt{tiktoken} 编码及
 11 个 Hugging Face 分词器，覆盖按词对或目标排名的 BPE、WordPiece 核心、
@@ -133,17 +133,17 @@ BERT 使用 $200\le n<500$，并提高默认的 100 字符词长上限以测量�
 在单独固定版本的核验中，Pythia 合并表里代表空格字节的符号
 \texttt{U+0120} 的模数为 512。实际编码先匹配最多 24 个空格的附加 token，
 测得的签名周期是 24。
-其余观测包括 WordPiece 和 Unigram。每类预测的依据不同：
-Unigram 使用候选最小代价率，空白删除直接给 1。该试验未估计
-这些模式在自然文本中的频率。
+其余观测来自 WordPiece、Unigram 和预处理：WordPiece 用续接词的贪心匹配预测，
+Unigram 用最小代价率预测，被删除的空白直接给 1。
 
-导出规则的次序也影响解释。在 \MonoListsAll{} 个 Hugging Face BPE 表中，
-\MonoListsClean{} 个没有读到由后续步骤才生成的操作数，Mistral、Llama-2
-分别有 \NonMonoMistral{}、\NonMonoLlama{} 个这样的规则。
-Llama-2 空格游程中，先发生的插队合并会把最左块扩展到 16 个空格。
-这两张表各有 10 个模式在预测时改用面向该模式的贪心规则，共 \ProdNonMonoRows{} 行。
-两张表各自另外 97 个模式仍采用谱预测。两路预测均与所测窗口相符；这 194 个
-谱预测属于实验观测，因为两张完整合并表都违反了逐轮语义的次序前提。另在固定样本文本中，四个
+合并表的次序也会影响预测。在 \MonoListsAll{} 个 Hugging Face BPE 表中，
+\MonoListsClean{} 个没有读到由后续规则才生成的操作数；Mistral、Llama-2
+分别有 \NonMonoMistral{}、\NonMonoLlama{} 条这样的规则。第一次比较就暴露了差别：
+Llama-2 把两个单空格的合并排在所有扩展空格块的规则之后，优先队列于是先把
+最左块长到 16 个空格，实测周期为 16，而谱预测为 2。因此两张表中幂次合并
+越序的模式（各 10 个，共 \ProdNonMonoRows{} 行）改用对幂 token 的贪心匹配预测；
+其余各 97 个模式仍用谱预测，结果也全部相符，但这些表超出了定理的次序前提，
+所以这 194 个相符是经验结果。另在固定样本文本中，四个
 \texttt{tiktoken} 编码各取 \SemDistinctMin{} 至 \SemDistinctMax{} 个不同片段，
 逐轮语义与官方实现有 \SemMismatches{} 处输出差异。
 
@@ -154,21 +154,26 @@ Llama-2 空格游程中，先发生的插队合并会把最左块扩展到 16 �
 最优猜测的准确率是 $\gcd(m,M)/m$；这里用它作参照。
 第 \ProbeLayer{} 层有 120 个比较，实测与参照值的平均绝对偏差为 \ProbeMAE。
 其中满足 $m\mid M$ 的 \ProbeExposedCount{} 项平均准确率为 \ProbeExposedMean。
-空格模 3 的准确率在 GPT-2 为 \ProbeGptSpaceThree，
+两种模型的差别出现在分词器有差别的地方：两种分词器参照值相同的
+\ProbeSameRefCount{} 个模式与模数组合上，准确率至多相差 \ProbeSameRefMaxGap；
+参照值不同的 \ProbeDiffRefCount{} 个组合上至少相差 \ProbeDiffRefMinGap，
+平均相差 \ProbeDiffRefMeanGap。空格模 3 的准确率在 GPT-2 为 \ProbeGptSpaceThree，
 在 Pythia 为 \ProbePythiaSpaceThree。与只读末八个 token 身份的探针相比，
-两种准确率平均相差 \ProbeTokGap。测试反映指定读出器在这些长度上的表现。
+两种准确率平均只差 \ProbeTokGap：对线性探针而言，模型对游程长度所知的，
+基本就是末尾几个 token 所显示的。
 
 \paragraph{E4：固定架构下更换分词。} 两层因果 Transformer 在长度
 1 至 96 上训练，在 97 至 384 上测试。游程任务用四种分词器、三个种子和
 五个同时训练的输出头；随机二字母串的奇偶任务用三种分词器、三个种子和一个头。
-合计 $4\times3+3\times3=21$ 次拟合，对应 $4\times3\times5+3\times3=69$
-条按输出头和种子记录的结果。与各自参照值的平均绝对偏差 \TrainMAE{} 以这
-69 条为单位。相同种子的多个头共享训练，统计上不能当作独立重复。
+合计 $4\times3+3\times3=21$ 次拟合、$4\times3\times5+3\times3=69$
+条按输出头和种子记录的结果（同一次拟合的五个头共享训练，并非独立重复），
+与各自参照值的平均绝对偏差 \TrainMAE{} 按这 69 条计算。
 BPE 倍增链的模 2、4、8 输出头平均准确率为 \TrainBPEExposed；
 贪心词表 $\{a,aaa\}$ 的模 3 准确率从训练长度内的 \TrainGreedyThreeModThreeID{}
 降至外推的 \TrainGreedyThreeModThree。奇偶任务中，全二元组贪心、字符和
 BPE 的外推准确率依次为 \TrainParityGreedy、\TrainParityChars、\TrainParityBPE。
-理论刻画了哪些谓词可定义；此处另行观测指定模型能否把它们学出来。
+理论回答哪些谓词可定义，这个实验看一个具体模型能否学会读出它们；
+模 3 头在外推时的下降说明两者并不相同。
 
 \section{修改记录与文献依据}
 

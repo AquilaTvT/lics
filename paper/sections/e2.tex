@@ -25,21 +25,21 @@ pattern as a $k$th power of a primitive word conjugate to $\sigma$. The
 prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking this
 necklace through the merge passes. Other branches use the
 period of greedy matching over added tokens or WordPiece continuation pieces,
-or the span of a minimum-cost-per-character cycle for Unigram. The last
-quantity is a predictor of the chosen segmentation. An optimal cycle alone
-does not fix the placement of ties (Proposition~\sref{s:unigram}).
+or the span of a minimum-cost-per-character cycle for Unigram; the cycle fixes
+the period but not where ties are placed (Proposition~\sref{s:unigram}).
 
 \subparagraph*{Order of the merges.} The creation-order check found no forward
 reference in \MonoListsClean{} of the \MonoListsAll{} Hugging Face lists.
 Mistral and Llama-2 contained \NonMonoMistral{} and \NonMonoLlama{} offending
-merges respectively. Llama-2's spaces exposed the difference in the initial
-comparison. Its merge of two single spaces comes after the rules for extending
-a block. The priority queue grows the leftmost block to sixteen spaces, then
-starts the next. We used greedy matching over power tokens as a separate
-predictor for the \ProdNonMonoRows{} flagged cases, ten in each list.
-Agreement here describes these cases after the predictor was revised. The other
-97 patterns in each of these two lists used the spectrum predictor. Their
-agreement is empirical because the full lists violate the ordering hypothesis.
+merges respectively. The difference showed up in our first comparison: in
+Llama-2 the merge of two single spaces comes after every rule that extends a
+block of spaces, so the priority queue grows the leftmost block to sixteen spaces
+before starting the next, and the measured period was 16 where the spectrum
+predicted 2. For the \ProdNonMonoRows{} patterns whose power-building merges are
+out of order (ten in each list) we therefore predict with greedy matching over the
+power tokens. For the other 97 patterns of these two lists the spectrum predictor
+applies outside the hypotheses of our theorems, so its agreement there is
+empirical.
 
 \subparagraph*{Results.} The final predictions agree with the measured moduli
 on \ProdAgree{} of \ProdPairs{} tokenizer--pattern pairs

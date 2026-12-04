@@ -24,10 +24,10 @@ python -m tokcount spectrum --hf openai-community/gpt2 --top 20
 python -m tokcount spectrum --merges merges.txt
 ```
 
-The command reports the number of live pattern classes and prints the largest
+The command reports the number of spectrum entries and prints the largest
 moduli first (30 entries by default). Each modulus gives the run-length residue
-available to a star-free token readout under ordered merge passes. In GPT-4's
-merge table, spaces have modulus 128 and `#`, `-`, `=` and `_` have modulus 64.
+available to a star-free token readout under ordered merge passes. In cl100k_base
+(GPT-4's table), spaces have modulus 128 and `#`, `-`, `=` and `_` have modulus 64.
 
 ## Library
 
@@ -67,7 +67,7 @@ print(image_is_star_free(synthesize_spectrum("ab", {"a": 2}), runs))   # False
 | `tokcount/maxmatch.py` | greedy longest match; the vocabulary that embeds any permutation group |
 | `tokcount/transducer.py` | reachable part, onward normalisation, minimisation |
 | `tokcount/monoid.py` | transition monoids, aperiodicity, maximal subgroups and their isomorphism types |
-| `tokcount/spectrum.py` | spectrum by isolated target parsing (Algorithm 1) or periodic necklaces, productive pairs, synthesis from prescribed moduli |
+| `tokcount/spectrum.py` | spectrum by isolated target parsing (Algorithm 1) or periodic necklaces, kept (productive) pairs, synthesis from prescribed moduli |
 | `tokcount/production.py` | loaders for tiktoken and Hugging Face tokenizers, measured and predicted moduli |
 | `tokcount/language.py` | automata for regular languages, the periods a language needs, preimages and images under a schedule |
 | `tokcount/words.py` | primitive roots, Lyndon representatives, necklaces |
@@ -87,7 +87,7 @@ print(image_is_star_free(synthesize_spectrum("ab", {"a": 2}), runs))   # False
 | `experiments/e4_train.py` | training small transformers | `data/e4_train.csv` | ~60 min |
 | `figures/make_figures.py` | all figures, tables and quoted numbers | `figures/out/` | seconds |
 
-The four main experiment drivers accept `--quick` for a smoke test. All randomness is seeded with
+The five main experiment drivers (E1, E1e, E2, E3, E4) accept `--quick` for a smoke test. All randomness is seeded with
 `tokcount.DEFAULT_SEED`.
 
 ## Figures
@@ -97,8 +97,9 @@ pgfplots and TikZ sources for the data figures (`fig_*.tex`), LaTeX tables
 (`tab_*.tex`), and `numbers.tex`, which holds every number quoted in the paper
 as a macro. The paper and the supplement typeset these sources directly, so the
 figures use the fonts of the text. `figures/figstyle.tex` fixes the colours (a dark
-ink and greys plus two accents, blue `#2166AC` for what an ordered merge schedule
-counts and vermilion `#C2562F` for what other segmenters or preprocessing count),
+ink and greys plus two accents, blue `#2166AC` and vermilion `#C2562F`: in Figure 1 they separate what an
+ordered merge schedule counts from what other segmenters count, in Figure 3 powers of
+two from other periods, whatever their source),
 the panel titles and the shared `aquila` axis style. Figure 3 places every measured
 pattern of every tokenizer on a log2 period axis, so the powers of two sit on the
 grey lattice lines. `figures/preview.tex` typesets all of them, one per page:
@@ -110,8 +111,8 @@ cd figures && pdflatex preview.tex      # figures/preview.pdf
 
 ## Data files
 
-* `e2_production.csv`: tokenizer, algorithm, pattern (Python repr), measured modulus,
-  predicted modulus, source of the prediction, agreement flag.
+* `e2_production.csv`: tokenizer, algorithm, pattern (Python repr), measured period,
+  predicted period, source of the prediction, agreement flag.
 * `production_spectra.csv` records a separate static check. Its SHA-256 values
   identify the four public tiktoken rank files and eight Hugging Face tokenizer
   files. The latter also have repository revisions. From `code/`, run

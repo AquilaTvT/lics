@@ -91,7 +91,7 @@
 \end{scope}
 
 % ------------------------------------------------------------------ (c)
-\begin{scope}[shift={(0,-3.32)}]
+\begin{scope}[shift={(0,-3.22)}]
   \node[anchor=north west, inner sep=0pt] at (0,0) {\paneltitle{c}{What the spectrum determines, and what lies beyond it}};
   \tikzset{card/.style={tc box, minimum height=0.86cm},
            hub/.style={card, fill=tcBlueTint, draw=tcBlue, line width=0.7pt},
@@ -110,22 +110,22 @@
   % what the spectrum determines, set as a small table under the spectrum
   \begin{scope}[every node/.style={lab}]
     \foreach \y/\what/\stmt/\rr in {
-        -1.92/counters/{one $\ZZ{M}$ per rotation of $\rho$}/{Thm.~\ref{thm:structure}},
-        -2.33/logic/{$\SF^{\tk_S}=\FO[{<},\RunPos_S]$}/{Thm.~\ref{thm:logic}},
-        -2.74/inclusion/{$\SF^{\tk_S}\subseteq\SF^{\tk_T}$ iff $M_S\mid M_T$}/{Cor.~\ref{cor:comparison}}} {
+        -1.86/counters/{one $\ZZ{M}$ per rotation of $\rho$}/{Thm.~\ref{thm:structure}},
+        -2.24/logic/{$\SF^{\tk_S}=\FO[{<},\RunPos_S]$}/{Thm.~\ref{thm:logic}},
+        -2.62/inclusion/{$\SF^{\tk_S}\subseteq\SF^{\tk_T}$ iff $M_S\mid M_T$}/{Cor.~\ref{cor:comparison}}} {
       \node[anchor=base east, text=tcInkSoft, font=\footnotesize] at (4.89,\y) {\what};
       \node[anchor=base west] at (5.09,\y) {\stmt};
       \node[anchor=base west, font=\footnotesize, text=tcInkSoft] at (8.89,\y) {\rr};
     }
-    \node[anchor=base east, font=\footnotesize, text=tcInkSoft] at (14,-1.92) {deciding exposure is};
-    \node[anchor=base east, font=\footnotesize] at (14,-2.33) {PSPACE-complete \textcolor{tcInkSoft}{Prop.~\ref{prop:pspace}}};
+    \node[anchor=base east, font=\footnotesize, text=tcInkSoft] at (14,-1.86) {deciding exposure is};
+    \node[anchor=base east, font=\footnotesize] at (14,-2.24) {PSPACE-complete \textcolor{tcInkSoft}{Prop.~\ref{prop:pspace}}};
   \end{scope}
   % beyond ordered schedules
-  \node[note, anchor=base] (div) at (6.62,-3.3) {beyond ordered merge schedules};
-  \draw[tcRule, line width=0.4pt] (0,-3.23) -- ([xshift=-6pt]div.west |- 0,-3.23) ([xshift=6pt]div.east |- 0,-3.23) -- (14,-3.23);
-  \node[beyond, anchor=west] (G) at (0,-3.92) {greedy matching};
-  \node[any] (A) at (6.62,-3.92) {every finite monoid};
-  \node[beyond, anchor=east] (Q) at (14,-3.92) {unrestricted priority lists};
+  \node[note, anchor=base] (div) at (6.62,-3.09) {beyond ordered merge schedules};
+  \draw[tcRule, line width=0.4pt] (0,-3.02) -- ([xshift=-6pt]div.west |- 0,-3.02) ([xshift=6pt]div.east |- 0,-3.02) -- (14,-3.02);
+  \node[beyond, anchor=west] (G) at (0,-3.66) {greedy matching};
+  \node[any] (A) at (6.62,-3.66) {every finite monoid};
+  \node[beyond, anchor=east] (Q) at (14,-3.66) {unrestricted priority lists};
   \draw[arr] (A.west) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Thm.~\ref{thm:universal}} (G.east);
   \draw[arr] (A.east) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Prop.~\ref{prop:priority}} (Q.west);
 \end{scope}

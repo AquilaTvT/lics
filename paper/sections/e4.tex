@@ -1,17 +1,19 @@
-We trained a two-layer causal transformer from scratch with each segmentation
-rule and three seeds, keeping width (64), clipped relative position bias (16), training
-budget and length ranges fixed. Training lengths were 1--96 and extrapolation lengths
+We trained a two-layer causal transformer from scratch under each tokenizer below,
+with three seeds, keeping width (64), a learned relative-position bias clipped at
+distance 16, training budget and length ranges fixed. Training lengths were 1--96 and extrapolation lengths
 97--384 (\cref{fig:readout}(b)).
 
-On $\tok{x}\tok{a}^n$, five heads predict $n\bmod m$ for
+On $\tok{x}\tok{a}^n$, under characters, the schedule
+$(\tok a,\tok a),(\tok{aa},\tok{aa}),(\tok{aaaa},\tok{aaaa})$ and greedy matching with
+$\{\tok a,\tok{aaa}\}$ or with $\{\tok a,\dots,\tok a^6\}$, five heads predict $n\bmod m$ for
 $m\in\{2,3,4,6,8\}$. Mean extrapolation accuracy for the three moduli that divide
 $M$ is \TrainBPEExposed{} under BPE doubling ($M=8$) and
 \TrainGreedySixExposed{} under greedy matching with tokens of every length
 from one to six ($M=6$). Greedy $\{\tok a,\tok{aaa}\}$ also reveals $n\bmod3$,
 through zero, one or two trailing singletons. That head reaches
 \TrainGreedyThreeModThreeID{} at training lengths but only
-\TrainGreedyThreeModThree{} under extrapolation: a residue that the last tokens reveal
-is not automatically one that gradient training learns to read.
+\TrainGreedyThreeModThree{} under extrapolation, so a residue that the last tokens
+reveal need not be one that training learns to read.
 
 On random binary words, extrapolation accuracy for length parity is
 \TrainParityGreedy{} with greedy bigrams, \TrainParityChars{} with characters and

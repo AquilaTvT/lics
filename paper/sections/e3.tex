@@ -1,29 +1,31 @@
 \begin{figure}[tb]
 \centering
 \input{generated/fig_readout}
-\caption{Accuracy on inputs longer than any seen in training, against the reference:
-$\gcd(m,M)/m$ for run residues, $1/2$ or $1$ for length parity (\cref{sec:train}); the
-dashed line is equality. (a)~Linear probes of two pretrained
-models at layer~\ProbeLayer, for five patterns and twelve moduli each; the ringed points
-are space runs at $m=3$, where the two tokenizers differ ($M=1$ for GPT-2, $M=24$ for Pythia). (b)~Two-layer networks trained on
-lengths 1--96 and tested on 97--384 with three seeds, for run residues and for the parity of
-random binary words. Points with equal reference are shifted slightly apart.}
+\caption{Accuracy on inputs longer than any seen in training against the reference,
+$\gcd(m,M)/m$ for run residues and $1/2$ or $1$ for length parity (\cref{sec:train}); the
+dashed line is equality, and points with equal reference are shifted slightly apart.
+(a)~Linear probes of two pretrained models at layer~\ProbeLayer, for five patterns and
+twelve moduli; ringed: space runs at $m=3$ ($M=1$ for GPT-2, $M=24$ for Pythia).
+(b)~Two-layer networks trained on lengths 1--96 and tested on 97--384, three seeds each.}
 \label{fig:readout}
 \end{figure}
 
 We probe GPT-2 small~\cite{radford2019gpt2} and
-Pythia-160m~\cite{biderman2023pythia}, which have different whitespace rules.
-Each input is a random sentence followed by \tok{\ x} and $\rho^n$. For each
-of five patterns we use three prefixes per length. Ridge classifiers predict
-$n\bmod m$ from the last token's hidden state~\cite{alain2016probes}, training
-on $64\le n<332$ and testing on $332\le n<448$ (348 test examples per pattern).
+Pythia-160m~\cite{biderman2023pythia}, which handle whitespace differently.
+Each input is a random sentence followed by a space, the letter \tok{x} and $\rho^n$,
+for the five patterns space, \tok{a}, \tok{!}, \tok{0} and \tok{-}, with three
+sentences per length. Ridge classifiers predict $n\bmod m$ for
+$m\in\{2,\dots,9,12,16,24,32\}$ from the last token's hidden state~\cite{alain2016probes},
+training on $64\le n<332$ and testing on $332\le n<448$ (348 test examples per pattern).
 The token-only control uses the identities of the last eight tokens.
 
-A predictor that knows only $n\bmod M$, where $M$ is the tokenizer's period for the
-pattern on the probe template, is correct about $n\bmod m$ with probability
+A predictor that knows only $n\bmod M$, where $M$ is the period that the tokenizer shows
+on the pattern in the probe template (a measured period: $M=24$ for Pythia's spaces), is
+correct about $n\bmod m$ with probability
 $\gcd(m,M)/m$ when $n\bmod\operatorname{lcm}(m,M)$ is uniform. This is our reference. The
-test interval covers no whole number of periods and the model also sees token
-positions, so the reference is a benchmark, not a bound.
+test interval need not cover whole periods of $n\bmod\operatorname{lcm}(m,M)$ (for Pythia's
+hyphens $M=256$ exceeds its 116 lengths), and the model also sees token positions, so the
+reference is a benchmark, not a bound.
 
 We report the middle layer, \ProbeLayer; every layer from 1 to 12 gives a mean
 absolute deviation from the reference between \ProbeLayerMAEMin{} and
@@ -34,9 +36,9 @@ and the \ProbeExposedCount{} combinations with $m\mid M$ are read with mean accu
 \ProbeSameRefCount{} pattern--modulus pairs for which both tokenizers give the same
 reference their accuracies are within \ProbeSameRefMaxGap{} of each other, and on
 the other \ProbeDiffRefCount{} they are at least \ProbeDiffRefMinGap{} apart
-(\ProbeDiffRefMeanGap{} on average). For space runs modulo three, GPT-2, which never merges spaces ($M=1$), stays
+(\ProbeDiffRefMeanGap{} on average). For space runs modulo three, GPT-2, which has no token of two or more spaces ($M=1$), stays
 near chance (\ProbeGptSpaceThree); Pythia, whose whitespace tokens give $M=24$,
 reaches \ProbePythiaSpaceThree. A probe that sees only the identities of the last
-eight tokens differs from the hidden-state probe by \ProbeTokGap{} on average:
-to a linear probe, what these models know about a run length is what their last
-few tokens say. The appendix lists every accuracy and all thirteen layers, including the embedding.
+eight tokens differs from the hidden-state probe by \ProbeTokGap{} on average, so a
+linear probe reads from these models about as much about a run length as the last
+eight tokens reveal. The appendix lists every accuracy and all thirteen layers, including the embedding.

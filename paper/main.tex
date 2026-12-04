@@ -75,31 +75,27 @@
 
 \begin{abstract}
 No star-free language separates the words $a^n$ of even length from those of odd
-length, yet after byte-pair encoding a star-free test on the tokens does: the
-tokenizer has done the counting. For byte-pair encoding by an ordered merge
-schedule, in which every merge uses only letters and tokens created by earlier
-merges, we
+length, yet after byte-pair encoding a star-free test on the tokens does, because the
+tokenizer has done the counting. For byte-pair encoding by an ordered merge schedule,
+in which every rule uses only letters and tokens created by earlier rules, we
 characterise exactly the character languages that star-free tests on the tokens
-define. A finite \emph{spectrum} lists the primitive
-patterns the schedule counts, each with a power-of-two modulus $M$. The definable
-languages are those of first-order logic with predicates that count consecutive
-pattern copies modulo $M$. Algebraically, the nontrivial maximal subgroups of the
-transition monoid of the minimal transducer are exactly one cyclic group of order
-$M$ per rotation of each pattern.
-
-The spectrum is computable in $O(N\log(2+N))$ time for total target spelling
-length $N$. Inclusion between the definable classes of two schedules is
-pointwise divisibility of their spectra, and every finite spectrum is realised by
-a schedule with the fewest possible self-merges. A regular language is definable
-through a given schedule exactly when every primitive word has, in the syntactic
-monoid, a period dividing its modulus (which is one outside the spectrum). Each language definable through some schedule
-thus has a least spectrum, and deciding definability through a given schedule or
-through some schedule is PSPACE-complete. The ordering matters: for a suitable
-schedule without self-merges, which therefore counts nothing, moving its first rule
-to the end of the list lets a test on the last token of the priority-queue
-tokenizer define an $\mathrm{NC}^1$-complete language. On fifteen
-production tokenizers, predictions from the merge lists, vocabularies and
-pre-tokenizers match all \ProdPairs{} measured periods.
+define. A finite \emph{spectrum} lists the primitive patterns the schedule counts, each
+with a power-of-two modulus $M$. The definable languages are those of first-order logic
+with predicates that count consecutive copies of a pattern modulo $M$, and the
+nontrivial maximal subgroups of the transition monoid of the minimal transducer are
+exactly one cyclic group of order $M$ per rotation of each pattern. The spectrum is
+computable in $O(N\log(2+N))$ time for total target spelling length $N$, inclusion
+between the definable classes of two schedules is pointwise divisibility of their
+spectra, and every finite spectrum is realised by a schedule with the fewest possible
+self-merges. A regular language is definable through a given schedule exactly when
+every primitive word has, in the syntactic monoid, a period dividing its modulus (which
+is one outside the spectrum), so each such language has a least spectrum; deciding
+definability through a given schedule or through some schedule is PSPACE-complete.
+Beyond ordered schedules, last-token tests reach $\mathrm{NC}^1$-complete languages,
+both under greedy longest match with eight tokens and under the priority-queue
+tokenizer of a schedule without self-merges whose first rule is moved to the end of the
+list. On fifteen production tokenizers, predictions from the merge lists, vocabularies
+and pre-tokenizers match all \ProdPairs{} measured periods.
 \end{abstract}
 
 \input{sections/intro.tex}
@@ -107,11 +103,12 @@ pre-tokenizers match all \ProdPairs{} measured periods.
 
 \section{Experiments}\label{sec:experiments}
 
-The archive contains the experiment scripts and recorded outputs. We check the
-structure theorems on finite transducers, then test their predictions on deployed
-tokenizers and in two model experiments.
+We check the theorems on finite transducers (E1, \cref{sec:exhaustive}), test their
+predictions on deployed tokenizers (E2, \cref{sec:production}), and run two model
+experiments (E3 and E4, \cref{sec:probe,sec:train}); the appendix uses these labels.
+The supplementary archive contains the scripts and recorded outputs.
 
-\subsection{Machine checks of the structure theorems}\label{sec:exhaustive}
+\subsection{Machine checks of the theorems}\label{sec:exhaustive}
 \input{sections/e1.tex}
 
 \subsection{Fifteen production tokenizers}\label{sec:production}
@@ -120,7 +117,7 @@ tokenizers and in two model experiments.
 \subsection{Decoding run-length residues from pretrained models}\label{sec:probe}
 \input{sections/e3.tex}
 
-\subsection{Length extrapolation under four segmentation rules}\label{sec:train}
+\subsection{Length extrapolation in small trained transformers}\label{sec:train}
 \input{sections/e4.tex}
 
 \section{Conclusion}\label{sec:conclusion}
@@ -130,16 +127,17 @@ ordered BPE schedule, and \cref{thm:needs} lets it be used in reverse: a
 regular language is exposed by exactly those schedules whose moduli are
 multiples of its periods, and deciding this is PSPACE-complete. A language that
 needs the spectrum $\{(a,4),(ab,8)\}$ is exposed only by schedules with at least five
-self-merges, and five suffice. No schedule exposes the parity of arbitrary words over
-two letters, which greedy matching with all bigrams reads off the last token. The
+self-merges, and five suffice. No schedule exposes length parity over two or more
+letters, which greedy matching with all bigrams reads off the last token. The
 ordering hypothesis matters too: a single forward reference lets a priority list
 simulate a prefix code, under which a last-token test can have any finite monoid as a
 divisor of its syntactic monoid.
 
 In deployed tokenizers, all \ProdBPECounters{} nontrivial periods predicted by the
 spectrum were measured exactly, \ProdBPECountersConverted{} of them on the two
-converted lists that violate the ordering hypothesis; the other periods came from
-preprocessing and from WordPiece and Unigram. Linear probes of GPT-2 small and
+converted lists that violate the ordering hypothesis. The other nontrivial periods
+came from preprocessing, from the out-of-order rules of those two lists, and from
+WordPiece and Unigram. Linear probes of GPT-2 small and
 Pythia-160m read run lengths with accuracy close to the reference set by the
 tokenizer's period (mean absolute deviation \ProbeMAE).
 

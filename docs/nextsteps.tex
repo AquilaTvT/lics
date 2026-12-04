@@ -74,7 +74,7 @@ E1、E1e、E2 主实验、E3、E4 的 \texttt{--quick} 选项另存缩小规模�
 所以 Pythia 连字符（周期 256）在快速结果中没有测量值，这一行显示为不一致；
 完整运行测得 256。
 E2b 比较四个编码的实现；E2c 检查八个合并表中的操作数创建次序，这两个脚本
-按固定清单运行。E1、E3、E4 接受 \texttt{--seed}，默认基础种子为 637；
+按固定清单运行。E1、E1e、E3、E4 接受 \texttt{--seed}，默认基础种子为 637；
 E4 完整运行使用连续三个种子。E2 主实验的 \texttt{--only gpt2}
 单独输出一个 CSV；\texttt{--update gpt2} 会替换主 CSV 中该名称的行。
 E3 的 \texttt{--resume} 从已完整保存的模型与模式组合继续运行。
@@ -95,7 +95,8 @@ python -m tokcount spectrum --merges merges.txt
 记录其中 \EoneAperiodic{} 个无计数器。\EoneBLists{} 个随机调度是另一组。
 \EoneCCases{} 是周期输入次数。\texttt{e1d\_groups.csv} 对贪心词表按群型计数，
 一个词表可含多种群型，所以各列不可相加作为词表总数。$A_5$ 的
-\AfiveLetters{} 字母、\AfiveTokens{} token 构造检查的是块作用及末端读出。
+\AfiveLetters{} 字母、\AfiveTokens{} token 构造只检查两个输入块在五个缓冲状态上诱导的置换（生成
+\AfiveOrder{} 阶群）；末端读出由附录 C 的证明保证，没有单独测试。
 任意群因子的存在性已由前缀码结果推出，其中 Schützenberger 的二字母实例
 给出八 token 的 $S_5$ 词表。参见
 \href{https://doi.org/10.1016/0304-3975(78)90050-6}{Pin，定理 1.1 及推论 1.3}。
@@ -107,7 +108,7 @@ python -m tokcount spectrum --merges merges.txt
 整个脚本约十秒，\texttt{make figures} 会拒绝任何不一致或缩小规模的记录。
 
 \paragraph{E2。} \texttt{e2\_production.csv} 有 $15\times107$ 条记录，
-\texttt{agree} 表示该行的有限窗口签名周期与候选模数相同。表中来源互斥：
+\texttt{agree} 表示该行的有限窗口签名周期与预测周期相同。表中来源互斥：
 BPE 谱 \ProdBPEPairs{} 行，越序词对的贪心候选 \ProdNonMonoRows{} 行，
 附加 token 3 行，正则分块 28 行，其他预切分 79 行，游程消除 9 行，
 WordPiece 续接词匹配 69 行，Unigram 代价率 206 行。共 \ProdAgree{} 行相符。
@@ -185,8 +186,9 @@ first-order definable character languages. Inclusion between these classes is
 pointwise divisibility of spectra, and every spectrum is realised with the fewest
 self-merges. A regular language is definable through a given schedule iff its
 syntactic periods divide the moduli, which gives each such language a least spectrum
-and is PSPACE-complete to decide. Greedy longest match with eight tokens over two
-letters already yields an $\mathrm{NC}^1$-complete last-token test.
+and is PSPACE-complete to decide. Without the ordering, last-token tests reach
+$\mathrm{NC}^1$-complete languages, under greedy longest match with eight tokens or a
+priority list without self-merges.
 
 \paragraph{提交与公开版本。} 正式上传前核对标题、作者顺序、单位、联系方式、
 图表引用、参考文献页及附录起始位置，并逐项核对官方作者须知。
@@ -212,7 +214,8 @@ print(productive_spectrum(s))
 逐项取最大值，给出能涵盖两组星自由读出的最小可实现语言类。
 反向的入口在 \texttt{tokcount.language}：给出语言的确定自动机，
 \texttt{needed\_spectrum} 返回它所需的谱，需要无穷多个模数时返回
-\texttt{None}；再用 \texttt{synthesize\_spectrum} 合成自合并最少的调度。
+\texttt{None}；若某个周期不是 2 的幂，则没有任何调度能暴露该语言，\texttt{synthesize\_spectrum}
+也无从合成；否则再用 \texttt{synthesize\_spectrum} 合成自合并最少的调度。
 \begin{verbatim}
 from tokcount.language import DFA, needed_spectrum
 runs = DFA(("a", "b"), {"a": (1, 2, 3, 0, 4), "b": (0, 4, 4, 4, 4)},
@@ -224,19 +227,19 @@ print(needed_spectrum(runs))      # {'a': 4}
 因此，即使表内从无自合并，末 token 读出的句法幺半群也可含任意指定的有限幺半群因子。
 
 \paragraph{最优切分的权值和选优规则。} 有理数代价、包含全部单字符的词表
-以及边界掩码字典序选优，足以得到有理转导。最近若干前缀最优代价的归一化
+以及边界掩码字典序选优，足以得到有理函数。最近若干前缀最优代价的归一化
 差值同时有界且离散，是证明的关键。允许不可通约实数代价时，离散性不再直接成立。
 在本文规定的有理数代价和选优规则下，附录构造的函数转导机可用经典的
 孪生性质检验判定是否存在次序列实现。
 
 \paragraph{尚未解决的问题。} 有序调度一侧的主要问题已经解决：给定调度可以算谱，给定语言
 可以算它需要的谱，比较与实现都有定理。剩下的问题在别处。第一，给定贪心词表时
-哪些语言可见，可以化为星自由可分性来判定，但还没有谱这样的闭式刻画。第二，
-判定已经定性：对给定调度或任一调度判定语言是否可见，都是 PSPACE 完全的，与星自由性
+哪些语言被暴露，可以化为星自由可分性来判定，但还没有谱这样的闭式刻画。第二，
+判定已经定性：对给定调度或任一调度判定语言是否被暴露，都是 PSPACE 完全的，与星自由性
 同难；但输出整个所需的谱，现有算法的代价对句法幺半群的大小是多项式的，而句法幺半群
 可能比自动机大指数倍，谱中的项链最长能到多少还没有精确的界。第三，违反次序前提的合并表（如 Llama-2、
-Mistral 的表）只要一处前向引用（把一条产生操作数的规则移到表尾）就能模拟前缀码，介于两者之间的情形还没有分类；一般的
-带前向引用的优先表是否总能由有限状态机计算，也还没有一般的结论。第四，预切分、附加
+Mistral 的表）只要一处前向引用（把一条产生操作数的规则移到表尾）就能模拟前缀码，介于两者之间的情形还没有分类。带前向引用的优先表仍可由次序列转导机计算
+（Nidhögg 推论 5 对任意词典证明了这一点，附录 C 也引用了它），但它们的计数器还没有类似谱的描述。第四，预切分、附加
 token 匹配与 BPE 串联后的整条流水线，目前只在实验上逐段预测，还没有定理刻画它的星自由
 逆像类。第五，两个判定问题的难度来自空调度与星自由性；固定字母表或固定一个非空调度时
 是否仍是 PSPACE 难，尚未确定。

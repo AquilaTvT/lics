@@ -1,13 +1,14 @@
 \begin{figure}[tb]
-\centering
-\input{generated/fig_moduli}
+\begin{minipage}[c]{0.55\textwidth}\centering\input{generated/fig_moduli}\end{minipage}\hfill
+\begin{minipage}[c]{0.42\textwidth}
 \caption{The moduli of the two letters over all \EoneFSchedules{} pair-rank schedules over
 $\{a,b\}$ with fresh targets and one to five steps; the radius of a disc grows with the
 logarithm of the number of schedules. As \cref{thm:realisation} predicts, every
 combination with $M_S(a)\,M_S(b)\le2^5$ occurs and no other, and the frontier
-$M_S(a)\,M_S(b)=2^5$ holds the binomial coefficients $\binom{5}{i}$: the schedules there
-interleave the doubling chains of $a$ and $b$.}
+$M_S(a)\,M_S(b)=2^5$ holds the binomial coefficients $\binom{5}{i}$, because the schedules
+there interleave the doubling chains of $a$ and $b$.}
 \label{fig:moduli}
+\end{minipage}
 \end{figure}
 
 We enumerated every pair-rank schedule over $\{a,b\}$ with fresh targets and one to
@@ -15,18 +16,19 @@ five steps, \EoneLists{} schedules in total. For each we
 built the minimal subsequential transducer (onward normalisation and partition
 refinement), generated its transition monoid and listed its maximal subgroups. In all
 \EoneOK{} cases every nontrivial maximal subgroup is cyclic, and the multiset of their
-orders contains exactly $|\rho|$ copies of $M_S(\rho)$ for each entry of the spectrum
+orders consists of $|\rho|$ copies of $M$ for each entry $(\rho,M)$ of the spectrum
 computed as in \cref{def:spectrum}; in particular the monoid is aperiodic exactly when
 that spectrum is empty (\EoneAperiodic{} schedules). Over the same schedules the
 moduli of the two letters fill exactly the triangle that \cref{thm:realisation} allows
 (\cref{fig:moduli}): with $k$ steps, $M_S(a)=2^i$ and $M_S(b)=2^j$ satisfy $i+j\le k$,
 every such pair occurs, and the schedules on the frontier $i+j=k$ are the $\binom{k}{i}$
-interleavings of the two doubling chains. The same checks pass for
+interleavings of the doubling chains $(\tok a,\tok a),(\tok{aa},\tok{aa}),\dots$ and
+$(\tok b,\tok b),(\tok{bb},\tok{bb}),\dots$. The same checks pass for
 \EoneBLists{} random schedules over two and three letters with up to ten steps,
 \EoneBTokenRank{} of them token-rank. To check that periods on runs do not depend on
-the context (\cref{lem:stability}), we drew \EoneCCases{} schedules and contexts
-$x,z$, sampling $\sigma$ either randomly or from a power of a rotated spectrum pattern
-when one was available. For $\sigma$ conjugate to $\rho^k$, the right end of
+the context (\cref{lem:stability}), we drew \EoneCCases{} cases, each a schedule $S$,
+contexts $x,z$ and a word $\sigma$, taken at random or as a power of a rotated spectrum
+pattern of $S$ when $S$ has one. For $\sigma$ conjugate to $\rho^k$, the right end of
 $\tk_S(x\sigma^nz)$ depends only on $n$ modulo $M_S(\rho)/\gcd(M_S(\rho),k)$ and
 determines this residue ((S2) and \cref{lem:phase}). The \emph{signature} of a token
 sequence keeps the tokens on either side of its longest periodic stretch and one copy
@@ -39,10 +41,11 @@ For \cref{thm:needs} we drew \EoneELanguages{} languages $\tk_T^{-1}(K)$, with
 $T$ a random binary pair-rank schedule with fresh targets and $K$ a test on the
 first or last token, on an adjacent pair or on a repeated token, possibly combined
 with a second test. We also drew \EoneEAutomata{} random automata with two to five
-states.
-We paired them with $T$, with the realisation of $m_L$, with that realisation after
-halving each nontrivial modulus in turn or adding one doubling, and with random
-schedules. Condition~(ii) was
+states. We paired each language of the first kind with $T$, with the schedule of
+\cref{thm:realisation} for $m_L$, with that schedule after halving one nontrivial modulus
+(each in turn) and with that schedule plus one doubling; and each random automaton with
+a random schedule and, when $m_L$ has finite support and power-of-two values, with the
+schedule for $m_L$. Condition~(ii) was
 computed from the syntactic monoid of $L$ as in \cref{cor:needs}. Independently,
 $\tk_S(L)$ was built from the minimal transducer and its syntactic monoid tested
 for aperiodicity. The two agree on all \EoneEPairs{} pairs, \EoneETrue{} of them
@@ -57,4 +60,4 @@ three letters with up to fourteen additional tokens of length at most six, the c
 include the nonabelian groups \EoneDRandomNonabelian. The permutation-tracing
 vocabulary of \cref{sec:greedy} for $A_5$ ($\AfiveLetters$ letters,
 $\AfiveTokens$ tokens) acts on its five buffer states as a group of order
-$\AfiveOrder$, as computed from the transducer.
+$\AfiveOrder$, as computed by running the matcher on the two blocks from each state.

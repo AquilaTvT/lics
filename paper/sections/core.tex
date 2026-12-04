@@ -19,13 +19,15 @@ are eventually periodic: there is a least $p\ge1$, the \emph{period} of $s$, wit
 $s^{n+p}=s^n$ for all large $n$, and the eventual powers of $s$ form a cyclic group
 of order $p$. The element $s$ is \emph{aperiodic} if $p=1$. A monoid is aperiodic if
 all its elements are, equivalently if it has no nontrivial subgroup. A finite group divides a finite monoid iff it divides one of
-its maximal subgroups, a classical fact (see e.g.~\cite[Lemma~21]{weiss2020equations}). By
+its maximal subgroups, a classical fact (see e.g.~\cite[Lemma~21]{weiss2020equations}). We use
+Green's relations $\mathcal R,\mathcal L,\mathcal H,\mathcal D$; a maximal subgroup is the
+$\mathcal H$-class of an idempotent. By
 Sch\"utzenberger and McNaughton--Papert~\cite{mcnaughton1971,schutzenberger1965},
 a regular language $L$ is star-free iff $M(L)$ is aperiodic iff $L$ is definable
 in $\FO[{<}]$. We write
 $\SF(A)$ for this class. For a prime $p$, a regular language is definable in
 $\FO[{<}]$ with modular quantifiers of modulus $p$ iff every subgroup of $M(L)$ is a
-$p$-group~\cite{stt1995}, \cite[Ch.~VII]{straubing1994}; we write $\FO[{<},\MOD_p]$. The wreath product
+$p$-group~\cite{stt1995} (see also~\cite[Ch.~VII]{straubing1994}); we write $\FO[{<},\MOD_p]$. The wreath product
 of transformation monoids is denoted $N\wr T$~\cite{eilenberg1976,straubing1994}. If
 every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of
 $N\wr T$, since $p$-groups are closed under extensions; if $N$ is aperiodic, every
@@ -72,13 +74,13 @@ byte-level vocabulary. The length of a token $t$ is $|\spell(t)|$.
 \begin{definition}
 A \emph{tokenizer} is a function $\tk:\Sig^*\to\Del^*$ with
 $\spell(\tk(w))=w$ for all $w$. For a class $\mathcal C$ of token languages, the
-\emph{character-level shadow} of $\mathcal C$ through $\tk$ is
-$\mathcal C^{\tk}=\{\tk^{-1}(L): L\in\mathcal C(\Del)\}$.
+\emph{shadow} of $\mathcal C$ through $\tk$ is
+$\mathcal C^{\tk}=\{\tk^{-1}(L): L\in\mathcal C(\Del)\}$, and $\SF^{\tk}$ is the shadow of $\tk$.
 \end{definition}
 
 If a model architecture recognises the token languages in $\mathcal C$, the composite
 system recognises the character languages in $\mathcal C^{\tk}$. Tokenization never
-loses power for robust classes:
+loses power for classes closed under inverse morphisms.
 
 \begin{proposition}\label{prop:nothing-lost}
 If $\mathcal C$ is closed under inverse morphisms (e.g.\ $\mathcal C=\SF$), then
@@ -127,7 +129,9 @@ two letters as one token if the state is rejecting and as two tokens otherwise. 
 token language $\Del^*\Sig$ (``the last token is a letter'') is star-free.
 \end{proof}
 
-So what a tokenizer counts is a property of its algorithm. On a periodic input,
+A \emph{last-token test} is a token language $\Del^*T$ with $T\subseteq\Del$; it is
+star-free. What a tokenizer can count is therefore a property of its segmentation
+algorithm. On a periodic input,
 what a star-free test can see is bounded by the period of the states.
 
 \begin{lemma}[Periods follow states]\label{lem:periods}
@@ -168,26 +172,29 @@ their spellings.
 
 Every operand of $P_i$ exists before step $i$. In this sense merge schedules are
 \emph{ordered}; \cref{sec:greedy} shows what happens without this condition. A
-schedule has \emph{fresh targets} if $t_i\notin V_{i-1}$ for every $i$.
+schedule has \emph{fresh targets} if $t_i\notin V_{i-1}$ for every $i$. We call each
+pair of $P_i$, with its target $t_i$, a \emph{rule} of step $i$, and the replacement of
+two adjacent tokens by $t_i$ a \emph{merge}.
 
 Pair-rank schedules ($|P_i|=1$) are the merge lists of~\cite{sennrich2016bpe} and of
 Hugging Face \texttt{tokenizers}; token-rank schedules ($P_i$ = every split of $t_i$
-into two earlier tokens) model the byte-rank merging stage of
-\texttt{tiktoken}~\cite{tiktoken}. The priority-queue procedure repeatedly
+into two earlier tokens) model the merging stage of \texttt{tiktoken}~\cite{tiktoken},
+which ranks an adjacent pair by the rank of the token it spells. The priority-queue procedure repeatedly
 merges the leftmost adjacent pair of least rank, where the rank of a pair $(x,y)$ is
 the least $i$ with $(x,y)\in P_i$. With fresh targets, merging
 never creates a pair of smaller rank, and this procedure
-computes $\tk_S$ (Proposition~\sref{s:pq} in the appendix; see also~\cite{berglund2023formalizing}
+computes $\tk_S$ (Proposition~\sref{s:pq}; see also~\cite{berglund2023formalizing}
 and~\cite[Lemma~1]{nidhogg2026ripple}).
-\texttt{tiktoken} also looks up each whole chunk in the vocabulary before
-merging~\cite[p.~44]{nidhogg2026ripple}. This changes the result only when the chunk
+Before merging, \texttt{tiktoken} cuts the text into \emph{chunks} with a regular
+expression and looks up each whole chunk in the vocabulary~\cite{tiktoken},
+\cite[p.~44]{nidhogg2026ripple}. This changes the result only when the chunk
 spells a token that merging does not produce from that spelling (a step that
 \cref{lem:normal} below deletes).
 On the four \texttt{tiktoken} vocabularies the ordered passes and the implementation agree on
 every distinct chunk of a fixed text sample, between \SemDistinctMin{} and
 \SemDistinctMax{} chunks per vocabulary (Appendix~\sref{s:e2}). The condition $P_i\subseteq V_{i-1}^2$ is a real
 restriction: a merge list exported from another format may use a token before the
-merge that creates it, allowing a later merge to reactivate an earlier rule
+rule that creates it, allowing a later rule to reactivate an earlier one
 (\cref{sec:production}).
 
 A self-merge is a pair $(x,x)\in P_i$. Such pairs are common: GPT-2's merge list
@@ -248,7 +255,7 @@ resets. Through its normal form, $\tk_S$ is a cascade of such two-state machines
 
 \begin{theorem}[Only $2$-groups]\label{thm:2adic}
 For every merge schedule $S$, every counter of $\tk_S$ is a $2$-group. Consequently
-$\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]$: no merge schedule lets a star-free recogniser
+$\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]$, so no merge schedule lets a star-free recogniser
 recognise a language whose syntactic monoid contains a group of odd order $>1$, such
 as $\{a^n: n\equiv 0\pmod 3\}$.
 \end{theorem}
@@ -302,7 +309,7 @@ raised to the number of self-merges kept by \cref{lem:normal} whose operand spel
 power of a rotation of $\rho$ (\cref{thm:structure}(d), \cref{alg:spectrum}).
 
 Live steps turn a run into a binary counter. A step $i$ with the self-merge
-$(x,x)$ rewrites a maximal run $x^m$ as $t_i^{\lfloor m/2\rfloor}x^{m\bmod 2}$: it
+$(x,x)$ rewrites a maximal run $x^m$ as $t_i^{\lfloor m/2\rfloor}x^{m\bmod 2}$, which
 halves the run and leaves the parity behind. In \cref{fig:overview}(a),
 $\Spec(S)=\{(a,4)\}$, and the two passes, both live for $a$, turn $a^{11}$ into
 $\tok{aaaa}\,\tok{aaaa}\,\tok{aa}\,\tok{a}$; the remainder $\tok{aa}\,\tok{a}$
@@ -319,8 +326,8 @@ $(\tok{abab},\tok{abab})$, $(\tok{b},\tok{a})$, $(\tok{ba},\tok{ba})$.
 \Cref{tab:necklace} follows the steady states. For $\rho=ab$ the token necklace
 $[\tok{a},\tok{b}]$ becomes $[\tok{ab}]$ at step 1; steps 2 and 4 are live, and each
 doubles the number of copies of $ab$ per period, so $e_6(ab)=4$. For $\rho=b$ only step 3 is live and $e_6(b)=2$. The
-self-merge $(\tok{ba},\tok{ba})$ is dead: inside a run of $ab$ the token \tok{ba}
-never forms, because $(\tok{a},\tok{b})$ has already fixed the phase. Hence
+self-merge $(\tok{ba},\tok{ba})$ never applies, because inside a run of $ab$ the token
+\tok{ba} never forms once $(\tok{a},\tok{b})$ has fixed the phase. Hence
 $\Spec(S)=\{(ab,4),(b,2)\}$, and indeed the minimal transducer has two counters of
 order four (one for each of $ab,ba$) and one of order two. For instance,
 $\tk_S((ab)^{11})=\tok{abababab}\,\tok{abababab}\,\tok{abab}\,\tok{ab}$ ends with a
@@ -339,7 +346,7 @@ entries mark a live step, which doubles $e$. The last self-merge needs adjacent
 \tok{ba} tokens, which occur in neither necklace.}
 \label{tab:necklace}
 \setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.05}
 \small
 \begin{tabular}{@{}clcc@{\hspace{1.2em}}cc@{}}
 \toprule
@@ -358,7 +365,7 @@ Step & Merge & Necklace & $e$ & Necklace & $e$ \\
 \end{tabular}
 \end{table}
 
-In words, the next lemma says that after $i$ passes a long run $\rho^n$ is
+The next lemma says that after $i$ passes a long run $\rho^n$ is
 tokenized as a bounded left end, copies of one period of $\gamma_i(\rho)$, and a
 bounded right end that depends only on $n\bmod e_i(\rho)$ (S1, S2); that the
 copies in the middle do not depend on the surrounding text (U); and that long
@@ -393,7 +400,7 @@ overlapping occurrences of that pair force both operands to be the same token
 $y$. If $[y,y]$ occurs, its isolated spelling parses as $[y,y]$; the surviving
 middle boundary lets the same passes tile every power by $y$
 (Lemma~\sref{s:tile}). On a steady token necklace the scan therefore
-either restarts at a missing edge in every period, or pairs consecutive
+either restarts at a missing adjacency in every period, or pairs consecutive
 copies of a single token. In the latter case the number of input copies per
 output token doubles. Induction gives the boundary form, including a bound
 independent of the surrounding words (Lemma~\sref{s:stability}).
@@ -429,15 +436,17 @@ $(\rho,M)\in\Spec(S)$ contributes $|\rho|$ cyclic counters of order $M$, one for
 each rotation of $\rho$; they are $\mathcal H$-classes of one $\mathcal D$-class.
 \item[(c)] $\tk_S$ is counter-free iff $\Spec(S)=\emptyset$, that is, no step is live
 for any primitive word, iff $\SF^{\tk_S}=\SF(\Sig)$.
-\item[(d)] Given spelled-out targets of total length $N$ and split pairs
-as token identifiers, $\Spec(S)$ is computable in $O(N\log(2+N))$ time and
-$O(N)$ space on a word RAM, for arbitrary split sets.
+\item[(d)] Step $i$ is live for $\rho$ iff the pair kept at step $i$ by
+\cref{lem:normal} is a self-merge $(x,x)$ with $\spell(x)$ a power of a rotation
+of $\rho$. Given the targets spelled out, of total length $N$, and each pair of
+$P_i$ as two token identifiers, $\Spec(S)$ is computable in $O(N\log(2+N))$ time
+and $O(N)$ space on a word RAM, for arbitrary sets $P_i$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-On a periodic input, a pass that is not live forgets its past at an adjacency that
-it does not merge, which occurs in every period, and a live pass toggles between
-two states (\cref{lem:step}).
+On a periodic input $\rho^n$, a pass whose step is not live for $\rho$ forgets its
+past at an adjacency that it does not merge, which occurs in every period, and a pass
+whose step is live toggles between two states (\cref{lem:step}).
 Induction over the cascade therefore gives the first claim of (a)
 (Lemma~\sref{s:states}). If $\prim(w)$ is not conjugate to a spectrum pattern, its
 modulus is one, so $\trf{w}$, a power of $\trf{\prim(w)}$, is aperiodic. A spectrum
@@ -456,7 +465,7 @@ $\trf{u}^{a(1+t|G|)}$, so it lies in $C_u$, and $G=C_u$. Applied to the maximal
 subgroup containing $C_u$, this shows that $C_u$ is maximal; it also shows
 $C_u\ne C_v$ for $u\ne v$. Finally, for rotations $u=xy$ and $v=yx$ the identities
 $e$ of $C_u$ and $f$ of $C_v$ satisfy $e=\alpha\beta$ and $f=\beta\alpha$ with
-$\alpha=\trf{(xy)^Nx}$ and $\beta=\trf{y(xy)^{N-1}}$ for a large multiple $N$ of $M$;
+$\alpha=\trf{(xy)^hx}$ and $\beta=\trf{y(xy)^{h-1}}$ for a large multiple $h$ of $M$;
 then $\zeta=e\alpha$ satisfies $e\mathrel{\mathcal R}\zeta\mathrel{\mathcal L}f$, so
 $C_u$ and $C_v$ lie in one $\mathcal D$-class (Appendix~\sref{s:counters}).
 
@@ -466,7 +475,7 @@ is live for $u$, membership of $u^n$ in $\tk_S^{-1}(\Del^*W)$ is not eventually 
 (\cref{lem:phase}), whereas it would be in a language with an aperiodic syntactic
 monoid; so this preimage of a star-free language is not star-free.
 
-For (d), we show that step $i$ is live for $\rho$ iff the pair kept at step $i$ by
+For the first claim of (d), we show that step $i$ is live for $\rho$ iff the pair kept at step $i$ by
 \cref{lem:normal} is a self-merge $(x,x)$ with $\spell(x)$ a power of a rotation of
 $\rho$. Then $M_S(\rho)$ is two raised to the number of such kept self-merges, which is
 what \cref{alg:spectrum} counts. If step $i$ is live for $\rho$, then $x\,x$ occurs
@@ -478,24 +487,24 @@ prefix using a rank queue; each merge removes one token and creates at most two 
 adjacencies, which gives the stated bound (Appendix~\sref{s:counters}).
 \end{proof}
 
-\Cref{alg:spectrum} obtains all moduli from the parses of the target spellings;
-production merge lists store targets in this form, and $N$ counts their characters.
-For a particular pattern one can instead trace its token necklace as in \cref{tab:necklace}.
+\Cref{alg:spectrum} reads all moduli off the parses of the target spellings, the form in
+which production merge lists store targets; for a single pattern one can instead trace
+its token necklace as in \cref{tab:necklace}.
 
 \begin{algorithm}[t]
-\caption{Spectrum from reachable self-merges}\label{alg:spectrum}
+\caption{Spectrum from the kept self-merges.}\label{alg:spectrum}
 \begin{algorithmic}[1]
-\State $S'\gets$ empty pair-rank schedule; initialise $M$ with default value $1$
+\State $S'\gets$ empty pair-rank schedule; initialise $\mathit{mod}$ with default value $1$
 \For{$i=1,\ldots,k$}
 \State $U\gets\tk_{S'}(\spell(t_i))$
 \If{$U=[u,v]$ and $(u,v)\in P_i$}
 \State Append the single pair $(u,v)\to t_i$ to $S'$
 \If{$u=v$}
-\State $\rho\gets$ least rotation of $\prim(\spell(u))$; $M(\rho)\gets2M(\rho)$
+\State $\rho\gets$ least rotation of $\prim(\spell(u))$; $\mathit{mod}(\rho)\gets2\,\mathit{mod}(\rho)$
 \EndIf
 \EndIf
 \EndFor
-\State \Return $\{(\rho,M(\rho)): M(\rho)>1\}$
+\State \Return $\{(\rho,\mathit{mod}(\rho)):\mathit{mod}(\rho)>1\}$
 \end{algorithmic}
 \end{algorithm}
 
@@ -540,7 +549,7 @@ predicate of $\RunPos_S$ from the $\mathrm{Start}^{(k)}_t$.
 For the first, induct on $i$. By (S3) of \cref{lem:stability}, an overlap chain of
 step $i$ is either a single pair, which is merged and is found within a bounded
 window, or a run of one token $x$ for which step $i$ is live. Such a run is paired
-from its first token; for a position $p$ in the run, the start $r(p)$ of that token is
+from its first token; for a position $p$ in the run, the start $r(p)$ of the run's first token is
 $\FO$-definable from $\mathrm{Start}^{(i-1)}$.
 Write $\spell(x)=\sigma^e$ with $\sigma=\prim(\spell(x))$. The $x$-token at $p$ is
 merged with its successor iff that successor is $x$ and the number of copies of
@@ -553,14 +562,14 @@ in both $a^5$ and $ba^5$, yet $\tk_S(a^5)=\tok{aa}\,\tok{aa}\,\tok a$ leaves it 
 and $\tk_S(ba^5)=\tok{ba}\,\tok{aa}\,\tok{aa}$ pairs it.
 
 For the second, let $(\rho,M)\in\Spec(S)$, let $v$ be a rotation of $\rho$, and let
-$y$ be the start of the maximal chain of back-to-back copies of $v$ through an
+$p_0$ be the start of the maximal chain of back-to-back copies of $v$ through an
 occurrence at $p$. By (U), away from both ends of the chain the tokens of
 $\tk_S(w)$ are copies of one token $X$ of length $M|v|$, so their starts form an arithmetic
 progression with difference $M|v|$. With $b$ the first of these starts and $b'$
-the last one at or before $p$, we have $p-y\equiv(b-y)+(p-b')\pmod{M|v|}$. Both
+the last one at or before $p$, we have $p-p_0\equiv(b-p_0)+(p-b')\pmod{M|v|}$. Both
 summands are bounded, so they are definable by finite case distinctions over the
-$\mathrm{Start}$ predicates; if $p<b$, or if the chain is short, then $p-y$ itself
-is bounded. Since $R_{v,d,c}(p)$ says $p-y\equiv c|v|\pmod{d|v|}$ with $d\mid M$, it
+$\mathrm{Start}$ predicates; if $p<b$, or if the chain is short, then $p-p_0$ itself
+is bounded. Since $R_{v,d,c}(p)$ says $p-p_0\equiv c|v|\pmod{d|v|}$ with $d\mid M$, it
 is definable.
 \end{proof}
 
@@ -588,7 +597,7 @@ can change the segmentation of another.
 Nevertheless the moduli can be prescribed independently.
 
 \begin{theorem}[Realisation]\label{thm:realisation}
-On a fixed nonempty alphabet, let $F$ be a finite set of primitive necklaces
+On a fixed nonempty alphabet, let $F$ be a finite set of necklaces
 and prescribe $\nu(\rho)=2^{j_\rho}$, $j_\rho\ge1$, for $\rho\in F$, with
 $\nu=1$ elsewhere. There is a pair-rank schedule with fresh targets that realises
 $\nu$ (that is, $M_S=\nu$) using
@@ -623,12 +632,13 @@ halves. So the schedule has at least $\sum_\rho j_\rho$ self-merges, and it cont
 the final steady token of $\rho$, of length $|\rho|\nu(\rho)$.
 \end{proof}
 
-By \cref{cor:comparison,thm:realisation}, the star-free shadows of schedules
-on $\Sig$, ordered by inclusion, form the lattice of finitely supported
-nonnegative exponents on primitive necklaces. The meet and join take the
-smaller and larger exponent at each necklace. Their union over all schedules
-is first-order logic with all dyadic run-position predicates: each sentence
-uses only finitely many, so a single schedule supplies them all.
+By \cref{cor:comparison,thm:realisation}, the star-free shadows of schedules on $\Sig$,
+ordered by inclusion, form the lattice of finitely supported nonnegative exponents on
+necklaces, with meet and join the smaller and larger exponent at each necklace; by
+\cref{thm:needs} below the meet is the intersection of the two shadows, while the join
+contains their union and in general more. Their union over all schedules is first-order
+logic with all dyadic run-position predicates, because each sentence uses only finitely
+many of them and one schedule supplies those.
 
 \subsection{The spectrum a language needs}\label{sec:needs}
 
@@ -659,24 +669,24 @@ token language.
 For $S=(\tok a,\tok a),(\tok{aa},\tok{aa})$, the canonical pairs of adjacent tokens
 are $\tok{aaaa}\,\tok{aaaa}$, $\tok{aaaa}\,\tok{aa}$, $\tok{aaaa}\,\tok a$ and
 $\tok{aa}\,\tok a$. So the canonical words spelling a power of $a$ are
-$\tok{aaaa}^q\,\tok{aa}^{b_1}\,\tok a^{b_0}$ with $b_0,b_1\in\{0,1\}$: the binary
-counter again.
+$\tok{aaaa}^q\,\tok{aa}^{b_1}\,\tok a^{b_0}$ with $b_0,b_1\in\{0,1\}$, which is the
+binary counter again.
 
 \begin{theorem}[The spectrum a language needs]\label{thm:needs}
 For a merge schedule $S$ and a regular language $L\subseteq\Sig^*$, the
 following are equivalent:
 \begin{enumerate}
 \item[(i)] $L\in\SF^{\tk_S}$;
-\item[(ii)] $m_L(\rho)$ divides $M_S(\rho)$ for every primitive necklace $\rho$,
+\item[(ii)] $m_L(\rho)$ divides $M_S(\rho)$ for every necklace $\rho$,
 that is, $\eta_L(u)^{\omega+M_S(u)}=\eta_L(u)^\omega$ for every primitive word $u$;
 \item[(iii)] the token language $\tk_S(L)$ is star-free.
 \end{enumerate}
 \end{theorem}
 
 For instance, $L=(aa)^*$ over $\{a,b\}$ has $m_L(a)=2$ and $m_L(u)=1$ for every
-other primitive $u$, so $S$ exposes $L$ iff $M_S(a)$ is even, and the single merge
-$(\tok a,\tok a)$ gives the least shadow that contains $L$. For the empty schedule, (ii) says that
-every primitive word has period one: it is Sch\"utzenberger's equation
+other primitive $u$, so $S$ exposes $L$ iff $M_S(a)$ is even, and the one-step
+schedule $(\tok a,\tok a)$ gives the least shadow that contains $L$. For the empty schedule, (ii) says that
+every primitive word has period one, which is Sch\"utzenberger's equation
 $x^{\omega+1}=x^\omega$, tested on images of primitive words. A schedule relaxes the
 exponent to $M_S(u)$ exactly at the patterns it counts. By (ii), the shadow
 $\SF^{\tk_S}$ is closed under Boolean operations and quotients, since the period of $u$
@@ -762,7 +772,7 @@ its transformation and its period is the least common multiple of the cycle
 lengths. By \cref{thm:needs}, $L\notin\SF^{\tk_S}$ iff the period of some
 pattern $\rho$ of $\Spec(S)$ does not divide $M_S(\rho)$, which is checked
 directly, or the transformation of some word that is not a power of a rotation of
-such a pattern has a cycle of length at least two. By \cref{cor:needs} and its
+a spectrum pattern has a cycle of length at least two. By \cref{cor:needs} and its
 proof, $L$ lies in no shadow iff the transformation of some word has a cycle whose
 length is not a power of two, or two words with distinct primitive roots have the
 same non-aperiodic transformation. To avoid computing primitive roots, we test the
@@ -781,18 +791,13 @@ $\tk(\Sig^*)\setminus\tk(L)$. Both sets are regular, and this separation
 question is decidable~\cite{place2016separating}. What the spectrum adds is the
 answer in closed form.
 
-\Cref{thm:needs} also identifies the lattice operations described after
-\cref{thm:realisation}: $\SF^{\tk_S}\cap\SF^{\tk_T}$ is the shadow of the
-pointwise minimum of the two spectra, while the shadow of the pointwise maximum
-contains $\SF^{\tk_S}\cup\SF^{\tk_T}$ and in general more.
-
-\begin{corollary}\label{cor:transformers}
+\begin{corollary}[Transformers and length parity]\label{cor:transformers}
 On nonempty inputs, the strictly masked unique hard-attention transformers
 without position embeddings of~\cite{yang2024masked}, which read their decision
 at the last position, recognise through $\tk_S$ exactly the restrictions of
 $\FO[{<},\RunPos_S]$ languages to $\Sig^+$.
 For every merge schedule $S$ over an alphabet with at least two letters, the length
-parity language $\{w : |w| \text{ even}\}$ and every language
+parity language $\{w : |w| \text{ even}\}$ and, as in \cref{thm:2adic}, every language
 with a group of odd order $>1$ in its syntactic monoid lie outside $\SF^{\tk_S}$.
 \end{corollary}
 \begin{proof}
@@ -852,21 +857,16 @@ ends at a code boundary for $i=0,\dots,4$; see also~\cite{barrington1992regular}
 \end{proof}
 
 \subparagraph*{Tracing a prescribed permutation action.}
-For the machine check in \cref{sec:exhaustive}, we also encode the state of a
-permutation action directly in the greedy buffer. Let $G$ act faithfully and
-transitively on $\{1,\dots,n\}$ with generators $\sigma_g$, one fresh letter $g$ for
-each. With $n$ further letters $c_1,\dots,c_n$ and $Y=c_1\cdots c_n$, the tokens
-$X_{j,g}=c_{n-j+1}\cdots c_n\,g\,c_1\cdots c_{n-\sigma_g(j)}$ make every block $gY$ after
-the first move the pending buffer $s_j=c_{n-j+1}\cdots c_n$ (state $j$) to state
-$\sigma_g(j)$. The star-free test for an $X$-token followed by exactly one letter at the
-end selects state $1$, and the syntactic image of the block monoid maps onto $G$
-(Appendix~\sref{s:greedy}). For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$ this gives
-$5+2$ letters and $10+7$ tokens and again an $\mathrm{NC}^1$-complete preimage.
+For the machine check in \cref{sec:exhaustive}, Appendix~\sref{s:greedy} also encodes a
+faithful transitive permutation action directly in the greedy buffer: each block of
+letters moves the buffer as its generator prescribes, and a star-free test on the last
+two tokens selects one state. For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$ this takes
+$5+2=7$ letters and $10+7=17$ tokens and again gives an $\mathrm{NC}^1$-complete preimage.
 
 By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]\subseteq\mathrm{AC}^0[2]$ for
 every ordered merge schedule, and $\mathrm{NC}^1$-complete languages are not in
-$\mathrm{AC}^0[2]$~\cite{razborov1987,smolensky1987}. So the separation between the
-two algorithms is unconditional. Greedy matching also counts globally: with every
+$\mathrm{AC}^0[2]$~\cite{razborov1987,smolensky1987}. The separation between the two
+algorithms is therefore unconditional. Greedy matching also counts globally: with every
 bigram in the vocabulary the last token reveals $|w|\bmod 2$
 (Proposition~\sref{s:parity}), which no BPE schedule on an alphabet of at least two
 letters can supply to a star-free recogniser (\cref{cor:transformers}). Nonabelian counters are not an artefact of the

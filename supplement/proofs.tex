@@ -188,7 +188,7 @@ run $y^m$ of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{lemma}
 \begin{proof}
 These statements and the soundness of Definition~\mref{def:spectrum} are proved
-together by induction on $i$. Two facts drive the induction: a live pass rewrites
+together by induction on $i$. Two facts drive the induction: a live step rewrites
 a maximal run $y^m$ as $t_i^{\lfloor m/2\rfloor}y^{m\bmod 2}$, and any other pass
 rewrites a long periodic token word period by period, because its scan restarts
 at a missing adjacency in every period. The cut used in the definition at step $i$
@@ -203,7 +203,7 @@ left is fixed, and the number on the right depends only on the residue.
 $\spell(t_i)=\spell(y)^2$, doubling $e$. A non-live step on a one-token necklace
 $[y]$ changes nothing, since the only adjacency is $(y,y)\notin P_i$. A non-live
 step on a token necklace with at least two tokens preserves the spelled word of a
-period (cut at an edge that is not in a chain). Its new token necklace is
+period (cut at an adjacency that is not in a chain). Its new token necklace is
 primitive, since a proper power of token words would spell a proper power of
 characters.
 
@@ -232,7 +232,7 @@ boundary outside every chain, the interior becomes $\gamma'^{\,m-O(1)}$ with
 $\gamma'$ a rotation of $\gamma_i$.
 
 (U) At step zero use the given factor. At a non-live step, start and end the
-retained interior at occurrences of the same missing cyclic edge. Such an edge
+retained interior at occurrences of the same missing cyclic adjacency. Such an adjacency
 occurs at least once per period. No merge crosses either cut, and the interior is
 rewritten one period at a time. At a live step, all interior tokens are $y$.
 Whatever the pairing phase at the left cut, dropping at most one $y$ at each
@@ -248,14 +248,15 @@ are therefore repetitions of the same pair. Consecutive pairs share a
 token, so the token necklace consists entirely of copies of one token $y$.
 Its primitive token period is then $[y]$ with $(y,y)\in P_{i+1}$.
 
-(S3) On any input all eligible pairs again have the same two labels
+(S3) On any input all eligible pairs (pairs of $P_{i+1}$ that occur as adjacent tokens)
+again have the same two labels
 (Lemma~\mref{lem:normal}). If the operands differ, no two eligible pairs can
 overlap, so every chain is a single pair. Otherwise each chain is a run of a
 token $y$. Write $\spell(y)=\sigma^a$ with $\sigma$
 primitive. By Lemmas~\ref{s:factor} and~\ref{s:tile}, the existence of the
 pair gives $\tk_{\le i}(\sigma^{am})=[y]^m$ for every $m\ge1$.
 By (S2) arbitrarily many periods of $\gamma_i(\sigma)$ occur in these
-outputs, so $\gamma_i(\sigma)=[y]$ and pass $i+1$ is live for $\sigma$.
+outputs, so $\gamma_i(\sigma)=[y]$ and step $i+1$ is live for $\sigma$.
 So every chain is a single pair of distinct tokens or a run of the stated live
 form.
 \end{proof}
@@ -269,7 +270,7 @@ $n$.
 \end{lemma}
 \begin{proof}
 Feed the infinite word $x\rho^\infty=x\rho\rho\cdots$ to the cascade of the step
-transducers of Lemma~\mref{lem:step},
+transducers of Lemma~\mref{lem:step} (its $i$th \emph{stage} computes $\pass_i$),
 without the final flush. Its state after $x\rho^n$ is the tuple of the pending tokens
 of the $k$ stages. The minimal transducer is a quotient of the reachable part of
 this cascade (Section~\mref{sec:prelim}), so it suffices to show, by induction on $i$, that
@@ -335,10 +336,10 @@ equals $C_u$, so $C_u$ is maximal. If $C_u=C_v$, its non-identity elements are
 represented by powers of $u$ and by powers of $v$, so $u=v$.
 
 \emph{One $\mathcal D$-class.} Let $u=xy$ and $v=yx$ be rotations of one pattern,
-$M$ their common modulus, and $N$ a multiple of $M$ so large that the powers of
-$\trf{u}$ and of $\trf{v}$ are periodic from exponent $N$ on. Then $e=\trf{u}^N$ and $f=\trf{v}^N$ are the idempotents of
-$C_u$ and $C_v$. Put $\alpha=\trf{(xy)^Nx}$ and $\beta=\trf{y(xy)^{N-1}}$. Then
-$\alpha\beta=\trf{(xy)^{2N}}=e$ and $\beta\alpha=\trf{y(xy)^{2N-1}x}=\trf{(yx)^{2N}}=f$.
+$M$ their common modulus, and $h$ a multiple of $M$ so large that the powers of
+$\trf{u}$ and of $\trf{v}$ are periodic from exponent $h$ on. Then $e=\trf{u}^h$ and $f=\trf{v}^h$ are the idempotents of
+$C_u$ and $C_v$. Put $\alpha=\trf{(xy)^hx}$ and $\beta=\trf{y(xy)^{h-1}}$. Then
+$\alpha\beta=\trf{(xy)^{2h}}=e$ and $\beta\alpha=\trf{y(xy)^{2h-1}x}=\trf{(yx)^{2h}}=f$.
 Let $\zeta=e\alpha=\alpha\beta\alpha=\alpha f$. From $\zeta=e\alpha$ and
 $e=ee=\alpha\beta\alpha\beta=\zeta\beta$ we get $e\mathrel{\mathcal R}\zeta$; from
 $\zeta=\alpha f$ and $f=ff=\beta\alpha\beta\alpha=\beta\zeta$ we get
@@ -408,22 +409,22 @@ starts at the left member of an eligible pair at an even offset from the beginni
 of its overlap chain. A token outside the selected pairs keeps its old label,
 which may itself be $t_i$ when the target spelling is reused. By (S3) every chain
 is a single pair of distinct tokens, of length $2$, or is a run of a token
-$x$ with step $i$ live for $\rho=\prim(\spell(x))$. A single pair is always merged,
+$x$ with step $i$ live for $\sigma=\prim(\spell(x))$. A single pair is always merged,
 and its start is definable from $\mathrm{Start}^{(i-1)}$ by a formula looking at
 most $2\ell$ positions away. For a run, let $r(p)$ be the first position of the
 maximal $x$-run containing $p$; it is definable as the least $r\le p$ with
 $\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
-$\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\rho^{e}$ (here $e=e_{i-1}(\rho)$ by
-(S1), up to replacing $\rho$ by the conjugate starting at $r(p)$). The $x$-tokens of
-the run start at $r(p), r(p)+e|\rho|,\dots$, and an $x$-token at $p$ with an $x$ successor is a left partner
-iff $(p-r(p))/(e|\rho|)$ is even, i.e.\ iff the number of $\rho$-starts in
+$\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\sigma^{e}$; here $e=e_{i-1}(\sigma)$ by
+(S1). The $x$-tokens of
+the run start at $r(p), r(p)+e|\sigma|,\dots$, and an $x$-token at $p$ with an $x$ successor is a left partner
+iff $(p-r(p))/(e|\sigma|)$ is even, i.e.\ iff the number of $\sigma$-starts in
 $[r(p),p)$ is $\equiv 0\pmod{2e}$. All these occurrences lie in one maximal chain
-of consecutive $\rho$-occurrences, so this holds iff
-$\bigvee_{c}\,(R_{\rho,2e,c}(p)\wedge R_{\rho,2e,c}(r(p)))$. Since step $i$ is live,
-$2e=e_i(\rho)$ divides $e_k(\rho)=M_S(\rho)$, so these predicates are in $\RunPos_S$.
+of consecutive $\sigma$-occurrences, so this holds iff
+$\bigvee_{c}\,(R_{\sigma,2e,c}(p)\wedge R_{\sigma,2e,c}(r(p)))$. Since step $i$ is live,
+$2e=e_i(\sigma)$ divides $e_k(\sigma)=M_S(\sigma)$, so these predicates are in $\RunPos_S$.
 
-\emph{$\supseteq$.} Fix a primitive rotation $v$ of $\rho$ and $M=M_S(\rho)>1$.
-For an occurrence at $p$, the start $y$ and end (exclusive) $h$ of its maximal
+\emph{$\supseteq$.} Fix a rotation $v$ of $\rho$ and $M=M_S(\rho)>1$.
+For an occurrence at $p$, the start $p_0$ and end (exclusive) $h$ of its maximal
 $v$-chain are first-order definable. Indeed the interval spells $v^+$, includes
 the whole occurrence, and cannot be extended by $v$ at either end. Membership in
 $v^*$ is first-order: a nonempty word lies in $v^*$ iff it begins and ends with
@@ -431,21 +432,21 @@ $v$ and each of its factors of length $|v|+1$ occurs in $v^{\Z}$. Indeed each
 rotation of the primitive word $v$ occurs in $v^{\Z}$ at a single offset modulo
 $|v|$, so the letter after it is determined, and $v$ occurs in $v^n$ only at
 multiples of $|v|$. Primitivity
-aligns $p$ with $y$ inside that interval.
+aligns $p$ with $p_0$ inside that interval.
 
 Let $D=D_k(v)$ from (U). In a chain longer than
-$2D+3M|v|$, all token starts of $\tk_S(w)$ in $[y+D,h-D-M|v|]$ are consecutive starts
+$2D+3M|v|$, all token starts of $\tk_S(w)$ in $[p_0+D,h-D-M|v|]$ are consecutive starts
 of copies of one token $X$ of length $M|v|$. The first such start $b$ is at bounded distance
-from $y$, and the last at bounded distance from $h$. If $p<b$, its distance
-from $y$ is bounded. Otherwise take $b'$ to be the last such start at or before
+from $p_0$, and the last at bounded distance from $h$. If $p<b$, its distance
+from $p_0$ is bounded. Otherwise take $b'$ to be the last such start at or before
 $p$. Then $b'-b$ is a multiple of $M|v|$, and $p-b'$ is bounded even in the right
 boundary window. Thus
 \[
- p-y\equiv (b-y)+(p-b')\pmod {M|v|}.
+ p-p_0\equiv (b-p_0)+(p-b')\pmod {M|v|}.
 \]
 Both terms on the right are tested by finite disjunctions over bounded character
 distances, using the token starts of $\tk_S(w)$. The required test for $R_{v,d,c}$ is
-$p-y\equiv c|v|\pmod{d|v|}$, with $d\mid M$. In short chains bounded distances alone
+$p-p_0\equiv c|v|\pmod{d|v|}$, with $d\mid M$. In short chains bounded distances alone
 suffice. The exclusive endpoint can equivalently be represented by the last
 character and a fixed offset of one. This constructs the formula with arbitrary
 contexts on both sides of the chain.
@@ -648,8 +649,12 @@ $\mathrm{NC}^1$-complete preimage.
 
 For the construction that records the prescribed generators explicitly,
 let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
-$\sigma_g$, $g\in\Gamma$, generate $G$. The vocabulary is $V=\Sig\cup\{X_{j,g}\}$ with
-$\Sig=\{c_1,\dots,c_n\}\cup\Gamma$, and $Y=c_1\cdots c_n$ as in the main text. The buffer of
+$\sigma_g$, $g\in\Gamma$, generate $G$, with one fresh letter for each $g$. Take $n$ further
+letters $c_1,\dots,c_n$, put $Y=c_1\cdots c_n$ and $\Sig=\{c_1,\dots,c_n\}\cup\Gamma$, and let
+the vocabulary be $V=\Sig\cup\{X_{j,g}\}$ with
+$X_{j,g}=c_{n-j+1}\cdots c_n\,g\,c_1\cdots c_{n-\sigma_g(j)}$ for $1\le j\le n$ and
+$g\in\Gamma$. Every block $gY$ after the first will move the pending buffer from
+$s_j=c_{n-j+1}\cdots c_n$ (state $j$) to $s_{\sigma_g(j)}$. The buffer of
 greedy longest match after reading
 a prefix is the suffix not yet emitted; we use the implementation that keeps a complete token until the next
 input letter or final flush. Fix $j$ and $g$. Starting from buffer $s_j=c_{n-j+1}\cdots c_n$ (a prefix of
@@ -677,14 +682,14 @@ $\alpha u'\delta$ are separated by the preimage test, a contradiction. The prefi
 nonempty identity word in the generators after initialisation so that both tests
 have at least two blocks. So $\beta$ factors through
 the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. For
-$A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
-letters and $7+10=17$ tokens. As in the main proof, the nonsolvable group makes
+$A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get $5+2=7$
+letters and $10+7=17$ tokens. As in the main proof, the nonsolvable group makes
 the preimage $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
 reductions~\cite[Thm.~5]{barrington1989}.
 \end{proof}
 
 \begin{proposition}\label{s:parity}
-With vocabulary $\{a,b,aa,ab,ba,bb\}$, greedy longest match outputs pairs followed by
+Let $V=\{a,b,aa,ab,ba,bb\}$. With vocabulary $V$, greedy longest match outputs pairs followed by
 at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cup\{\varepsilon\}$.
 \end{proposition}
 \begin{proof}
@@ -710,7 +715,7 @@ At the start only $(0,1)$ has two singleton operands. Every encoded
 codeword starts with $01$, so its first two bits form the leftmost seed
 even when $01$ occurs inside the fixed-length binary encodings. While
 that token spells a proper prefix of the codeword, precisely its next
-tree edge can grow it, and every such rule has priority over $(0,1)$.
+trie edge can grow it, and every such rule has priority over $(0,1)$.
 Previously completed tokens are leaves, and all untouched input to its
 right is still in single characters. This invariant proves the asserted
 tokenization, including the case $w=\varepsilon$. All right-hand sides are

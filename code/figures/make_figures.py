@@ -79,7 +79,7 @@ ODD_NOTES = {
 
 
 def fig_production(rows):
-    """The spectrum of each tokenizer: every pattern is placed at its measured period
+    """Measured run-length periods of each tokenizer: every pattern is placed at its period
     on a log2 axis, one row per tokenizer, with dot area proportional to the number of
     patterns. Powers of two lie on the vertical lattice lines (blue), period 1 is grey,
     every other period is vermilion and listed in the notes column. Row groups (the
@@ -93,7 +93,7 @@ def fig_production(rows):
     npat = {t: sum(c.values()) for t, c in by_tok.items()}
     if len(set(npat.values())) != 1:
         raise ValueError("fig_production: tokenizers were measured on different pattern sets")
-    X0, W, H, GROUP = 3.70, 0.92, 0.355, 0.17   # p=1 at X0, one octave per W
+    X0, W, H, GROUP = 3.70, 0.92, 0.33, 0.15   # p=1 at X0, one octave per W
     XNAME, XBRACE = 3.37, 1.52                   # right edge of the names, group rule
     RMAX, RMIN, CMAX = 0.152, 0.040, 60.0
 
@@ -191,7 +191,7 @@ def fig_moduli(rows, macros):
             raise ValueError("E1f: the frontier does not hold the binomial coefficients")
     macros["EoneFSchedules"] = fmt_int(sum(cells.values()))
     macros["EoneFSteps"] = str(K)
-    U = 0.66                                   # one octave on either axis
+    U = 0.56                                   # one octave on either axis
 
     def rad(c):
         return 0.050 + 0.052 * math.log10(c)
@@ -226,7 +226,7 @@ def fig_moduli(rows, macros):
     out.append(r"\node[lab, anchor=north, text=tcInk] at (%.3f,%.3f) {$M_S(a)$};" % ((K / 2) * U, lo - 0.45))
     out.append(r"\node[lab, anchor=south, rotate=90, text=tcInk] at (%.3f,%.3f) {$M_S(b)$};" % (lo - 0.55, (K / 2) * U))
     # key: disc size, and the frontier
-    kx, ky = hi + 0.45, 2.15 * U
+    kx, ky = hi + 0.35, 2.35 * U
     out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {schedules per cell};" % (kx, ky + 0.74))
     for n, v in enumerate((1, 100, 10000)):
         yy = ky + 0.28 - n * 0.43
@@ -408,7 +408,7 @@ def fig_readout(acc, trows):
            r"  note/.style={font=\footnotesize, text=tcInkSoft, inner sep=1pt, text height=1.5ex, text depth=0.3ex},",
            r"  lead/.style={draw=tcMute, line width=0.4pt}]",
            r"\begin{groupplot}[aquila, group style={group size=2 by 1, horizontal sep=1.45cm},",
-           r"  width=5.35cm, height=4.05cm, xmin=-0.05, xmax=1.07, ymin=-0.05, ymax=1.07,",
+           r"  width=5.35cm, height=3.75cm, xmin=-0.05, xmax=1.07, ymin=-0.05, ymax=1.07,",
            r"  xtick={0,0.25,0.5,0.75,1}, ytick={0,0.25,0.5,0.75,1},",
            r"  xticklabels={0,,0.5,,1}, yticklabels={0,,0.5,,1}, grid=major,",
            r"  xticklabel style={text height=1.5ex, text depth=0.3ex},",

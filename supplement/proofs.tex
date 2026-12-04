@@ -4,36 +4,49 @@
 \begin{lemma}[Group facts]\label{s:groupfacts}
 Let $N,T$ be finite transformation monoids.
 (i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
-(ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of $N\wr T$.
+(ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every group dividing $N\wr T$.
 (iii) A finite group divides a finite monoid $M$ iff it divides a maximal subgroup of $M$.
 (iv) If $N$ is aperiodic, an element $(f,t)$ of $N\wr T$ has the same period as $t$.
 \end{lemma}
 \begin{proof}
-Write $N\wr T$ as the semidirect product $N^{Q}\rtimes T$ where $Q$ is the state set of
-$T$. Let $G$ be a subgroup of $N^Q\rtimes T$ and $\theta:G\to T$ the projection, a
-morphism whose image is a subgroup $G'$ of $T$. Its kernel $K$ consists of elements
-$(f,e)$ with $e$ the identity of $G'$, an idempotent of $T$, and multiplies as
-$(f,e)(g,e)=(f\cdot{}^{e}g,e)$; restriction to the image $Qe$ therefore gives a homomorphism
-$K\to N^{Qe}$. It is injective. Indeed if $(u,e)$ is the identity of $K$, then
-$(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)f(qe)$ for every $q$, so $f$ is determined by its
-restriction to $Qe$.
-In (i)
-the power $N^{Qe}$ is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
-$p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
-a subdirect product of $p$-groups) and $G'$ is a $p$-group, so $G$, an extension of
-$G'$ by $K$, is a $p$-group. Divisors are handled by (iii) and the fact that quotients
-of $p$-groups are $p$-groups. For (iii) see~\cite[Lemma~21]{weiss2020equations}. In
-short, if a submonoid $M'$ of $M$ maps onto $G$, so does its minimal ideal $K$,
-whose image is an ideal of $G$. For an idempotent $e\in K$, the group $eKe$ maps
-onto $G$ and lies in a maximal subgroup of $M$.
+Write $N\wr T$ as $N^Q\rtimes T$, where $Q$ is the state set of $T$, with product
+$(f,t)(g,s)=(f\cdot{}^tg,\,ts)$ and ${}^tg(q)=g(q\cdot t)$. The projection
+$(f,t)\mapsto t$ is a morphism, so the period of $t$ divides that of $(f,t)$.
 
-For (iv), the projection onto $T$ shows that the period of $t$ divides that of
-$a=(f,t)$. Conversely let $p$ be the period of $t$, and let $k$ be a multiple of
-$p$ so large that $e=t^k$ is idempotent. Then $a^k=(g,e)$ for some $g$, and
-$(g,e)^n=(h_n,e)$ with $h_n(q)=g(q)\,g(qe)^{n-1}$. In the aperiodic monoid $N$
-the powers $g(qe)^{n-1}$ are eventually constant, so $a^{kn}$ is eventually
-constant in $n$ and the period of $a$ divides $k$. This holds for all large
-multiples $k$ of $p$, so the period of $a$ divides $p$.
+\emph{Powers.} Let $a=(f,t)$, let $k$ be a multiple of the period of $t$ such that
+$e=t^k$ is idempotent, and write $a^k=(g,e)$. Induction on $n$ gives $a^{kn}=(g_n,e)$
+with $g_n(q)=g(q)\,g(qe)^{n-1}$. Let $\lambda$ be the least common multiple of the
+periods of the elements $g(qe)$ of $N$. Then $g_{n+\lambda}=g_n$ for large $n$, so
+$a^{m+k\lambda}=a^m$ for large $m$: the period of $a$ divides $k\lambda$.
+
+(iv) If $N$ is aperiodic, then $\lambda=1$, so the period of $a$ divides every large
+multiple $k$ of the period of $t$. Taking two consecutive multiples, it divides the
+period of $t$, and the two periods are equal.
+
+(iii) A group that divides a maximal subgroup of $M$ divides $M$. Conversely, let
+$M'$ be a submonoid of $M$ and $\varphi:M'\to G$ a surjective morphism onto a group.
+The intersection $I$ of all ideals of $M'$ is an ideal, since it contains the product
+of one element from each ideal, and $\varphi(I)$ is an ideal of the group $G$, so
+$\varphi(I)=G$. The ideal $I$ contains an idempotent $e$, a power of any of its
+elements. For $x\in eM'e$ the ideal $M'xM'$ lies in $I$, so it equals $I$ by minimality and
+contains $e$: $e=axb$ with $a,b\in M'$, hence $e=(eae)\,x\,(ebe)$. In the finite monoid
+$eM'e$, whose identity is $e$, an element with a one-sided inverse is invertible; so
+$eae$ is invertible there, and then so is $x$. Thus $eM'e$ is a group with identity
+$e$, it lies in the maximal subgroup of $M$ at $e$, and
+$\varphi(eM'e)=\varphi(e)\,G\,\varphi(e)=G$.
+
+(i) Let $G$ be a subgroup of $N\wr T$ and $\theta:G\to T$ the projection. An element of
+its kernel is $(f,e)$ with $e$ idempotent, so by (iv) it has period one, and in a group
+only the identity has period one. So $G$ is isomorphic to the subgroup $\theta(G)$ of
+$T$. A group dividing $N\wr T$ divides one of its maximal subgroups by (iii), hence
+divides $T$.
+
+(ii) The eventual powers of an element form a cyclic group whose order is its period,
+so the periods of all elements of $N$ and of $T$ are powers of $p$. Taking for $k$ a
+large power of $p$ in the power formula, every element of $N\wr T$ has a power of $p$
+as its period. In a group the period of an element is its order, so by Cauchy's
+theorem every subgroup of $N\wr T$ is a $p$-group. A group dividing $N\wr T$ divides a
+maximal subgroup by (iii), and quotients of subgroups of $p$-groups are $p$-groups.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:transfer}]
@@ -46,8 +59,8 @@ $\tk^{-1}(L)$ is recognised by $N\wr\Tm_\tk$ and $M(\tk^{-1}(L))$ divides it. By
 Lemma~\ref{s:groupfacts}(i) and (iii) every group dividing $M(\tk^{-1}(L))$ divides a
 maximal subgroup of $\Tm_\tk$. (a) If $\Tm_\tk$ is aperiodic then so is
 $M(\tk^{-1}(L))$, hence $\tk^{-1}(L)$ is star-free; the reverse inclusion is
-Proposition~\mref{prop:nothing-lost}. (b) By Lemma~\ref{s:groupfacts}(ii) all
-subgroups of $M(\tk^{-1}(L))$ are $p$-groups, and~\cite{stt1995} applies.
+Proposition~\mref{prop:nothing-lost}. (b) Every subgroup of $M(\tk^{-1}(L))$ divides a
+counter of $\tk$, a $p$-group, so it is a $p$-group, and~\cite{stt1995} applies.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\mref{prop:universal-seq}]
@@ -83,19 +96,44 @@ $\pass_i$.
 The condition holds for pair-rank merge lists with fresh targets and for token-rank
 vocabularies (one rank per token). Our test suite checks the
 equality on random schedules; experiment E2 checks it against \texttt{tiktoken} on the
-production vocabularies.
+production vocabularies. Without fresh targets the two procedures can differ even for
+an ordered list. For $S=(\tok a,\tok a),(\tok a,\tok{aa}),(\tok{aaa},\tok b),(\tok{aa},\tok a)$
+the passes give $\tk_S(aaab)=\tok{aaa}\,\tok b$, while the priority queue, once the last
+rule has recreated $\tok{aaa}$, applies the earlier rule $(\tok{aaa},\tok b)$ and returns
+$\tok{aaab}$. Our results concern $\tk_S$, which by Lemma~\mref{lem:normal} is the
+priority-queue tokenizer of the normal form of $S$, a list with fresh targets.
+
+\begin{lemma}[Restart]\label{s:restart}
+Let $\pass$ be the pass of a set $P$ of pairs, and let $W,W'$ be nonempty token words.
+Whether the scan of $WW'$ merges the last token of $W$ with the first token of $W'$
+depends only on $W$ and on the first token of $W'$. If it does not, then
+$\pass(WW')=\pass(W)\,\pass(W')$. This is the case in particular when the last token
+of $W$ and the first token of $W'$ do not form a pair of $P$.
+\end{lemma}
+\begin{proof}
+The scan keeps no information besides its position: at a token $y$ it merges $y$ with
+the next token if the two form a pair of $P$, and otherwise copies $y$. Before the
+last token of $W$, every decision looks only at tokens of $W$, so it is the same on
+$WW'$ as on $W$. If the scan merges the last token of $W$ with its predecessor, it
+next looks at the first token of $W'$. Otherwise it decides at the last token of $W$
+by looking at that token and at the first token of $W'$; if it does not merge, it
+copies the token, as the scan of $W$ alone does, and moves to the first token of $W'$.
+In both cases it then proceeds as the scan of $W'$ alone.
+\end{proof}
 
 \begin{lemma}[Token boundaries, cf.~{\cite[Lemma~2(i) and Rem.~3]{berglund2023formalizing}}]\label{s:factor}
 If $U$ is a consecutive block of tokens in $\tk_{\le i}(w)$, then
 $\tk_{\le i}(\spell(U))=U$.
 \end{lemma}
 \begin{proof}
-The two endpoints of the block were token boundaries after every earlier
-pass, since a merge removes a boundary permanently. In one pass the scan
-therefore reaches the left endpoint with no pair crossing it. Starting the
-scan there makes the same choices until the right endpoint: an unpaired
-last token is copied in both scans. Restricting each of the first $i$
-passes to this interval proves the claim.
+No pass creates a boundary, so the two outer boundaries of $U$ are token boundaries of
+$\tk_{\le j}(w)$ for every $j\le i$. Write $\tk_{\le j}(w)=X_jU_jY_j$, where $U_j$
+consists of the tokens between these two boundaries; thus $U_0$ is $\spell(U)$ read as
+letters and $U_i=U$. Pass $j+1$ merges across neither boundary, so two applications of
+Lemma~\ref{s:restart} give
+$\pass_{j+1}(X_jU_jY_j)=\pass_{j+1}(X_j)\,\pass_{j+1}(U_j)\,\pass_{j+1}(Y_j)$ (an empty
+$X_j$ or $Y_j$ needs no application), hence $U_{j+1}=\pass_{j+1}(U_j)$. By induction
+on $j$, $U_j=\tk_{\le j}(\spell(U))$ for all $j\le i$.
 \end{proof}
 
 \begin{lemma}[Repeated copies]\label{s:tile}
@@ -103,17 +141,15 @@ Suppose $\tk_{\le i}(\spell(x)^2)=[x,x]$. Then
 $\tk_{\le i}(\spell(x)^m)=[x]^m$ for all $m\ge1$.
 \end{lemma}
 \begin{proof}
-The middle cut survives all $i$ passes. If $U_j$ is the parse of one copy at
-stage $j$, the parse of two copies there is $U_j U_j$, by
-Lemma~\ref{s:factor} applied at that stage to each side of the cut. In the pass
-taking $U_jU_j$ to $U_{j+1}U_{j+1}$, the scan does not merge across the middle cut.
-Whether a scan merges across a cut depends only on the tokens since the last cut it
-did not cross and on the first token after the cut. On $U_j^m$ these are,
-inductively over the $m-1$ internal cuts, one copy of $U_j$ and the first token of
-$U_j$, exactly as at the middle cut of $U_jU_j$. So no internal cut is crossed,
-each copy but the last is rewritten as the first copy of $U_jU_j$, and the last as
-in isolation, which is also $U_{j+1}$. Induction on $j$, starting from the
-character spelling, proves the claim.
+Put $U_j=\tk_{\le j}(\spell(x))$ for $j\le i$; by Lemma~\ref{s:factor}, $U_i=[x]$. The
+middle boundary of $\spell(x)^2$ is a boundary after $i$ passes, hence after each of
+them, so Lemma~\ref{s:factor} gives $\tk_{\le j}(\spell(x)^2)=U_jU_j$, and pass $j+1$
+does not merge across the middle of $U_jU_j$. We show $\tk_{\le j}(\spell(x)^m)=U_j^m$
+by induction on $j$; the case $j=0$ is clear. In $U_j\cdot U_j^{m-1}$, $m\ge2$, the left
+word and the first token on the right are those of $U_jU_j$, so by
+Lemma~\ref{s:restart} pass $j+1$ does not merge across the first cut, and
+$\pass_{j+1}(U_j^m)=\pass_{j+1}(U_j)\,\pass_{j+1}(U_j^{m-1})$. Induction on $m$ gives
+$\pass_{j+1}(U_j^m)=U_{j+1}^m$. For $j=i$ this is $\tk_{\le i}(\spell(x)^m)=[x]^m$.
 \end{proof}
 
 For Theorem~\mref{thm:realisation}, maintain the invariant that every
@@ -124,7 +160,12 @@ excludes this spelling from the vocabulary. Appending the single rule
 $(u,v)$ gives the new spelling its singleton parse and preserves every old
 singleton parse. This applies to the unequal pairs and to each self-merge:
 stability supplies two consecutive copies even for a pair crossing the chosen
-origin of the periodic token necklace.
+origin of the periodic token necklace. The number of self-merges and the largest token
+length are minimal, but the bound $\sum_{\rho\in F}(|\rho|-1)$ on the other steps is not
+tight in general: for $\rho=abcabd$ the four steps $(\tok a,\tok b)$, $(\tok{ab},\tok c)$,
+$(\tok{ab},\tok d)$, $(\tok{abc},\tok{abd})$ already reduce the necklace to one token.
+Minimising these steps is a smallest-grammar problem for the necklaces in $F$, which we
+do not address.
 
 \subsection{One step}\label{s:step}
 
@@ -141,9 +182,11 @@ and $s$. Put $y_0=s$ and follow the two points: they end distinct, so they never
 meet, and after $y_j$ they lie in $\{\bot,y_j\}$; so one is $\bot$ and the other
 $y_j$. The point at $\bot$ moves to $y_j$, so the point at $y_{j-1}$ must move to
 $\bot$, which needs $(y_{j-1},y_j)\in P_i$; the two points exchange roles at every
-letter, so $r$ is odd. All these pairs spell $t_i$, so consecutive tokens have
-lengths summing to $|t_i|$; around a cycle of odd length this forces every length to
-be $|t_i|/2$ and every token to equal the first half of $t_i$. Hence $(s,s)\in P_i$.
+letter, so $r$ is odd. All these pairs spell $t_i$, so
+$|\spell(y_{j-1})|+|\spell(y_j)|=|\spell(t_i)|$ for $1\le j\le r$. Around the cycle
+$y_0,\dots,y_r=y_0$ of odd length $r$ this forces $|\spell(y_j)|=|\spell(t_i)|/2$ for all
+$j$, so every $y_j$ spells the first half of $\spell(t_i)$. Hence all $y_j$ equal $s$,
+and $(s,s)=(y_0,y_1)\in P_i$.
 \end{proof}
 
 For Theorem~\mref{thm:2adic}, note that the cascade of the step transducers
@@ -156,149 +199,146 @@ and is a $2$-group by Lemma~\ref{s:groupfacts}(ii).
 
 Fix a step $i$. An \emph{overlap chain} in a token word $u_1\cdots u_m$ is a maximal
 interval $[a,b]$ with $b>a$ such that $(u_j,u_{j+1})\in P_i$ for $a\le j<b$; its
-\emph{length} is its number of tokens, $b-a+1$. The scan
-$\pass_i$ merges $(u_a,u_{a+1}),(u_{a+2},u_{a+3}),\dots$ inside each chain and nothing
-else, so its effect on a chain depends only on the chain and its length parity.
+\emph{length} is its number of tokens, $b-a+1$. An adjacent pair of tokens that belongs
+to $P_i$ is \emph{eligible}. The scan $\pass_i$ merges
+$(u_a,u_{a+1}),(u_{a+2},u_{a+3}),\dots$ inside each chain and nothing else.
 
-We now prove a strengthened form of the stability lemma. For a primitive $\rho$ let
-$\gamma_i=\gamma_i(\rho)$ and $e_i=e_i(\rho)$ be as in Definition~\mref{def:spectrum}.
+We now prove the stability lemma in a stronger, uniform form, together with the
+soundness of Definition~\mref{def:spectrum}. For a primitive $\rho$ let
+$\gamma_i=\gamma_i(\rho)$ and $e_i=e_i(\rho)$ be as there.
 
 \begin{lemma}[Stability, full form]\label{s:stability}
 For every $i\le k$:
 \begin{enumerate}
-\item[(S1)] If $e_i>1$ then $\gamma_i$ is a single token $X_i$ with
-$\spell(X_i)=\rho'^{\,e_i}$ for a conjugate $\rho'$ of $\rho$; if $e_i=1$ then
-one period of $\gamma_i$ spells a conjugate of $\rho$.
-\item[(S2)] For all $x,z\in\Sig^*$ there are $c,n_0$ and token words $A$, $B_r$
-($0\le r<e_i$), $|A|,|B_r|\le c$, such that for $n\ge n_0$,
-$\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B_{n\bmod e_i}$, where $\gamma$ is a fixed
-rotation of $\gamma_i$ and $m_n=(n-d_{n\bmod e_i})/e_i$ for integers $d_r$.
-\item[(U)] For a fixed $\rho$, there is a character bound $D_i(\rho)$ independent
-of both contexts: inside any factor $\rho^n$, deleting a prefix and suffix of at
-most $D_i(\rho)$ characters leaves a (possibly empty) concatenation of whole
-copies of a rotation of $\gamma_i$ in the actual tokenization.
-\item[(E)] When $i<k$: if every cyclic adjacency of the token necklace $\gamma_i$ is
-a pair of $P_{i+1}$, then $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
+\item[(S1)] The cuts used by Definition~\mref{def:spectrum} up to step $i$ exist, the
+token necklaces it produces do not depend on the cuts, and they are primitive. If
+$e_i>1$ then $\gamma_i$ is a single token $X_i$ with $\spell(X_i)=\rho'^{\,e_i}$ for a
+conjugate $\rho'$ of $\rho$; if $e_i=1$ then one period of $\gamma_i$ spells a
+conjugate of $\rho$.
+\item[(S2)] There are a rotation $\gamma$ of $\gamma_i$ and integers $N_i,D_i\ge0$ such
+that for all $x,z\in\Sig^*$ and $n\ge N_i$
+\[
+\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B,
+\]
+where the token word $A$ depends only on $x$; the exponent $m_n$ depends only on $x$
+and $n$, and $m_{n+e_i}=m_n+1$; the token word $B$ depends only on $x$, $z$ and
+$n\bmod e_i$; and $|\spell(A)|\le|x|+D_i$ and $|\spell(B)|\le|z|+D_i$. In particular,
+for fixed $x,z$ there are $c$, integers $d_r$ and token words $A$, $B_r$ ($0\le r<e_i$)
+with $|A|,|B_r|\le c$ such that $\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B_{n\bmod e_i}$
+and $m_n=(n-d_{n\bmod e_i})/e_i$ for $n\ge N_i$.
+\item[(U)] There is a bound $D'_i$, independent of all contexts, such that for every
+$w\in\Sig^*$ and every occurrence of a factor $\rho^n$ in $w$, one can delete at most
+$D'_i$ characters at each end of the occurrence so that the remaining (possibly empty)
+segment is a union of consecutive tokens of $\tk_{\le i}(w)$, all of them whole
+copies of $\gamma$.
+\item[(E)] When $i<k$: if every cyclic adjacency of the token necklace $\gamma_i$ is a
+pair of $P_{i+1}$, then $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
 otherwise every overlap chain of step $i+1$ in $\gamma_i^{\Z}$ has length at most
 $|\gamma_i|$.
-\item[(S3)] When $i<k$, every overlap chain of step $i+1$ in $\tk_{\le i}(w)$, for
-any $w\in\Sig^*$, is a single pair of distinct tokens, of length $2$, or is a
-run $y^m$ of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
+\item[(S3)] When $i<k$, every overlap chain of step $i+1$ in $\tk_{\le i}(w)$, for any
+$w\in\Sig^*$, is a single pair of distinct tokens, of length $2$, or is a run $y^m$ of
+one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-These statements and the soundness of Definition~\mref{def:spectrum} are proved
-together by induction on $i$. Two facts drive the induction: a live step rewrites
-a maximal run $y^m$ as $t_i^{\lfloor m/2\rfloor}y^{m\bmod 2}$, and any other pass
-rewrites a long periodic token word period by period, because its scan restarts
-at a missing adjacency in every period. The cut used in the definition at step $i$
-exists by (E) for $i-1$, the result does not depend on it, since the scan restarts
-at every adjacency outside $P_i$, and it is primitive by the proof of (S1). At each
-$i$ we prove (S1) first, using (E) at $i-1$, then (S2) and (U), and finally (E) and
-(S3), which use (S1) and (S2) at $i$. In (S2) whole adjacent copies of $\gamma$ can
-be absorbed into the central block. For fixed contexts the number absorbed on the
-left is fixed, and the number on the right depends only on the residue.
+We argue by induction on $i$, simultaneously for all primitive words. For each $i$ we
+first prove (S1) and (S2) from (S2) and (E) for $i-1$, and then (U), (E) and (S3). For
+$i=0$, (S1) is clear, and (S2) holds with $\gamma=\rho$ read as letters, $A=x$,
+$m_n=n$, $B=z$ and $N_0=D_0=0$.
 
-(S1) $\gamma_0$ spells $\rho$. A live step turns $[y]$ into $[t_i]$ with
-$\spell(t_i)=\spell(y)^2$, doubling $e$. A non-live step on a one-token necklace
-$[y]$ changes nothing, since the only adjacency is $(y,y)\notin P_i$. A non-live
-step on a token necklace with at least two tokens preserves the spelled word of a
-period (cut at an adjacency that is not in a chain). Its new token necklace is
-primitive, since a proper power of token words would spell a proper power of
-characters.
+Let $i\ge1$, let $\gamma'$ be the rotation of $\gamma_{i-1}$ given by (S2) for $i-1$,
+and write $\tk_{\le i-1}(x\rho^nz)=A\,\gamma'^{\,m}B$ as there, with $m=m_n$. One copy
+of $\gamma'$ spells $e_{i-1}|\rho|$ characters by (S1), and the block $\gamma'^{\,m}$
+spells at least $n|\rho|-2D_{i-1}$ of them, so
+$m\ge(n|\rho|-2D_{i-1})/(e_{i-1}|\rho|)$ for all $x$ and $z$.
 
-(S2) Induction on $i$; $i=0$ is trivial with $A=x$, $\gamma=\rho$, $B=z$, $e_0=1$.
-Assume (S2) for $i-1$, giving $A\gamma^{m}B_r$ with $\gamma$ a rotation of
-$\gamma_{i-1}$.
+\emph{Step $i$ not live for $\rho$.} Some cyclic adjacency of $\gamma'$ is not a pair of
+$P_i$: by (E) for $i-1$ if $|\gamma'|\ge2$, and because $(y,y)\notin P_i$ if
+$\gamma'=[y]$. Write $\gamma'=\alpha\beta$ with $\alpha$ nonempty such that the last
+token of $\alpha$ and the first token of $\beta\alpha$ do not form a pair of $P_i$, and
+put $\delta=\beta\alpha$. Then $\gamma'^{\,m}=\alpha\,\delta^{m-1}\beta$, and two
+consecutive copies of $\delta$ meet at an adjacency that is not a pair. If $m\ge3$,
+Lemma~\ref{s:restart} applied at these adjacencies gives
+\[
+\tk_{\le i}(x\rho^nz)=\pass_i(A\alpha\delta)\;\pass_i(\delta)^{m-3}\;\pass_i(\delta\beta B).
+\]
+By Definition~\mref{def:spectrum}, $\pass_i(\delta)$ is one period of $\gamma_i$.
+Another admissible cut splits $\delta$ as $UV$ at an adjacency that is not a pair and
+gives the word $VU$; by Lemma~\ref{s:restart}, $\pass_i(UV)=\pass_i(U)\pass_i(V)$ and
+$\pass_i(VU)=\pass_i(V)\pass_i(U)$ are rotations of each other, so $\gamma_i$ does not
+depend on the cut. The word $\pass_i(\delta)$ spells $\spell(\delta)$, a rotation of
+$\spell(\gamma')$, so (S1) carries over with $e_i=e_{i-1}$: if $e_i>1$ then
+$\gamma'=\delta=[X_{i-1}]$ and $\pass_i(\delta)=\delta$; if $e_i=1$ then
+$\pass_i(\delta)$ spells a conjugate of the primitive word $\rho$ and is therefore a
+primitive token word. For (S2) take the rotation $\pass_i(\delta)$ of $\gamma_i$, the
+left part $\pass_i(A\alpha\delta)$, which depends only on $x$, the exponent $m_n-3$, and
+the right part $\pass_i(\delta\beta B)$. Each part spells at most
+$2|\spell(\gamma')|=2e_{i-1}|\rho|$ characters more than $A$ or $B$.
 
-\emph{Live step.} Then $\gamma=[y]$, $(y,y)\in P_i$, and the word is $Ay^mB_r$ with
-$y^m$ a maximal run. A pair of $P_i$ that involves $y$ is $(y,y)$: a pair $(a,y)$ or
-$(y,a)$ spells $\spell(t_i)=\spell(y)^2$, so $\spell(a)=\spell(y)$ and $a=y$ (tokens
-are identified with their spellings). Hence no chain crosses the ends of the run, the
-run is paired from its first token, and it becomes
-$t_i^{\lfloor m/2\rfloor}y^{m\bmod 2}$, while $A$ and $B_r$ are rewritten on their
-own into $A'$ and $B''_r$. The parity of $m=m_n$ depends on $n\bmod 2e_{i-1}=n\bmod
-e_i$, so $B'_{n\bmod e_i}=y^{m\bmod 2}B''_r$, and the new exponent
-$\lfloor m_n/2\rfloor$ is affine in $n$ with slope $1/e_i$ on each residue class.
+\emph{Step $i$ live for $\rho$.} Then $\gamma'=[y]$, $(y,y)\in P_i$ and
+$\spell(t_i)=\spell(y)^2$. A pair $(y',y)$ or $(y,y')$ of $P_i$ spells $\spell(y)^2$,
+so $y'=y$. Write $A=A_0y^a$ and $B=y^bB_0$ with $A_0$ not ending and $B_0$ not starting
+with $y$. The run $y^{a+m+b}$ is then an overlap chain, which the scan pairs from its
+first token, and by Lemma~\ref{s:restart}
+\[
+\tk_{\le i}(x\rho^nz)=\pass_i(A_0)\;t_i^{\lfloor(a+m)/2\rfloor}\;
+t_i^{\lfloor(s+b)/2\rfloor}\,y^{(s+b)\bmod 2}\,\pass_i(B_0),\qquad s=(a+m)\bmod2 .
+\]
+Since $m_{n+e_{i-1}}=m_n+1$ and $e_i=2e_{i-1}$, the parity $s$ depends only on $x$ and
+$n\bmod e_i$, and $\lfloor(a+m_n)/2\rfloor$ grows by one when $n$ grows by $e_i$. So
+(S2) holds with $\gamma=[t_i]$, the left part $\pass_i(A_0)$, which spells no more than
+$A$, and the right part, everything after $t_i^{\lfloor(a+m)/2\rfloor}$, which spells
+at most $|\spell(B)|+e_{i-1}|\rho|$ characters. (S1) holds since
+$\spell(t_i)=\spell(y)^2=\rho'^{\,2e_{i-1}}$.
 
-\emph{Non-live step.} If $\gamma=[y]$ with $(y,y)\notin P_i$, the run is untouched
-and only the boundaries change. Otherwise $|\gamma|\ge 2$ and by (E) for $i-1$ all
-chains inside $\gamma^{\Z}$ have length $\le|\gamma|$, start at the same offsets in
-every period, and are therefore rewritten identically in every period. A chain that
-meets $A$ or $B_r$ has length at most $|A|+|\gamma|+1$ or $|B_r|+|\gamma|+1$, so the
-boundary rewriting is confined to bounded windows, determined by $A$ on the left and
-by $B_r$ and the fixed end of the periodic part on the right. If we cut at a period
-boundary outside every chain, the interior becomes $\gamma'^{\,m-O(1)}$ with
-$\gamma'$ a rotation of $\gamma_i$.
+In both cases (S2) holds with $D_i=D_{i-1}+2e_{i-1}|\rho|$ and
+$N_i=\max\bigl(N_{i-1},\lceil(2D_{i-1}+3e_{i-1}|\rho|)/|\rho|\rceil\bigr)$, which makes
+$m\ge3$. For fixed $x,z$ the right parts take at most $e_i$ values, which gives $c$,
+and $d_r=n-e_im_n$ is constant on residue classes.
 
-(U) At step zero use the given factor. At a non-live step, start and end the
-retained interior at occurrences of the same missing cyclic adjacency. Such an adjacency
-occurs at least once per period. No merge crosses either cut, and the interior is
-rewritten one period at a time. At a live step, all interior tokens are $y$.
-Whatever the pairing phase at the left cut, dropping at most one $y$ at each
-end leaves pairs that become $t_i$. In either case the additional characters
-discarded at each end are at most two old spelled periods. A factor too short
-to contain a complete interior can be covered by the two enlarged boundary
-windows. This proves (U) inductively.
+(U) Let $\rho^n$ occur in $w$ at position $s_0$, and write $w=x\rho^nz$ with $|x|=s_0$.
+If $n\ge N_i$, the copies of $\gamma$ in (S2) cover the characters from
+$|\spell(A)|\le s_0+D_i$ to $|w|-|\spell(B)|\ge s_0+n|\rho|-D_i$. Each copy spells
+$e_i|\rho|$ characters, so the copies that lie inside the occurrence cover all of it
+except at most $D_i+e_i|\rho|$ characters at each end. If $n<N_i$, delete everything.
+So $D'_i=\max(D_i+e_i|\rho|,\,N_i|\rho|)$ works.
 
-(E) By (S2), every cyclic adjacency of $\gamma_i$ appears after pass $i$
-on some finite input. By Lemma~\mref{lem:normal}, at most one pair from
-$P_{i+1}$ can occur there. If a chain covers all cyclic adjacencies, these
-are therefore repetitions of the same pair. Consecutive pairs share a
-token, so the token necklace consists entirely of copies of one token $y$.
-Its primitive token period is then $[y]$ with $(y,y)\in P_{i+1}$.
+(E) By (S2), $\gamma\gamma$ occurs in $\tk_{\le i}(\rho^n)$ for large $n$, so every
+cyclic adjacency of $\gamma_i$ occurs as two adjacent tokens of a word $\tk_{\le i}(w)$.
+By Lemma~\mref{lem:normal}, at most one pair $(u,v)$ of $P_{i+1}$ occurs in such words.
+If every cyclic adjacency is a pair, all of them equal $(u,v)$; consecutive adjacencies
+share a token, so $u=v$, every token of $\gamma_i$ is $u$, and $\gamma_i=[u]$ because it
+is primitive. Otherwise an adjacency that is not a pair occurs once in every period of
+$\gamma_i^{\Z}$, so a chain contains at most $|\gamma_i|-1$ consecutive pairs.
 
-(S3) On any input all eligible pairs (pairs of $P_{i+1}$ that occur as adjacent tokens)
-again have the same two labels
-(Lemma~\mref{lem:normal}). If the operands differ, no two eligible pairs can
-overlap, so every chain is a single pair. Otherwise each chain is a run of a
-token $y$. Write $\spell(y)=\sigma^a$ with $\sigma$
-primitive. By Lemmas~\ref{s:factor} and~\ref{s:tile}, the existence of the
-pair gives $\tk_{\le i}(\sigma^{am})=[y]^m$ for every $m\ge1$.
-By (S2) arbitrarily many periods of $\gamma_i(\sigma)$ occur in these
-outputs, so $\gamma_i(\sigma)=[y]$ and step $i+1$ is live for $\sigma$.
-So every chain is a single pair of distinct tokens or a run of the stated live
-form.
+(S3) By Lemma~\mref{lem:normal}, all eligible pairs of step $i+1$ in words
+$\tk_{\le i}(w)$ are equal to one pair $(u,v)$. If $u\ne v$, two occurrences cannot
+overlap, so every chain is a single pair. Otherwise every chain is a run $y^m$ of
+$y=u$. Write $\spell(y)=\sigma^a$ with $\sigma$ primitive. As $[y,y]$ occurs, the
+spelling of $yy$ parses as $[y,y]$ (Lemma~\ref{s:factor}), so
+$\tk_{\le i}(\sigma^{am})=[y]^m$ for every $m\ge1$ (Lemma~\ref{s:tile}). By (S2) for
+$\sigma$ with empty contexts, these words contain arbitrarily many consecutive copies
+of a rotation of $\gamma_i(\sigma)$, so $\gamma_i(\sigma)=[y]$ by primitivity, and step
+$i+1$ is live for $\sigma$.
 \end{proof}
 
 \subsection{Structure of the counters}\label{s:counters}
 
 \begin{lemma}\label{s:states}
 Let $\rho$ be primitive and $e=e_k(\rho)$. For every $x\in\Sig^*$, the states
-$q_n=q_0\cdot x\rho^n$ of the minimal transducer satisfy $q_{n+e}=q_n$ for all large
-$n$.
+$q_n=q_0\cdot x\rho^n$ of the minimal transducer satisfy $q_{n+e}=q_n$ for all
+$n\ge N_k$.
 \end{lemma}
 \begin{proof}
-Feed the infinite word $x\rho^\infty=x\rho\rho\cdots$ to the cascade of the step
-transducers of Lemma~\mref{lem:step} (its $i$th \emph{stage} computes $\pass_i$),
-without the final flush. Its state after $x\rho^n$ is the tuple of the pending tokens
-of the $k$ stages. The minimal transducer is a quotient of the reachable part of
-this cascade (Section~\mref{sec:prelim}), so it suffices to show, by induction on $i$, that
-the first $i$ stages are in the same states after $x\rho^n$ and after
-$x\rho^{n+e_i}$, for all large $n$. For $i=0$ there is nothing to show.
-
-\emph{The stream entering stage $i$.} A stage emits a token only when no
-continuation can change it, so the tokens emitted by the first $i-1$ stages while
-reading $x\rho^n$ form a prefix of $\tk_{\le i-1}(x\rho^{n'})$ for every $n'\ge n$.
-By (S2) these words are $A\gamma^{m_{n'}}B_{n'\bmod e_{i-1}}$ with $m_{n'}\to\infty$,
-and the pending tokens spell at most $k\ell$ characters. So stage $i$ reads the
-stream $A\gamma^\infty$, where $\gamma$ is a rotation of $\gamma_{i-1}$.
-
-\emph{Blocks.} By induction, for large $n$ the first $i-1$ stages are in the same
-states at the boundaries $n,n+e_{i-1},n+2e_{i-1},\dots$, so they emit the same token
-word $Y$ on each of these blocks of $e_{i-1}$ copies of $\rho$. As the pending tokens
-agree at both ends of a block, $Y$ spells $e_{i-1}|\rho|$ characters, the spelling
-length of $\gamma$ by (S1). A factor of $\gamma^\infty$ with this spelling length is a
-rotation of $\gamma$. Hence stage $i$ reads one copy of $Y$ per block, and $Y$ is a
-rotation of $\gamma_{i-1}$.
-
-\emph{Stage $i$.} If step $i$ is not live for $\rho$, the necklace $\gamma_{i-1}$ has a
-cyclic adjacency $(v,w)\notin P_i$, which occurs in $YY$. After reading $v$, stage $i$
-is in state $\bot$ or $v$, and in both cases reading $w$ leads to the same state,
-because $(v,w)$ is not merged. From then on every block brings stage $i$ to the
-same state at its end. If step $i$ is live, $Y$ is a single token $y$ with
-$(y,y)\in P_i$, and at block boundaries stage $i$ alternates between $\bot$ and $y$.
-In both cases the first $i$ stages repeat after $e_i$ copies of $\rho$.
+For a word $p$ let $c_p$ be the longest common prefix of the token words $\tk_S(pz)$,
+$z\in\Sig^*$. Two words $p,p'$ lead to the same state of the minimal transducer iff
+$c_p^{-1}\tk_S(pz)=c_{p'}^{-1}\tk_S(p'z)$ for all $z$ (Section~\mref{sec:prelim}). By
+(S2) of Lemma~\ref{s:stability} for $i=k$ and the fixed word $x$, for $n\ge N_k$ and
+every $z$ we have $\tk_S(x\rho^nz)=A\gamma^{m_n}B_r(z)$ with $r=n\bmod e$, where $A$ and
+$m_n$ do not depend on $z$ and $B_r(z)$ depends only on $r$ and $z$. Hence
+$c_{x\rho^n}=A\gamma^{m_n}c'_r$, where $c'_r$ is the longest common prefix of the words
+$B_r(z)$, and $c_{x\rho^n}^{-1}\tk_S(x\rho^nz)=c_r'^{-1}B_r(z)$ depends only on $r$ and
+$z$. So $q_{n+e}=q_n$ for $n\ge N_k$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:structure}]
@@ -316,8 +356,8 @@ cyclic group $C_u$ whose order, the period of $\trf{u}$, divides $M$. The states
 $q_n=q_0\cdot u^n$ satisfy $q_{n+j}=q_n$ for large $n$, where $j$ is their least
 eventual period, and $j$ divides $M$. Take $W=W_0$ from Lemma~\mref{lem:phase} with
 empty contexts. By
-Lemma~\mref{lem:periods} with empty contexts and $K=\Del^*W$, whether
-$u^n\in\tk_S^{-1}(K)$ is eventually periodic with a period dividing $j$; by
+Lemma~\mref{lem:periods} with empty contexts, whether $u^n\in\tk_S^{-1}(\Del^*W)$ is
+eventually periodic with a period dividing $j$; by
 Lemma~\mref{lem:phase} it holds for large $n$ exactly when $M\mid n$, so its least
 eventual period is $M$. Hence $M\mid j$ and $j=M$. If $\trf{u}^{n+p}=\trf{u}^n$ for
 large $n$ then $q_{n+p}=q_n$, so $j$ divides the period of $\trf{u}$, and $C_u$ has
@@ -336,16 +376,39 @@ equals $C_u$, so $C_u$ is maximal. If $C_u=C_v$, its non-identity elements are
 represented by powers of $u$ and by powers of $v$, so $u=v$.
 
 \emph{One $\mathcal D$-class.} Let $u=xy$ and $v=yx$ be rotations of one pattern,
-$M$ their common modulus, and $h$ a multiple of $M$ so large that the powers of
-$\trf{u}$ and of $\trf{v}$ are periodic from exponent $h$ on. Then $e=\trf{u}^h$ and $f=\trf{v}^h$ are the idempotents of
-$C_u$ and $C_v$. Put $\alpha=\trf{(xy)^hx}$ and $\beta=\trf{y(xy)^{h-1}}$. Then
-$\alpha\beta=\trf{(xy)^{2h}}=e$ and $\beta\alpha=\trf{y(xy)^{2h-1}x}=\trf{(yx)^{2h}}=f$.
+$M$ their common modulus, and $K$ a multiple of $M$ so large that the powers of
+$\trf{u}$ and of $\trf{v}$ are periodic from exponent $K$ on. Then $e=\trf{u}^K$ and
+$f=\trf{v}^K$ are the idempotents of $C_u$ and $C_v$. Put $\alpha=\trf{(xy)^Kx}$ and
+$\beta=\trf{y(xy)^{K-1}}$. Then
+$\alpha\beta=\trf{(xy)^{2K}}=e$ and $\beta\alpha=\trf{y(xy)^{2K-1}x}=\trf{(yx)^{2K}}=f$.
 Let $\zeta=e\alpha=\alpha\beta\alpha=\alpha f$. From $\zeta=e\alpha$ and
 $e=ee=\alpha\beta\alpha\beta=\zeta\beta$ we get $e\mathrel{\mathcal R}\zeta$; from
 $\zeta=\alpha f$ and $f=ff=\beta\alpha\beta\alpha=\beta\zeta$ we get
 $\zeta\mathrel{\mathcal L}f$. So $e\mathrel{\mathcal D}f$,
 and $C_u$ and $C_v$, which are the $\mathcal H$-classes of $e$ and $f$ (a maximal
 subgroup is the $\mathcal H$-class of its idempotent), lie in one $\mathcal D$-class.
+
+\emph{Different patterns, different $\mathcal D$-classes.} Let $u,v$ be primitive with
+$M_S(u),M_S(v)>1$, and suppose that the identities $e$ of $C_u$ and $f$ of $C_v$ satisfy
+$e\mathrel{\mathcal D}f$. By a classical consequence of Green's
+lemma~\cite[Ch.~2]{howie1995} there are $\alpha\in e\,\Tm_{\tk_S}f$ and
+$\beta\in f\,\Tm_{\tk_S}e$ with $\alpha\beta=e$ and $\beta\alpha=f$; then
+$g\mapsto\beta g\alpha$ maps $C_u$ isomorphically onto $C_v$, with inverse
+$g\mapsto\alpha g\beta$, as a direct computation shows. Write $\alpha=\trf{a}$ and $\beta=\trf{b}$ for words $a,b$, and let
+$K$ be a large multiple of $M_S(u)$. Then $\trf{u}^{K+1}$ is a
+non-identity element of $C_u$, so $\trf{b\,u^{K+1}a}$ is a non-identity element of
+$C_v$, and by Lemma~\mref{lem:roots} the word $b\,u^{K+1}a$ has the primitive root $v$
+of the words $v^{K'+1}$, $K'$ a large multiple of $M_S(v)$, which also represent
+non-identity elements of $C_v$. Thus $u^{K+1}$, which has period $|u|$ and length at
+least $|u|+|v|$, is a factor of a power of $v$ and has period $|v|$. By Fine--Wilf it
+has period $\gcd(|u|,|v|)$, so $|u|$ divides $|v|$ because $u$ is primitive. A factor of
+$u^{K+1}$ of length $|v|$ is a rotation of $v$ and has period $|u|$; as it is primitive,
+$|v|=|u|$, and $v$ is a rotation of $u$. Finally, by the same isomorphism every
+idempotent of the $\mathcal D$-class of $e$ has an $\mathcal H$-class isomorphic to
+$C_u$, hence a counter, which is $C_w$ for a primitive word $w$ by the paragraph on
+counters, and $w$ is a rotation of $u$ by the above. Hence the
+$\mathcal D$-class of a spectrum entry $(\rho,M)$ contains exactly $|\rho|$ idempotents,
+the identities of the counters $C_w$ of the rotations $w$ of $\rho$.
 
 (c) If $\Spec(S)=\emptyset$, then by (a) every word acts aperiodically, so $\tk_S$ is
 counter-free and Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a
@@ -402,54 +465,51 @@ lexicographic, and letters and $\mathrm{Start}_t$ are read off the token label. 
 $\FO[{<}]^{\tk_S}=\FO[{<},\{\mathrm{Start}_t\}]$, and it remains to show
 $\FO[{<},\{\mathrm{Start}_t\}]=\FO[{<},\RunPos_S]$.
 
-\emph{$\subseteq$.} We show by induction on $i$ that the predicates
-$\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[{<},\RunPos_S]$. For
-$i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. At step $i$, a newly merged $t_i$
-starts at the left member of an eligible pair at an even offset from the beginning
-of its overlap chain. A token outside the selected pairs keeps its old label,
-which may itself be $t_i$ when the target spelling is reused. By (S3) every chain
-is a single pair of distinct tokens, of length $2$, or is a run of a token
-$x$ with step $i$ live for $\sigma=\prim(\spell(x))$. A single pair is always merged,
-and its start is definable from $\mathrm{Start}^{(i-1)}$ by a formula looking at
-most $2\ell$ positions away. For a run, let $r(p)$ be the first position of the
-maximal $x$-run containing $p$; it is definable as the least $r\le p$ with
-$\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
-$\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\sigma^{e}$; here $e=e_{i-1}(\sigma)$ by
-(S1). The $x$-tokens of
-the run start at $r(p), r(p)+e|\sigma|,\dots$, and an $x$-token at $p$ with an $x$ successor is a left partner
-iff $(p-r(p))/(e|\sigma|)$ is even, i.e.\ iff the number of $\sigma$-starts in
-$[r(p),p)$ is $\equiv 0\pmod{2e}$. All these occurrences lie in one maximal chain
-of consecutive $\sigma$-occurrences, so this holds iff
-$\bigvee_{c}\,(R_{\sigma,2e,c}(p)\wedge R_{\sigma,2e,c}(r(p)))$. Since step $i$ is live,
-$2e=e_i(\sigma)$ divides $e_k(\sigma)=M_S(\sigma)$, so these predicates are in $\RunPos_S$.
+\emph{$\subseteq$.} We define the predicates $\mathrm{Start}^{(i)}_t$ of $\tk_{\le i}$ in
+$\FO[{<},\RunPos_S]$ by induction on $i$; for $i=0$ they are the letter predicates. By
+Lemma~\mref{lem:normal} we may replace $S$ by its normal form, which has the same
+$\tk_{\le i}$ and the same spectrum (Theorem~\mref{thm:structure}(d)); so step $i$ has a
+single pair $(u,v)$, a deleted step changing nothing. A token of $\tk_{\le i-1}(w)$ that
+starts at $p$ disappears if it is the right member of a merged pair, becomes $t_i$ if it
+is the left member of one, and keeps its label otherwise. The right member of a pair
+merged at $p$ starts at $p+|\spell(u)|$, so it suffices to define $\mathrm{Merge}_i(p)$:
+``the token starting at $p$ is merged with its successor''. If $u\ne v$, overlap chains
+are single pairs by (S3), and $\mathrm{Merge}_i(p)$ says that $u$ starts at $p$ and $v$
+at $p+|\spell(u)|$. If $u=v$, the pair $(u,u)$ occurs in $\tk_{\le i-1}(\spell(t_i))$,
+so by (S3) step $i$ is live for $\sigma=\prim(\spell(u))$. Write $\spell(u)=\sigma^e$;
+then $e=e_{i-1}(\sigma)$ by (S1), and each overlap chain is a maximal run of $u$-tokens,
+paired from its first token. For a start $p$ of $u$, let $r(p)$ be the least $r\le p$
+such that $u$ starts at $r$ and at every token start in $[r,p]$; this is first-order.
+Then $\mathrm{Merge}_i(p)$ holds iff $u$ starts at $p$ and at $p+|\spell(u)|$ and
+$(p-r(p))/(e|\sigma|)$ is even. Since $\sigma$ occurs at $r(p),r(p)+|\sigma|,\dots,p$,
+the number of copies of $\sigma$ immediately preceding $p$ exceeds that for $r(p)$ by
+$(p-r(p))/|\sigma|$. So the parity condition is
+$\bigvee_{c<2e}\bigl(R_{\sigma,2e,c}(p)\wedge R_{\sigma,2e,c}(r(p))\bigr)$. As step $i$ is
+live for $\sigma$, $2e=e_i(\sigma)$ divides $M_S(\sigma)$, so these predicates belong to
+$\RunPos_S$.
 
-\emph{$\supseteq$.} Fix a rotation $v$ of $\rho$ and $M=M_S(\rho)>1$.
-For an occurrence at $p$, the start $p_0$ and end (exclusive) $h$ of its maximal
-$v$-chain are first-order definable. Indeed the interval spells $v^+$, includes
-the whole occurrence, and cannot be extended by $v$ at either end. Membership in
-$v^*$ is first-order: a nonempty word lies in $v^*$ iff it begins and ends with
-$v$ and each of its factors of length $|v|+1$ occurs in $v^{\Z}$. Indeed each
-rotation of the primitive word $v$ occurs in $v^{\Z}$ at a single offset modulo
-$|v|$, so the letter after it is determined, and $v$ occurs in $v^n$ only at
-multiples of $|v|$. Primitivity
-aligns $p$ with $p_0$ inside that interval.
-
-Let $D=D_k(v)$ from (U). In a chain longer than
-$2D+3M|v|$, all token starts of $\tk_S(w)$ in $[p_0+D,h-D-M|v|]$ are consecutive starts
-of copies of one token $X$ of length $M|v|$. The first such start $b$ is at bounded distance
-from $p_0$, and the last at bounded distance from $h$. If $p<b$, its distance
-from $p_0$ is bounded. Otherwise take $b'$ to be the last such start at or before
-$p$. Then $b'-b$ is a multiple of $M|v|$, and $p-b'$ is bounded even in the right
-boundary window. Thus
+\emph{$\supseteq$.} Let $(\rho,M)\in\Spec(S)$, let $v$ be a rotation of $\rho$ and
+$d\mid M$. For a position $p$ at which $v$ occurs, let $p_0$ be the least position such
+that $v$ occurs at $p_0,p_0+|v|,\dots,p$, and $p_1$ the largest position such that $v$
+occurs at $p,p+|v|,\dots,p_1-|v|$. Then $R_{v,d,c}(p)$ says
+$(p-p_0)/|v|\equiv c\pmod d$, so it suffices to define $(p-p_0)\bmod M|v|$. The position
+$p_0$ is first-order definable: it is the least $p'\le p$ such that $v$ occurs at $p'$
+and $w[q]=w[q+|v|]$ for all $q\in[p',p)$. Indeed the interval $[p',p+|v|)$ then has
+period $|v|$ and begins with $v$, so it spells a prefix of $v^\infty$ that ends with $v$,
+and $p-p'$ is a multiple of $|v|$ because $v$ is primitive. Likewise $p_1$ is
+definable. Let $D$ be the bound of (U) for $i=k$ and the word $v$, and let $X$ be the
+token with $\gamma_k(v)=[X]$; it spells $M|v|$ characters. If $p_1-p_0\le2D+2M|v|$,
+then $p-p_0$ is bounded and is fixed by a finite disjunction. Otherwise, by (U), the
+token starts of $\tk_S(w)$ in $[p_0+D,p_1-D)$ are the starts of consecutive copies of
+$X$. They form an arithmetic progression with difference $M|v|$, whose first element
+$b$ satisfies $b-p_0<D+M|v|$. If $p<b$, then $p-p_0$ is bounded. Otherwise let $b'$ be
+the last element of the progression with $b'\le p$. Then $p-b'<D+M|v|$, also when
+$p\ge p_1-D$. Since $b'-b$ is a multiple of $M|v|$,
 \[
- p-p_0\equiv (b-p_0)+(p-b')\pmod {M|v|}.
+ p-p_0\equiv(b-p_0)+(p-b')\pmod{M|v|},
 \]
-Both terms on the right are tested by finite disjunctions over bounded character
-distances, using the token starts of $\tk_S(w)$. The required test for $R_{v,d,c}$ is
-$p-p_0\equiv c|v|\pmod{d|v|}$, with $d\mid M$. In short chains bounded distances alone
-suffice. The exclusive endpoint can equivalently be represented by the last
-character and a fixed offset of one. This constructs the formula with arbitrary
-contexts on both sides of the chain.
+and both summands are bounded distances between positions defined from $p_0$, $p_1$, $p$
+and the predicates $\mathrm{Start}^{(k)}_t$, so each is fixed by a finite disjunction.
 \end{proof}
 
 \subsection{Languages and their least spectra}
@@ -461,20 +521,19 @@ $\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$ for all $j<m$.
 \end{lemma}
 \begin{proof}
 If $y_1\cdots y_m=\tk_S(w)$, Lemma~\ref{s:factor} applied to the blocks $y_j$ and
-$y_jy_{j+1}$ gives the conditions. Conversely, assume them and run the passes on
-$\spell(y_1\cdots y_m)$. Call the $m-1$ cuts between consecutive blocks
-\emph{list cuts}. Suppose some merge crosses a list cut, let $i$ be the first pass
-with such a merge, and take its leftmost one, across the cut between $y_j$ and
-$y_{j+1}$. Before pass $i$ no list cut has been crossed, so the tokens over each
-block are those of its spelling in isolation, as in Lemma~\ref{s:factor}. The
-same holds for the word $\spell(y_jy_{j+1})$ in isolation, whose middle cut is
-not crossed before pass $i$ because its final parse is $y_jy_{j+1}$. In pass $i$
-no merge crosses the cut before $y_j$, so the scan copies the token before that
-cut and starts afresh at $y_j$. Up to the crossing merge it reads only tokens
-inside $y_jy_{j+1}$, so the isolated scan of $\spell(y_jy_{j+1})$ makes the same
-choices and crosses its middle cut, which is never restored. This contradicts
-$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$. Hence no list cut is crossed, each block
-evolves as in isolation, and the result is $y_1\cdots y_m$.
+$y_jy_{j+1}$ gives the conditions. Conversely, assume them and put
+$W_j^{(i)}=\tk_{\le i}(\spell(y_j))$. We show by induction on $i$ that
+$\tk_{\le i}(\spell(y_1\cdots y_m))=W_1^{(i)}\cdots W_m^{(i)}$; for $i=k$ the right side
+is $y_1\cdots y_m$. The case $i=0$ is clear. Since
+$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$, the middle boundary of $\spell(y_jy_{j+1})$
+survives every pass, so by Lemma~\ref{s:factor}
+$\tk_{\le i}(\spell(y_jy_{j+1}))=W_j^{(i)}W_{j+1}^{(i)}$, and pass $i+1$ does not merge
+across the middle of this word. By Lemma~\ref{s:restart}, whether the scan of
+$W_j^{(i)}\cdot W_{j+1}^{(i)}\cdots W_m^{(i)}$ merges across the first cut depends only
+on $W_j^{(i)}$ and the first token of $W_{j+1}^{(i)}$, so it does not, and
+$\pass_{i+1}(W_j^{(i)}\cdots W_m^{(i)})=\pass_{i+1}(W_j^{(i)})\,
+\pass_{i+1}(W_{j+1}^{(i)}\cdots W_m^{(i)})$. Applying this for $j=1,\dots,m-1$ gives
+$\pass_{i+1}(W_1^{(i)}\cdots W_m^{(i)})=W_1^{(i+1)}\cdots W_m^{(i+1)}$.
 \end{proof}
 
 Consequently the image of $\tk_S$ is recognised by the automaton whose states
@@ -518,12 +577,12 @@ $m_L(u)\nmid j$, so $d:=M_S(u)$ does not divide $j$ by (ii), and $d\ge2$.
 Suppose $q\cdot v^2$ is not the sink for some state $q$. Then all tokens of $v$
 and all bigrams of $v^2$ are canonical, so every $v^n$ is canonical by
 Lemma~\ref{s:canonical} and $v^n=\tk_S(u^{jn})$. By (S1) and (S2) of
-Lemma~\ref{s:stability} with empty contexts,
-$\tk_S(u^r)=A\,X^{m_r}B_{r\bmod d}$ with $|A|,|B_s|\le c$, where $X$ is a single
-token spelling a conjugate of $u^{d}$ and $m_r\to\infty$. Take $n$ with
-$|v^n|\ge|v|+2c$. A whole period of the periodic token word $v^n$ lies inside
-the block $X^{m_{jn}}$, so every token of $v$ is $X$ and $j|u|=|w|=|v|\,d|u|$.
-This contradicts $d\nmid j$. Hence $v^2$ sends every state of $\mathcal B$ to
+Lemma~\ref{s:stability} with empty contexts there are $c$ and $N$ such that
+$\tk_S(u^r)=A\,X^{m_r}B_{r\bmod d}$ for $r\ge N$, with $|A|,|B_s|\le c$ tokens, where $X$
+is a single token spelling a conjugate of $u^{d}$. Take $n$ with $jn\ge N$ and
+$n|v|\ge|v|+2c$. Then the token word $v^n=\tk_S(u^{jn})$ has at least $|v|$ tokens inside
+the block $X^{m_{jn}}$. Any $|v|$ consecutive tokens of $v^n$ form a rotation of $v$, so
+every token of $v$ is $X$, and $j|u|=|w|=|v|\,d\,|u|$. This contradicts $d\nmid j$. Hence $v^2$ sends every state of $\mathcal B$ to
 $\bot$, and $\trf{v}^2=\trf{v}^3$. The transition monoid of $\mathcal B$ is aperiodic, so
 $\tk_S(L)$ is
 star-free~\cite{schutzenberger1965}.
@@ -604,10 +663,10 @@ shadow iff (c) some $m_L(\rho)$ is not a power of two, or (d) $m_L$ is nontrivia
 infinitely many necklaces. If $w=u^k$ with $u$ primitive, the period of $\eta_L(w)$
 divides that of $\eta_L(u)$, and the two are equal for $w=u$; so (c) holds iff some $\eta_L(w)$
 has a cycle whose length is not a power of two. We show that (d) holds iff (e)
-there are words $w_1,w_2$ with $\eta_L(w_1)=\eta_L(w_2)$ non-aperiodic that differ at some
-position $i\le\min(|w_1|,|w_2|)$. If (e) holds, $w_1$ and $w_2$ have distinct
-primitive roots, because two powers of one word are comparable in the prefix
-order; the proof of Corollary~\mref{cor:needs} then gives (d). Conversely, if (d)
+two words that are incomparable in the prefix order have the same non-aperiodic image.
+If (e) holds for $w_1,w_2$, they have distinct primitive roots, because two powers of
+one word are comparable in the prefix order; the proof of Corollary~\mref{cor:needs}
+then gives (d). Conversely, if (d)
 holds, two distinct primitive words $u,v$ have the same non-aperiodic image $x$,
 since $M(L)$ is finite. Let $p\ge2$ be the period of $x$ and choose
 $a\equiv1\pmod p$ with $|u^a|,|v^a|\ge|u|+|v|$. As $a$ is prime to $p$, the
@@ -738,44 +797,47 @@ $\eta(h(s))=\eta(h(t))$ for $s,t\in A^*$, then for any $x,y\in A^*$
 the words $h(xsy\#)$ and $h(xty\#)$ have the same $L$-membership.
 Consequently $xsy\in C^*$ iff $xty\in C^*$, so $s,t$ have the same
 syntactic image for $C^*$. This gives a surjection from the submonoid
-$\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a nonsolvable
-group as the prescribed divisor, which makes $L$ $\mathrm{NC}^1$-complete as in
-Theorem~\mref{thm:universal}.
+$\eta(h(A^*))$ onto $M(C^*)$. This proves the divisibility claim; the
+$\mathrm{NC}^1$ claim is shown in the main text.
 \end{proof}
 
 \begin{proposition}[Minimum-cost segmentation]\label{s:unigram}
 With a finite spelling vocabulary containing all letters, rational token costs,
-and lexicographic tie-breaking on token-end bit strings, minimum-cost segmentation
-is a rational function. It need not be subsequential.
+and lexicographic tie-breaking on token-end bit strings, for a fixed total order on
+$\{0,1\}$, minimum-cost segmentation is a rational function. It need not be
+subsequential.
 \end{proposition}
 \begin{proof}
-Scale the costs to integers of absolute value at most $C$ and let $\ell$ be the
-longest token. For a given input let $F(i)$ be the optimum on its prefix of
-length $i$. For $0\le j\le\ell$,
-\[
- -3\ell C\le F(i+j)-F(i)\le\ell C.
-\]
-The upper bound appends letters. For the lower bound take the last boundary
-$b\le i$ in an optimal parse to $i+j$. Its prefix to $b$ is optimal,
-$i-b<\ell$ unless $b=i$, and replacing the remainder through $i$ by letters
-costs at most $\ell C$. From $b$ to $i+j$ the chosen parse uses at most
-$2\ell$ tokens, each of cost at least $-C$. This gives the lower bound.
+Multiply the costs by a common denominator, so that they are integers in $[-C,C]$, and
+let $\ell$ be the length of the longest token. For an input $w$ let $F(i)$ be the least
+cost of a segmentation of its prefix of length $i$.
 
-The usual recurrence minimises $F(i-|t|)+\kappa(t)$ over matching suffix
-tokens $t$. Storing the last $\ell$ letters and the preceding $\ell$ cost
-values relative to the latest value suffices to advance it. These integer
-differences have finite range by the bounds. An automaton on character/bit
-pairs can therefore verify that the proposed boundaries spell vocabulary
-tokens and that every marked token attains the recurrence at its end. Such
-paths are precisely the optimal complete parses. Among equal-length boundary
-strings lexicographic comparison is synchronous and regular. Projecting out a
-smaller optimal competitor and taking the complement within the optimal
-annotations selects exactly one annotation per input. A finite transducer
-guesses this annotation, checks it, and emits each marked token. Its accepted
-relation is the graph of the selected function.
-This construction is effective. Applying the subsequentiality test for a
-functional transducer~\cite{beal2003squaring} decides whether the selected
-segmentation can be computed by a subsequential transducer.
+\emph{Bounded differences.} For $0\le j\le\ell$, $-3\ell C\le F(i+j)-F(i)\le\ell C$. The
+upper bound appends letters. For the lower bound, let $b\le i$ be the last boundary at
+or before $i$ in an optimal segmentation of the prefix of length $i+j$. Its part up to
+$b$ is optimal, and $i-b<\ell$, so $F(i)\le F(b)+\ell C$ by appending letters. The part
+from $b$ to $i+j$ has at most $2\ell$ tokens, each of cost at least $-C$. Hence
+$F(i+j)\ge F(b)-2\ell C\ge F(i)-3\ell C$.
+
+\emph{Optimal segmentations form a regular set.} Mark a segmentation of $w$ by
+$\beta\in\{0,1\}^{|w|}$, with $\beta_i=1$ iff a token ends at position $i$. Reading $w$
+from left to right, a deterministic automaton can maintain the last $\ell$ letters and
+the differences $F(i)-F(i-j)$, $1\le j\le\ell$. These lie in a finite set by the bounds,
+and $F(i+1)-F(i)$ is the least value of $F(i+1-|\spell(t)|)-F(i)+\kappa(t)$ over the tokens $t$
+that end the prefix of length $i+1$. A segmentation is optimal iff each of its tokens
+$t$, ending at $i$, satisfies $F(i)-F(i-|\spell(t)|)=\kappa(t)$, because the costs then add up
+to $F(|w|)$. So the words over $\Sig\times\{0,1\}$ that spell a pair $(w,\beta)$ with
+$\beta$ an optimal segmentation form a regular language $\mathrm{Opt}$.
+
+\emph{Selection.} The lexicographic order on bit strings of equal length, for the fixed
+order on $\{0,1\}$, is recognised by a synchronous automaton. Projection and complement
+therefore show that the set of pairs $(w,\beta)\in\mathrm{Opt}$ with no
+$(w,\beta')\in\mathrm{Opt}$, $\beta'<\beta$, is regular, and it contains exactly one pair
+for each $w$. A transducer that guesses $\beta$, checks this property and emits each
+token at its end computes the selected segmentation, which is therefore a rational
+function. The construction is effective, and the subsequentiality test for functional
+transducers~\cite{beal2003squaring} decides whether the selected segmentation is
+subsequential.
 
 For failure of subsequentiality, take tokens $x,a,xa,aa$ with costs $1,2,2,2$
 respectively. The cost of any parse is its spelled length plus the number of

@@ -89,8 +89,9 @@ between the definable classes of two schedules is pointwise divisibility of thei
 spectra, and every finite spectrum is realised by a schedule with the fewest possible
 self-merges. A regular language is definable through a given schedule exactly when
 every primitive word has, in the syntactic monoid, a period dividing its modulus (which
-is one outside the spectrum), so each such language has a least spectrum; deciding
-definability through a given schedule or through some schedule is PSPACE-complete.
+is one outside the spectrum), so each such language has a least spectrum; for
+languages given by deterministic automata, deciding definability through a given
+schedule or through some schedule is PSPACE-complete.
 Beyond ordered schedules, last-token tests reach $\mathrm{NC}^1$-complete languages,
 both under greedy longest match with eight tokens and under the priority-queue
 tokenizer of a schedule without self-merges whose first rule is moved to the end of the
@@ -128,10 +129,9 @@ regular language is exposed by exactly those schedules whose moduli are
 multiples of its periods, and deciding this is PSPACE-complete. A language that
 needs the spectrum $\{(a,4),(ab,8)\}$ is exposed only by schedules with at least five
 self-merges, and five suffice. No schedule exposes length parity over two or more
-letters, which greedy matching with all bigrams reads off the last token. The
-ordering hypothesis matters too: a single forward reference lets a priority list
-simulate a prefix code, under which a last-token test can have any finite monoid as a
-divisor of its syntactic monoid.
+letters, which greedy matching with all bigrams reads off the last token, and a single
+forward reference lets a priority list simulate a prefix code, under which a
+last-token test can have any finite monoid as a divisor of its syntactic monoid.
 
 In deployed tokenizers, all \ProdBPECounters{} nontrivial periods predicted by the
 spectrum were measured exactly, \ProdBPECountersConverted{} of them on the two
@@ -145,8 +145,8 @@ We mention two open questions. First, how do the counters of a tokenizer combine
 with those of a model that counts by itself, through position encodings or soft
 attention? The wreath product principle only bounds the combination, and
 \cref{sec:train} is a first empirical look. Second, is there a closed form like the
-spectrum for greedy matching and Unigram? Membership in their shadows is decidable
-(\cref{sec:needs}, Proposition~\sref{s:unigram}), but we know no such description.
+spectrum for greedy matching and Unigram, whose shadows have decidable membership
+(\cref{sec:needs}, Proposition~\sref{s:unigram})?
 
 \bibliography{refs}
 

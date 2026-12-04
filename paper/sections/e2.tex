@@ -15,43 +15,43 @@ spectrum patterns of \cref{sec:bpe}, a test pattern need not be primitive.
 \begin{figure}[tb]
 \centering
 \input{generated/fig_production}
-\caption{Measured run-length periods of fifteen production tokenizers: each row places the
-107 test patterns $\rho$ at the measured period $p$ of $\tok{x}\rho^n\tok{x}$ (logarithmic
-axis; dot area counts patterns). Colour encodes the value of the period, not its source.
-Blue powers of two sit on the vertical lines; in the BPE rows they are spectrum
-predictions, except for ten patterns per list in Mistral and Llama-2 whose doubling rules
-are out of order. Vermilion marks the other periods, listed on the right, with their
-source in the BPE rows. Every measured period equals its prediction.}
+\caption{Measured run-length periods of fifteen production tokenizers. Each row places the
+107 test patterns $\rho$ at the period $p$ measured on $\tok{x}\rho^n\tok{x}$ (logarithmic
+axis; marker area counts patterns). Markers encode the value of a period, not its
+source: powers of two (blue discs) sit on the vertical lines, and in the BPE rows they
+are spectrum predictions, except for ten patterns per list in Mistral and Llama-2 whose
+doubling rules are out of order; other periods (vermilion diamonds) are listed on the
+right, with their source in the BPE rows. Every measured period equals its prediction.}
 \label{fig:production}
 \end{figure}
 
 \subparagraph*{Measured period.} We encode $\tok{x}\rho^n\tok{x}$ for
 $1300\le n<2000$. For BERT we lift the 100-character word limit and use
 $200\le n<500$ to measure the underlying WordPiece algorithm. The measured period is
-the least positive shift below half the window width for which the signatures
-(\cref{sec:exhaustive}) agree at every overlapping length.
+the least positive shift below half the window width for which the outputs, with their
+longest periodic stretch cut to one period, agree at every overlapping length
+(Appendix~\sref{s:e2}).
 
 \subparagraph*{Prediction.} Normalisers, pre-tokenizers and added-token matchers are
-further transducers in front of the merges. We apply the normaliser and pre-tokenizer
-to a run of 600 copies to locate the interior chunk boundaries. A cut into
-chunks of bounded length contributes the period of the cut, counted in copies of the
-pattern, as with three-digit chunks. For an unbroken run inside a BPE chunk, write the
-mapped pattern as $\sigma^k$ with $\sigma$ primitive. The
-prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking the
-necklace of $\sigma$ through the passes. For added tokens and WordPiece we predict the
-period of greedy matching over the added tokens or the continuation pieces; for Unigram,
-the length, in copies of the pattern, of a cycle of least cost per character. This last
-prediction ignores where ties place the remaining tokens (Proposition~\sref{s:unigram}).
+further transducers in front of the merges. Applied to a run of 600 copies, they
+locate the interior chunk boundaries; a cut into chunks of bounded length contributes
+the period of the cut, counted in copies of the pattern, as with three-digit chunks.
+For an unbroken run inside a BPE chunk, with the mapped pattern written as $\sigma^k$,
+$\sigma$ primitive, the prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by
+tracking the necklace of $\sigma$ through the passes. For added tokens and WordPiece we
+predict the period of greedy matching over the added tokens or the continuation pieces;
+for Unigram, the length, in copies of the pattern, of a cycle of least cost per
+character, ignoring where ties place the remaining tokens
+(Proposition~\sref{s:unigram}).
 
 \subparagraph*{Order of the rules.} In \MonoListsClean{} of the \MonoListsAll{}
 Hugging Face lists no rule uses a token created only by a later rule. Mistral and
 Llama-2 contain \NonMonoMistral{} and \NonMonoLlama{} such rules. In Llama-2 the rule
 that joins two single spaces comes after every rule that extends a block of spaces, so the
-priority queue grows the leftmost block to sixteen spaces before starting the next, and
-the measured period was 16 where the spectrum predicted 2. For the \ProdNonMonoRows{}
-tokenizer--pattern pairs (ten per list) whose doubling rules are out of order, that is,
-come after rules that use their targets, we therefore predict with greedy matching over
-the power tokens. The spectrum predictor also gets the other 97 patterns of these two
+priority queue grows the leftmost block to sixteen spaces before starting the next:
+the measured period is 16, not the predicted 2. For the \ProdNonMonoRows{}
+tokenizer--pattern pairs (ten per list) whose doubling rules come after rules that use
+their targets, we therefore predict with greedy matching over the power tokens. The spectrum predictor also gets the other 97 patterns of these two
 lists right, although the theorems do not cover lists with forward references.
 
 \subparagraph*{Results.} The final predictions agree with the measured periods on all

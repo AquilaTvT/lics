@@ -28,28 +28,23 @@ $(\tok b,\tok b),(\tok{bb},\tok{bb}),\dots$. The same checks pass for
 \EoneBTokenRank{} of them token-rank. To check that periods on runs do not depend on
 the context (\cref{lem:stability}), we drew \EoneCCases{} cases, each a schedule $S$,
 contexts $x,z$ and a word $\sigma$, taken at random or as a power of a rotated spectrum
-pattern of $S$ when $S$ has one. For $\sigma$ conjugate to $\rho^k$, the right end of
+pattern of $S$. For $\sigma$ conjugate to $\rho^k$, the right end of
 $\tk_S(x\sigma^nz)$ depends only on $n$ modulo $M_S(\rho)/\gcd(M_S(\rho),k)$ and
-determines this residue ((S2) and \cref{lem:phase}). The \emph{signature} of a token
-sequence keeps the tokens on either side of its longest periodic stretch and one copy
-of its period. The period in $n$ of the signature of $\tk_S(x\sigma^nz)$, measured on
-$48\le n<208$, equals this prediction in all \EoneCAgree{} cases; in the \EoneCLong{}
-cases where the primitive root of $\sigma$ is longer than every token, the period is
-$1$, as \cref{thm:structure}(a) predicts.
+determines this residue ((S2) and \cref{lem:phase}). The period in $n$ of
+$\tk_S(x\sigma^nz)$ with its longest periodic stretch cut to one period
+(Appendix~\sref{s:e2}), measured on $48\le n<208$, equals this prediction in all
+\EoneCAgree{} cases; in the \EoneCLong{} cases where the primitive root of $\sigma$ is
+longer than every token, the period is $1$, as \cref{thm:structure}(a) predicts.
 
 For \cref{thm:needs} we drew \EoneELanguages{} languages $\tk_T^{-1}(K)$, with
-$T$ a random binary pair-rank schedule with fresh targets and $K$ a test on the
-first or last token, on an adjacent pair or on a repeated token, possibly combined
-with a second test. We also drew \EoneEAutomata{} random automata with two to five
-states. We paired each language of the first kind with $T$, with the schedule of
-\cref{thm:realisation} for $m_L$, with that schedule after halving one nontrivial modulus
-(each in turn) and with that schedule plus one doubling; and each random automaton with
-a random schedule and, when $m_L$ has finite support and power-of-two values, with the
-schedule for $m_L$. Condition~(ii) was
-computed from the syntactic monoid of $L$ as in \cref{cor:needs}. Independently,
-$\tk_S(L)$ was built from the minimal transducer and its syntactic monoid tested
-for aperiodicity. The two agree on all \EoneEPairs{} pairs, \EoneETrue{} of them
-positive. Of the random automata, \EoneEInfinite{} need infinitely many moduli.
+$T$ a random binary pair-rank schedule and $K$ a test on the first or last token, an
+adjacent pair or a repeated token, and \EoneEAutomata{} random automata with two to
+five states, and paired each with several schedules, among them the realisation of
+$m_L$ with and without one modulus halved (Appendix~\sref{s:e1}). Condition~(ii),
+computed from the syntactic monoid of $L$ as in \cref{cor:needs}, and the aperiodicity
+of the syntactic monoid of $\tk_S(L)$, built from the minimal transducer, agree on all
+\EoneEPairs{} pairs, \EoneETrue{} of them positive. Of the random automata,
+\EoneEInfinite{} need infinitely many moduli.
 For all \EoneESchedules{} schedules involved, the image of $\tk_S$ is the
 bigram-local language of \cref{lem:canonical}.
 

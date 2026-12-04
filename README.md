@@ -9,8 +9,8 @@ fresh-target pair-rank schedule. The construction attains the minimum number of
 self-merges and the minimum possible maximum token length. A regular
 language is definable through a given schedule exactly when the period of each primitive
 word in its syntactic monoid divides that word's modulus, so each language that
-some schedule exposes has a least spectrum; deciding this for a given schedule or
-for some schedule is PSPACE-complete. Without the ordering, a last-token test can have
+some schedule exposes has a least spectrum; for a language given by a deterministic
+automaton, deciding this for a given schedule or for some schedule is PSPACE-complete. Without the ordering, a last-token test can have
 an NC¹-complete character preimage, under greedy longest match with eight tokens or
 under a priority list without self-merges.
 

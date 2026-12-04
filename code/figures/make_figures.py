@@ -80,10 +80,11 @@ ODD_NOTES = {
 
 def fig_production(rows):
     """Measured run-length periods of each tokenizer: every pattern is placed at its period
-    on a log2 axis, one row per tokenizer, with dot area proportional to the number of
-    patterns. Powers of two lie on the vertical lattice lines (blue), period 1 is grey,
-    every other period is vermilion and listed in the notes column. Row groups (the
-    segmentation algorithm) are labelled on the left."""
+    on a log2 axis, one row per tokenizer, with marker area proportional to the number of
+    patterns. Powers of two are blue discs on the vertical lattice lines, every other
+    period is a vermilion diamond and is listed in the notes column, and period 1, where
+    nothing is counted, is an open grey circle. Row groups (the segmentation algorithm)
+    are labelled on the left."""
     import math
     by_tok = defaultdict(Counter)
     for r in rows:
@@ -93,9 +94,11 @@ def fig_production(rows):
     npat = {t: sum(c.values()) for t, c in by_tok.items()}
     if len(set(npat.values())) != 1:
         raise ValueError("fig_production: tokenizers were measured on different pattern sets")
-    X0, W, H, GROUP = 3.70, 0.92, 0.33, 0.15   # p=1 at X0, one octave per W
+    X0, W, H, GROUP = 3.70, 0.92, 0.305, 0.13   # p=1 at X0, one octave per W
     XNAME, XBRACE = 3.37, 1.52                   # right edge of the names, group rule
-    RMAX, RMIN, CMAX = 0.152, 0.040, 60.0
+    RMAX, RMIN, CMAX = 0.140, 0.038, 60.0
+    if max(c for t in by_tok for c in by_tok[t].values()) > CMAX:
+        raise ValueError("fig_production: a marker would exceed the row height")
 
     def xpos(p):
         return X0 + math.log2(p) * W
@@ -103,16 +106,28 @@ def fig_production(rows):
     def radius(c):
         return max(RMIN, RMAX * math.sqrt(c / CMAX))
 
+    def mark(kind, x, y, r):
+        """Equal-area markers: disc (power of two), diamond (other), ring (period 1)."""
+        if kind == "pow":
+            return r"\fill[tcBlue, draw=white, line width=0.35pt] (%.3f,%.3f) circle[radius=%.3f];" % (x, y, r)
+        if kind == "one":
+            return r"\draw[tcMute, line width=0.55pt, fill=white] (%.3f,%.3f) circle[radius=%.3f];" % (x, y, max(r - 0.01, 0.03))
+        d = r * math.sqrt(math.pi / 2)        # half-diagonal of the diamond of area pi r^2
+        return (r"\fill[tcVerm, draw=white, line width=0.35pt] (%.3f,%.3f) -- (%.3f,%.3f) -- "
+                r"(%.3f,%.3f) -- (%.3f,%.3f) -- cycle;" % (x, y + d, x + d, y, x, y - d, x - d, y))
+
+    def kind(p):
+        return "one" if p == 1 else ("pow" if is_pow2(p) else "odd")
+
     xn = xpos(256) + 0.40          # notes column
     out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,",
-           r"  lab/.style={inner sep=0pt, text height=1.5ex, text depth=0.3ex},",
-           r"  dot/.style={draw=white, line width=0.35pt}]"]
+           r"  lab/.style={inner sep=0pt, text height=1.5ex, text depth=0.3ex}]"]
     yh = 0.0
     out.append(r"\node[lab, anchor=base east, text=tcInkSoft] at (%.3f,%.3f) {period $p$};" % (XNAME, yh))
     for k in range(9):
         out.append(r"\node[lab, anchor=base, text=tcInk] at (%.3f,%.3f) {%d};" % (xpos(2 ** k), yh, 2 ** k))
     out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {other periods};" % (xn, yh))
-    y, prev, fams, ys = -0.33, None, [], []
+    y, prev, fams, ys = -0.32, None, [], []
     for tid, label, fam in present:
         if prev is not None and fam != prev:
             y -= GROUP
@@ -128,18 +143,22 @@ def fig_production(rows):
         out.append(r"\draw[tcLattice, line width=0.5pt] (%.3f,%.3f) -- (%.3f,%.3f);"
                    % (xpos(2 ** k), top + 0.02, xpos(2 ** k), bottom - 0.02))
     out.append(r"\draw[tcRule, line width=0.4pt] (%.3f,%.3f) -- (%.3f,%.3f);"
-               % (XNAME - 1.2, top + 0.08, xn + 2.25, top + 0.08))
+               % (XNAME - 1.2, top + 0.07, xn + 2.25, top + 0.07))
     for (tid, label, fam), yc in zip(present, ys):
         out.append(r"\node[lab, anchor=base east, text=tcInk] at (%.3f,%.3f) {%s};" % (XNAME, yc - 0.1, label))
         counts = by_tok[tid]
-        for p in sorted(counts):
-            c = counts[p]
-            colour = "tcMute" if p == 1 else ("tcBlue" if is_pow2(p) else "tcVerm")
-            dy = 0.0
-            # a period just below a power of two that the same row also has: lift it clear
-            if not is_pow2(p) and any(abs(xpos(q) - xpos(p)) < 0.12 for q in counts if q != p):
-                dy = 0.11
-            out.append(r"\fill[dot, %s] (%.3f,%.3f) circle[radius=%.3f];" % (colour, xpos(p), yc + dy, radius(c)))
+        # a period that nearly coincides with another of the same row (31 next to 32) is
+        # raised on a stem that marks its exact position
+        lifted = {p for p in counts if not is_pow2(p)
+                  and any(abs(xpos(q) - xpos(p)) < 0.12 for q in counts if q != p)}
+        for p in sorted(counts, key=lambda p: (p in lifted, p)):
+            r = radius(counts[p])
+            if p in lifted:
+                out.append(r"\draw[tcVerm, line width=0.45pt] (%.3f,%.3f) -- (%.3f,%.3f);"
+                           % (xpos(p), yc, xpos(p), yc + 0.105))
+                out.append(mark(kind(p), xpos(p), yc + 0.105, r))
+            else:
+                out.append(mark(kind(p), xpos(p), yc, r))
         odd = sorted(p for p in counts if not is_pow2(p))
         if odd:
             note = ODD_NOTES.get(tid, ", ".join(str(p) for p in odd))
@@ -152,19 +171,19 @@ def fig_production(rows):
         for i, part in enumerate(parts):
             out.append(r"\node[lab, anchor=base east, text=tcInkSoft] at (%.3f,%.3f) {%s};"
                        % (XBRACE - 0.12, ytop - 0.1 - i * H, part))
-    # key: colour, then dot area
-    yk = bottom - 0.45
+    # key: marker kind, then marker area
+    yk = bottom - 0.42
     kx = X0 - 0.05
-    for colour, text, step in (("tcBlue", "power of two", 2.05), ("tcVerm", "other period", 2.05),
-                               ("tcMute", "period $1$", 1.75)):
-        out.append(r"\fill[dot, %s] (%.3f,%.3f) circle[radius=0.062];" % (colour, kx, yk + 0.072))
+    for kd, text, step in (("pow", "power of two", 2.0), ("odd", "other period", 2.0),
+                           ("one", "period $1$", 1.62)):
+        out.append(mark(kd, kx, yk + 0.072, 0.062))
         out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {%s};" % (kx + 0.13, yk, text))
         kx += step
-    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {patterns per dot};" % (kx, yk))
-    kx += 2.38
+    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {patterns per mark};" % (kx, yk))
+    kx += 2.50
     for c in (1, 10, 50):
         r = radius(c)
-        out.append(r"\fill[dot, tcInkSoft] (%.3f,%.3f) circle[radius=%.3f];" % (kx + r, yk + 0.072, r))
+        out.append(r"\fill[tcInkSoft] (%.3f,%.3f) circle[radius=%.3f];" % (kx + r, yk + 0.072, r))
         out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {%d};" % (kx + 2 * r + 0.07, yk, c))
         kx += 2 * r + 0.6
     out.append(r"\end{tikzpicture}")

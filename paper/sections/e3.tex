@@ -17,7 +17,6 @@ for the five patterns space, \tok{a}, \tok{!}, \tok{0} and \tok{-}, with three
 sentences per length. Ridge classifiers predict $n\bmod m$ for
 $m\in\{2,\dots,9,12,16,24,32\}$ from the last token's hidden state~\cite{alain2016probes},
 training on $64\le n<332$ and testing on $332\le n<448$ (348 test examples per pattern).
-The token-only control uses the identities of the last eight tokens.
 
 A predictor that knows only $n\bmod M$, where $M$ is the period that the tokenizer shows
 on the pattern in the probe template (a measured period: $M=24$ for Pythia's spaces), is
@@ -36,9 +35,8 @@ and the \ProbeExposedCount{} combinations with $m\mid M$ are read with mean accu
 \ProbeSameRefCount{} pattern--modulus pairs for which both tokenizers give the same
 reference their accuracies are within \ProbeSameRefMaxGap{} of each other, and on
 the other \ProbeDiffRefCount{} they are at least \ProbeDiffRefMinGap{} apart
-(\ProbeDiffRefMeanGap{} on average). For space runs modulo three, GPT-2, which has no token of two or more spaces ($M=1$), stays
-near chance (\ProbeGptSpaceThree); Pythia, whose whitespace tokens give $M=24$,
-reaches \ProbePythiaSpaceThree. A probe that sees only the identities of the last
+(\ProbeDiffRefMeanGap{} on average). For space runs modulo three, GPT-2 ($M=1$) stays
+near chance (\ProbeGptSpaceThree) and Pythia ($M=24$) reaches \ProbePythiaSpaceThree. A probe that sees only the identities of the last
 eight tokens differs from the hidden-state probe by \ProbeTokGap{} on average, so a
 linear probe reads from these models about as much about a run length as the last
 eight tokens reveal. The appendix lists every accuracy and all thirteen layers, including the embedding.

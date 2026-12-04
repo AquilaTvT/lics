@@ -101,8 +101,8 @@ ink and greys plus two accents, blue `#2166AC` and vermilion `#C2562F`: in Figur
 ordered merge schedule counts from what other segmenters count, in Figure 3 powers of
 two from other periods, whatever their source),
 the panel titles and the shared `aquila` axis style. Figure 3 places every measured
-pattern of every tokenizer on a log2 period axis, so the powers of two sit on the
-grey lattice lines. `figures/preview.tex` typesets all of them, one per page:
+pattern of every tokenizer on a log2 period axis, so the powers of two (blue discs) sit on
+the grey lattice lines, other periods are vermilion diamonds and period 1 is an open ring. `figures/preview.tex` typesets all of them, one per page:
 
 ```
 python figures/make_figures.py

@@ -21,7 +21,9 @@ of order $p$. The element $s$ is \emph{aperiodic} if $p=1$. A monoid is aperiodi
 all its elements are, equivalently if it has no nontrivial subgroup. A finite group divides a finite monoid iff it divides one of
 its maximal subgroups (Lemma~\sref{s:groupfacts}). We use
 Green's relations $\mathcal R,\mathcal L,\mathcal H,\mathcal D$~\cite{howie1995}; a maximal subgroup is the
-$\mathcal H$-class of an idempotent. By
+$\mathcal H$-class of an idempotent.
+
+\subparagraph*{Logic.} By
 Sch\"utzenberger and McNaughton--Papert~\cite{mcnaughton1971,schutzenberger1965},
 a regular language $L$ is star-free iff $M(L)$ is aperiodic iff $L$ is definable
 in $\FO[{<}]$. We write
@@ -68,11 +70,31 @@ recognised by $N$, then $f^{-1}(L)$ is recognised by $N\wr T$.
 
 \section{Tokenizers as transducers}\label{sec:framework}
 
+\begin{table}[tb]
+\centering
+\caption{Notation for a tokenizer $\tk$ and a merge schedule $S$, defined in
+\cref{sec:framework,sec:bpe}; a primitive word $\rho$ stands for its necklace.}
+\label{tab:notation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{$}l<{$}l@{\hspace{1.4em}}>{$}l<{$}l@{}}
+\toprule
+\spell(t) & characters spelled by the token $t$ & \gamma_i(\rho) & period of $\tk_{\le i}(\rho^n)$ in the run\\
+\SF^{\tk} & languages $\tk^{-1}(K)$, $K$ star-free & e_i(\rho) & copies of $\rho$ in one such period\\
+\trf{w},\ \Tm_\tk & action of $w$ on states; their monoid & M_S(\rho) & modulus $e_k(\rho)$, a power of two\\
+t_i,\ P_i,\ \pass_i & target, pairs and pass of step $i$ & \Spec(S) & all $(\rho,M_S(\rho))$ with $M_S(\rho)>1$\\
+\tk_S,\ \tk_{\le i} & all $k$ passes; the first $i$ passes & \RunPos_S & run predicates allowed by $\Spec(S)$\\
+\prim(w) & primitive root of the word $w$ & m_L(u) & period of $u$ in the syntactic monoid\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Fix a character alphabet $\Sig$ (bytes, in practice) and a finite token alphabet
 $\Del$ with a \emph{spelling} map $\spell:\Del\to\Sig^+$, extended to a morphism
 $\Del^*\to\Sig^*$. We assume $\Sig\subseteq\Del$ with $\spell(a)=a$, as in every
 byte-level vocabulary. For a token word $W$, $|W|$ is its number of tokens; the
-\emph{length} of a token $t$ is $|\spell(t)|$.
+\emph{length} of a token $t$ is $|\spell(t)|$. \Cref{tab:notation} collects the notation.
 
 \begin{definition}
 A \emph{tokenizer} is a function $\tk:\Sig^*\to\Del^*$ with
@@ -276,7 +298,9 @@ noncyclic $2$-groups. To determine which groups occur, we study periodic inputs.
 
 A \emph{token necklace} is a cyclic token word, given by one period. For a
 primitive $\rho\in\Sig^+$ we follow the token sequence that the schedule produces
-in the interior of long runs $\rho^n$.
+in the interior of long runs $\rho^n$: the steady state $\gamma_i(\rho)$ below is the
+period of $\tk_{\le i}(\rho^n)$ away from both ends of the run, and one period of it
+spells $e_i(\rho)$ copies of a rotation of $\rho$.
 
 \begin{definition}\label{def:spectrum}
 Let $\rho$ be primitive. Put $\gamma_0(\rho)=[\rho_1,\dots,\rho_{|\rho|}]$, the
@@ -296,14 +320,11 @@ $\Spec(S)=\{(\rho,M_S(\rho)) : \rho \text{ a Lyndon word},\ M_S(\rho)>1\}$, and 
 words $\rho$ that occur in it are the \emph{spectrum patterns} of $S$.
 \end{definition}
 
-Intuitively, $\gamma_i(\rho)$ is the period of $\tk_{\le i}(\rho^n)$ away from both
-ends of the run, and one period of it spells $e_i(\rho)$ copies of a rotation of
-$\rho$. The construction uses only the necklace $\gamma_0(\rho)$, so $\gamma_i$, $e_i$
-and $M_S$ depend only on the necklace of $\rho$. Four facts are proved together with
-\cref{lem:stability} by induction on $i$ (Lemma~\sref{s:stability}): a cut exists;
-the result does not depend on it, since the scan restarts at every adjacency
-outside $P_i$; the result is a primitive token word; and one period of $\gamma_i$
-spells $(\rho')^{e_i}$ for a conjugate $\rho'$ of $\rho$. A live step for $\rho$
+The construction uses only the necklace $\gamma_0(\rho)$, so $\gamma_i$, $e_i$
+and $M_S$ depend only on the necklace of $\rho$. With \cref{lem:stability} we prove
+(Lemma~\sref{s:stability}) that a cut exists, that the result does not depend on it and
+is primitive, and that one period of $\gamma_i$ spells $(\rho')^{e_i}$ for a conjugate
+$\rho'$ of $\rho$. A live step for $\rho$
 needs a self-merge $(x,x)$ with $\spell(x)$ a power of a rotation of $\rho$, so
 $|\rho|$ is at most the largest token length. Without necklaces, $M_S(\rho)$ is two
 raised to the number of self-merges kept by \cref{lem:normal} whose operand spells a
@@ -383,8 +404,11 @@ $(\rho')^{e_i(\rho)}$ for a conjugate $\rho'$ of $\rho$; otherwise one period of
 $\gamma_i(\rho)$ spells a conjugate of $\rho$.
 \item[(S2)] There is a rotation $\gamma$ of $\gamma_i(\rho)$ such that for all
 $x,z\in\Sig^*$ and all $n$ beyond a bound independent of $x$ and $z$,
-$\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B$, where $A$ depends only on $x$, $m_n$ only on
-$x$ and $n$, with $m_{n+e_i(\rho)}=m_n+1$, and $B$ only on $x$, $z$ and $n\bmod e_i(\rho)$.
+\[
+\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B,
+\]
+where $A$ depends only on $x$, $m_n$ only on $x$ and $n$, with $m_{n+e_i(\rho)}=m_n+1$,
+and $B$ only on $x$, $z$ and $n\bmod e_i(\rho)$.
 For fixed $x,z$ we write $B_r$ for the right part when $n\equiv r\pmod{e_i(\rho)}$.
 \item[(U)] There is $D=D_i(\rho)$, independent of all contexts, such that for every
 $w\in\Sig^*$ and every occurrence of a factor $\rho^n$ in $w$, one can delete at most $D$
@@ -397,18 +421,15 @@ run $y^m$ of one token $y$ such that step $i+1$ is live for $\prim(\spell(y))$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}[Proof sketch]
-A pass never merges across an adjacency that is not one of its pairs, and its scan
-restarts there (Lemma~\sref{s:restart}). If some cyclic adjacency of $\gamma_{i-1}$ is
-not in $P_i$, cutting every copy there rewrites the word $A\gamma^mB$ of (S2) for $i-1$ copy by copy,
-as $A'\,\pass_i(\delta)^{m-3}B'$ for the rotation $\delta$ of $\gamma$ that starts after
-that adjacency, with $A'$ depending only on $A$ and $B'$ only on $B$. If
-$\gamma_{i-1}=[y]$ and $(y,y)\in P_i$, no other pair of $P_i$ involves $y$, so the
-maximal run of $y$ is paired from its first token: it is halved, and its parity moves
-into the right end. By \cref{lem:normal} only one pair of $P_{i+1}$ ever occurs, so a
-necklace all of whose adjacencies are pairs is a single token $y$ with
-$(y,y)\in P_{i+1}$; this gives the cut in \cref{def:spectrum} and, with
-Lemma~\sref{s:tile}, (S3). Induction on $i$ gives (S2) with bounds independent of the
-contexts, and (U) follows (Lemma~\sref{s:stability}).
+By induction on $i$. A pass never merges across an adjacency that is not one of its
+pairs, and its scan restarts there (Lemma~\sref{s:restart}). So if step $i$ is not live,
+cutting every copy of the period at such an adjacency rewrites the run copy by copy and
+the two ends separately. If it is live, the period is one token $y$ with
+$(y,y)\in P_i$, no other pair involves $y$, and the run of $y$ is halved from its first
+token, its parity moving into the right end. By \cref{lem:normal} only one pair of
+$P_{i+1}$ ever occurs, which gives the cut in \cref{def:spectrum} and, with
+Lemma~\sref{s:tile}, (S3). Both cases change the ends by a bounded amount, independent of
+the contexts, which gives (S2) and then (U) (Lemma~\sref{s:stability}).
 \end{proof}
 
 The last few tokens of a long run already show its phase.
@@ -470,14 +491,12 @@ words representing non-identity elements of a maximal subgroup $G$ have one
 primitive root $u$. A group element $\trf{u}^a$ equals its powers
 $\trf{u}^{a(1+t|G|)}$, so it lies in $C_u$, and $G=C_u$. Applied to the maximal
 subgroup containing $C_u$, this shows that $C_u$ is maximal; it also shows
-$C_u\ne C_v$ for $u\ne v$. Finally, for rotations $u=xy$ and $v=yx$ the identities
-$e$ of $C_u$ and $f$ of $C_v$ satisfy $e=\alpha\beta$ and $f=\beta\alpha$ with
-$\alpha=\trf{(xy)^Kx}$ and $\beta=\trf{y(xy)^{K-1}}$ for a large multiple $K$ of $M$;
-then $\zeta=e\alpha$ satisfies $e\mathrel{\mathcal R}\zeta\mathrel{\mathcal L}f$, so
-$C_u$ and $C_v$ lie in one $\mathcal D$-class. Conversely, if the identities of $C_u$
-and $C_v$ are $\mathcal D$-related, Green's lemma gives words $a,b$ such that
-$\trf{b\,u^{K+1}a}$ is a non-identity element of $C_v$; by \cref{lem:roots} this word is
-a power of $v$, and Fine--Wilf makes $v$ a rotation of $u$
+$C_u\ne C_v$ for $u\ne v$. Finally, for rotations $u=xy$ and $v=yx$ the identities of
+$C_u$ and $C_v$ are the products $\alpha\beta$ and $\beta\alpha$ of
+$\alpha=\trf{(xy)^Kx}$ and $\beta=\trf{y(xy)^{K-1}}$, $K$ a large multiple of $M$, and
+are therefore $\mathcal D$-related. Conversely, Green's lemma carries a non-identity
+element of $C_u$ into $C_v$ as $\trf{b\,u^{K+1}a}$ for some words $a,b$; by
+\cref{lem:roots} this word is a power of $v$, so $v$ is a rotation of $u$
 (Appendix~\sref{s:counters}).
 
 For (c), if $\Spec(S)=\emptyset$ then by (a) every word acts aperiodically, so
@@ -544,44 +563,36 @@ the predicates $R_{\rho',d,c}$ with $\rho'$ a rotation of a spectrum pattern $\r
 and $d\mid M_S(\rho)$.
 
 \begin{theorem}[Logical characterisation]\label{thm:logic}
-For every merge schedule $S$: \quad
-$\SF^{\tk_S}=\FO[{<}]^{\tk_S}=\FO[{<},\RunPos_S]$.
+For every merge schedule $S$,
+\[
+\SF^{\tk_S}=\FO[{<}]^{\tk_S}=\FO[{<},\RunPos_S].
+\]
 \end{theorem}
 \begin{proof}[Proof sketch]
-The first equality is $\SF=\FO[{<}]$. Let $\mathrm{Start}^{(i)}_t(p)$ say that a token
-$t$ of $\tk_{\le i}(w)$ starts at character position $p$. A token-level $\FO[{<}]$
-sentence becomes a character-level sentence over the predicates
-$\mathrm{Start}^{(k)}_t$ by relativising quantifiers to token starts. Conversely,
-writing each character position as a token start plus an offset below $\ell$
-translates character-level sentences over these predicates back to tokens. It
-remains to define each $\mathrm{Start}^{(i)}_t$ in $\FO[{<},\RunPos_S]$, and each
-predicate of $\RunPos_S$ from the $\mathrm{Start}^{(k)}_t$.
+The first equality is $\SF=\FO[{<}]$. Token-level sentences translate into
+character-level sentences over the predicates ``a token $t$ starts at position $p$''
+and back, since a token spans at most $\ell$ characters. It remains to define these
+predicates in $\FO[{<},\RunPos_S]$, and each predicate of $\RunPos_S$ from them.
 
-For the first, induct on $i$. By (S3) of \cref{lem:stability}, an overlap chain of
-step $i$ is either a single pair, which is merged and is found within a bounded
-window, or a run of one token $x$ for which step $i$ is live. Such a run is paired
-from its first token. For the start $p$ of an $x$-token in the run, the start $r(p)$
-of the run's first token is $\FO$-definable from $\mathrm{Start}^{(i-1)}$.
-Write $\spell(x)=\sigma^e$ with $\sigma=\prim(\spell(x))$. The $x$-token at $p$ is
-merged with its successor iff that successor is $x$ and the number $(p-r(p))/|\sigma|$
-of copies of $\sigma$ between $r(p)$ and $p$ is $\equiv0\pmod{2e}$. As $r(p)$ and $p$ lie in one
-chain of back-to-back copies of $\sigma$, this holds iff $R_{\sigma,2e,c}(p)$ and
-$R_{\sigma,2e,c}(r(p))$ hold for the same $c$; these predicates lie in $\RunPos_S$
-because $2e=e_i(\sigma)$ divides $M_S(\sigma)$. The comparison with $r(p)$ is needed: for
-$S=(\tok b,\tok a),(\tok a,\tok a)$ the last $a$ is preceded by four copies of $a$
-in both $a^5$ and $ba^5$, yet $\tk_S(a^5)=\tok{aa}\,\tok{aa}\,\tok a$ leaves it unpaired
-and $\tk_S(ba^5)=\tok{ba}\,\tok{aa}\,\tok{aa}$ pairs it.
+For the first, follow the passes. By (S3) of \cref{lem:stability}, pass $i$ merges
+isolated pairs, which a formula finds within a bounded window, and the copies of one
+token $x$ in a run, paired from the first copy, when step $i$ is live for
+$\sigma=\prim(\spell(x))$. With $\spell(x)=\sigma^e$, a copy is merged with its
+successor iff the number of copies of $\sigma$ from the start of the run to it is
+$\equiv0\pmod{2e}$, that is, iff the run-position counts of $\sigma$ at the two places
+agree modulo $2e$. These predicates lie in $\RunPos_S$ because $2e=e_i(\sigma)$ divides
+$M_S(\sigma)$. The start of the run matters: for $S=(\tok b,\tok a),(\tok a,\tok a)$ the
+last $a$ is preceded by four copies of $a$ in both $a^5$ and $ba^5$, yet
+$\tk_S(a^5)=\tok{aa}\,\tok{aa}\,\tok a$ leaves it unpaired and
+$\tk_S(ba^5)=\tok{ba}\,\tok{aa}\,\tok{aa}$ pairs it.
 
-For the second, let $(\rho,M)\in\Spec(S)$, let $v$ be a rotation of $\rho$, and let
-$p_0$ be the start of the maximal chain of back-to-back copies of $v$ through an
-occurrence at $p$. By (U), away from both ends of the chain the tokens of
-$\tk_S(w)$ are copies of one token $X$ of length $M|v|$, so their starts form an arithmetic
-progression with difference $M|v|$. With $b$ the first of these starts and $b'$
-the last one at or before $p$, we have $p-p_0\equiv(b-p_0)+(p-b')\pmod{M|v|}$. Both
-summands are bounded, so they are definable by finite case distinctions over the
-$\mathrm{Start}$ predicates; if $p<b$, or if the chain is short, then $p-p_0$ itself
-is bounded. Since $R_{v,d,c}(p)$ says $p-p_0\equiv c|v|\pmod{d|v|}$ with $d\mid M$, it
-is definable.
+For the second, let $v$ be a rotation of a spectrum pattern with modulus $M$. By (U),
+away from both ends of a run of back-to-back copies of $v$ the tokens are copies of
+one token of length $M|v|$. So the distance of a position from the start of the run,
+modulo $M|v|$, is the sum of two bounded distances, from the start of the run to the
+first such token and from the last such token before the position to the position,
+and bounded distances are fixed by finite case distinctions over token starts
+(Appendix~\sref{s:logic}).
 \end{proof}
 
 \begin{corollary}[Comparing two schedules]\label{cor:comparison}
@@ -778,21 +789,17 @@ the identity reduces star-freeness to the second problem: a star-free $L$ stays
 star-free, and otherwise some $u\in\Sig^+$ has a non-aperiodic image, and so do
 the infinitely many primitive words $u\#^k$, $k\ge1$.
 
-For the upper bounds, work in the minimal automaton, where the image of a word is
-its transformation and its period is the least common multiple of the cycle
-lengths. By \cref{thm:needs}, $L\notin\SF^{\tk_S}$ iff the period of some
-pattern $\rho$ of $\Spec(S)$ does not divide $M_S(\rho)$, which is checked
-directly, or the transformation of some word that is not a power of a rotation of
-a spectrum pattern has a cycle of length at least two. By \cref{cor:needs} and its
-proof, $L$ lies in no shadow iff the transformation of some word has a cycle whose
-length is not a power of two, or two words with distinct primitive roots have the
-same non-aperiodic transformation. To avoid computing primitive roots, we test the
-second condition through prefix-incomparability: two powers of one word are
-comparable in the prefix order, while high powers of two distinct primitive words
-are not (Fine--Wilf). A nondeterministic search guesses each witness letter by
-letter, storing only transformations and, for the first problem, the reached states
-of a small automaton for the powers of rotations of spectrum patterns. So both
-complements are in NPSPACE, which is PSPACE~\cite{savitch1970}.
+For the upper bounds, a word acts on the minimal automaton by a transformation whose
+period is the least common multiple of its cycle lengths. By \cref{thm:needs},
+$L\notin\SF^{\tk_S}$ iff the period of some spectrum pattern does not divide its
+modulus, which is checked directly, or some word that is not a power of a rotation of
+a spectrum pattern acts with a cycle of length at least two. By \cref{cor:needs}, $L$
+lies in no shadow iff some word acts with a cycle whose length is not a power of two,
+or two words that are incomparable in the prefix order act by the same non-aperiodic
+transformation (powers of one word are always comparable). A nondeterministic search
+guesses such words letter by letter, storing only transformations and the states of a
+small automaton for the powers of rotations of spectrum patterns. So both complements
+are in NPSPACE, which is PSPACE~\cite{savitch1970}.
 \end{proof}
 
 Decidability alone does not need the structure of BPE. A tokenizer is injective,
@@ -866,12 +873,10 @@ words is the identity iff it fixes every state, that is, iff $x^{5+i}\,w\,x^{5-i
 ends at a code boundary for $i=0,\dots,4$; see also~\cite{barrington1992regular}.
 \end{proof}
 
-\subparagraph*{Tracing a prescribed permutation action.}
-For the machine check in \cref{sec:exhaustive}, Appendix~\sref{s:greedy} encodes a
-faithful transitive permutation action in the greedy buffer: each block of letters moves
-the buffer as its generator prescribes, and a star-free test on the last two tokens
-selects one state. For $A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$ this takes $7$
-letters and $17$ tokens, again with an $\mathrm{NC}^1$-complete preimage.
+Appendix~\sref{s:greedy} also encodes any faithful transitive permutation action
+directly in the greedy buffer, with a test on the last two tokens; for
+$A_5=\langle(1\,2\,3),(1\,2\,3\,4\,5)\rangle$ this takes $7$ letters and $17$ tokens and
+again gives an $\mathrm{NC}^1$-complete preimage (checked in \cref{sec:exhaustive}).
 
 By \cref{thm:2adic}, $\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]\subseteq\mathrm{AC}^0[2]$ for
 every ordered merge schedule, and $\mathrm{NC}^1$-complete languages are not in

@@ -3,6 +3,8 @@
 \usepackage{amsmath,amssymb,booktabs,enumitem}
 \usepackage[hidelinks]{hyperref}
 \setlist{itemsep=2pt,topsep=3pt}
+% FandolSong lacks a few rare characters (e.g. in author names); fall back to Noto Serif CJK
+\IfFontExistsTF{Noto Serif CJK SC}{\newCJKfontfamily\zhfallback{Noto Serif CJK SC}}{\let\zhfallback\relax}
 \input{../paper/generated/numbers.tex}
 \title{分词器在数什么：字节对编码的谱\\[3pt]\large 复现与投稿手册}
 \author{}
@@ -151,7 +153,7 @@ PYTHON
 详细证明可置于清楚标识的附录，程序委员会自行决定是否阅读。正文开头需向
 非本方向读者说明问题、结果、意义、与已有研究的关系及方法。
 本届采用单盲评审，投稿署名。作者依次为 Zihan Shen（Independent Researcher，东京）、
-柴健喆 Jianzhe Chai（署名单位 RIKEN，\texttt{jianzhe.chai@riken.jp}）和
+柴健{\zhfallback 喆} Jianzhe Chai（署名单位 RIKEN，\texttt{jianzhe.chai@riken.jp}）和
 通讯作者谢宇昕 Yuxin Xie（北京大学硕士生，\texttt{yuxinxie@stu.pku.edu.cn}）。
 论文须在截稿前通过 HotCRP 提交，链接由会方公布；细节以会方的完整作者须知为准。
 \href{https://lics.siglog.org/lics27/cfp.php}{LICS 2027 官方征稿启事}。
@@ -175,16 +177,15 @@ PYTHON
 \paragraph{注册标题。} What Tokenizers Count: The Spectrum of Byte-Pair Encoding
 
 \paragraph{注册用短摘要。}
-Byte-pair encoding can expose the parity of a run to a star-free recogniser.
-We characterise the character languages visible after an ordered merge schedule
-by a finite spectrum of primitive rotation classes and dyadic moduli. The spectrum
-determines the cyclic counters of the minimal transducer and the first-order
-predicates available at positions within runs. Pointwise divisibility decides
-inclusion between language classes, and every spectrum is realised with the
-fewest self-merges. Conversely, a regular language is visible exactly when its
-syntactic periods divide the moduli, which gives each such language a least
-spectrum. For greedy longest match, an eight-token binary vocabulary already
-yields an $\mathrm{NC}^1$-complete last-token test.
+Byte-pair encoding can let a star-free recogniser read the parity of a run.
+For BPE by an ordered merge schedule, a finite spectrum of primitive patterns with
+power-of-two moduli determines the cyclic counters of the minimal transducer and the
+first-order definable character languages. Inclusion between these classes is
+pointwise divisibility of spectra, and every spectrum is realised with the fewest
+self-merges. A regular language is definable through a given schedule iff its
+syntactic periods divide the moduli, which gives each such language a least spectrum
+and is PSPACE-complete to decide. Greedy longest match with eight tokens over two
+letters already yields an $\mathrm{NC}^1$-complete last-token test.
 
 \paragraph{提交与公开版本。} 正式上传前核对标题、作者顺序、单位、联系方式、
 图表引用、参考文献页及附录起始位置，并逐项核对官方作者须知。
@@ -227,13 +228,13 @@ print(needed_spectrum(runs))      # {'a': 4}
 在本文规定的有理数代价和选优规则下，附录构造的函数转导机可用经典的
 孪生性质检验判定是否存在次序列实现。
 
-\paragraph{尚未解决的问题。} 有序调度一侧已经闭合：给定调度可以算谱，给定语言
+\paragraph{尚未解决的问题。} 有序调度一侧的主要问题已经解决：给定调度可以算谱，给定语言
 可以算它需要的谱，比较与实现都有定理。剩下的问题在别处。第一，给定贪心词表时
 哪些语言可见，可以化为星自由可分性来判定，但还没有谱这样的闭式刻画。第二，
 判定已经定性：对给定调度或任一调度判定语言是否可见，都是 PSPACE 完全的，与星自由性
 同难；但输出整个所需的谱，现有算法的代价对句法幺半群的大小是多项式的，而句法幺半群
 可能比自动机大指数倍，谱中的项链最长能到多少还没有精确的界。第三，违反次序前提的合并表（如 Llama-2、
-Mistral 的表）只要一条前移规则就能模拟前缀码，介于两者之间的情形还没有分类；一般的
+Mistral 的表）只要一处前向引用（把一条产生操作数的规则移到表尾）就能模拟前缀码，介于两者之间的情形还没有分类；一般的
 带前向引用的优先表是否总能由有限状态机计算，也还没有一般的结论。第四，预切分、附加
 token 匹配与 BPE 串联后的整条流水线，目前只在实验上逐段预测，还没有定理刻画它的星自由
 逆像类。第五，两个判定问题的难度来自空调度与星自由性；固定字母表或固定一个非空调度时

@@ -26,17 +26,20 @@ with the isolated-pair computation in Algorithm~\mref{alg:spectrum}.
 search over transformations. For an idempotent $e$ we collect the maps with its image and kernel.
 Their restrictions to $\operatorname{im}(e)$ form a faithful permutation group:
 each map is determined on the kernel classes by these values. We record its order
-and test for an element of full order. The non-abelian group of order six is
+and test for an element of full order. The nonabelian group of order six is
 $S_3$. To certify $S_4$ at order 24 we construct the conjugation action on the
 four subgroups of order three and require 24 distinct induced permutations.
-For the constructed $A_5$ example we separately close the two specified even
-generator permutations on the five buffer states and obtain order 60.
+For the constructed $A_5$ example we run the greedy matcher from each of the five
+buffer states through each of the two blocks, read off the two induced permutations
+and close them under composition; the group has order 60.
 
-\paragraph*{Counts.} Exhaustive enumeration over $\{a,b\}$, one to five merges, each
-merge creating a new token: \EoneLists{} schedules; all \EoneOK{} pass the four
-checks; \EoneAperiodic{} are counter-free. Group types that occur: \EoneGroupTypes.
-Random schedules: \EoneBLists{} (\EoneBTokenRank{} token-rank), all pass, including the multiplicity check. Period
-locality: all \EoneCCases{} cases agree, including \EoneCNontrivial{} with
+\paragraph*{Counts.} Exhaustive enumeration over $\{a,b\}$, one to five steps, fresh
+targets: \EoneLists{} schedules. All \EoneOK{} pass the four checks: every nontrivial
+maximal subgroup is a cyclic $2$-group; the monoid is aperiodic iff the spectrum is
+empty; the largest group order is the largest modulus; and the orders occur with the
+multiplicities of Theorem~\mref{thm:structure}(b). \EoneAperiodic{} are counter-free. Group types that occur: \EoneGroupTypes.
+Random schedules: \EoneBLists{} (\EoneBTokenRank{} token-rank), all pass the same
+four checks. Periods on runs: all \EoneCCases{} cases agree, including \EoneCNontrivial{} with
 period greater than one and \EoneCLong{} with a root longer than every token.
 In the exhaustive greedy search, \GreedyExhaustiveTwo{} of the
 \EoneDExhaustiveVocab{} vocabularies contain a $\mathbb Z_2$ counter and
@@ -98,18 +101,18 @@ XLM-R & \texttt{FacebookAI/xlm-roberta-base}\\
 \end{tabular}
 \end{center}
 For BERT we raise the maximum word length from 100 to $10^7$ characters,
-allowing the full probe words to reach the greedy segmentation stage.
+allowing the full test words to reach the greedy segmentation stage.
 
 \paragraph*{Measurement.} For each pattern $\rho$ we encode $\texttt{x}\rho^n\texttt{x}$
 for $1300\le n<2000$ (no special tokens); for BERT, whose WordPiece implementation is
 quadratic in the word length, we use $200\le n<500$, still more than ten times its
-longest token (18 characters). The \emph{core signature} of a token sequence
+longest token (18 characters). The \emph{signature} of a token sequence
 replaces its longest periodic stretch (period at most 16 tokens, at least three
 repetitions; ties go to the shorter period) by one period and keeps prefix and suffix.
 The stretch can end partway through a repetition. Ties at the same period
 go to the leftmost stretch. If no stretch qualifies, the signature retains the
 whole sequence. E1 uses the same rule with a cap of 24 tokens on the period.
-The measured modulus is the least positive $p$ below half the window width
+The measured period is the least positive $p$ below half the window width
 ($350$ or $150$ in E2) such that the signatures coincide at every pair of
 lengths $n,n+p$ in the window.
 
@@ -170,8 +173,8 @@ read the state at the last position, standardise, and fit a one-vs-rest ridge
 classifier with penalty selected by leave-one-out cross-validation on the training
 set. Training inputs are those with $n<332$, test inputs those with $n\ge 332$
 (extrapolation). A second probe reads only the identities of the last eight tokens
-(one-hot) and serves as a tokenizer-only reference. The modulus $M$ used in the
-prediction $\gcd(m,M)/m$ is measured for the probe template itself
+(one-hot) and serves as the token-only control. The period $M$ used in the
+reference $\gcd(m,M)/m$ is measured for the probe template itself
 (\texttt{"The bell rang. x"}$\,\rho^n$, $1300\le n<1900$).
 
 \paragraph*{Length split.} All prefixes for a given length belong to one split.
@@ -223,7 +226,7 @@ The deviation \TrainMAE{} in the main text weights the 60 run-head scores and th
 nine parity scores equally.
 
 \FloatBarrier
-\section{Full table of production moduli}
+\section{Full table of measured periods}
 
 \begingroup
 \scriptsize

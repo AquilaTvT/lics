@@ -4,10 +4,11 @@
 % for ticks, entries and notes, and the sans-serif bold of the LIPIcs headings for
 % panel titles.
 %
-% Colour has one meaning throughout. Navy marks what an ordered merge schedule
-% counts (powers of two); amber marks counting that comes from elsewhere (greedy
-% matching, pre-tokenizers, WordPiece, Unigram). Everything else is ink and grey.
-% The navy ramp for periods 2,...,256 has equal steps in CIELAB lightness.
+% Two accent colours; everything else is ink and grey. Figure 1 colours by source:
+% navy for what an ordered merge schedule counts, amber for segmenters beyond it
+% (greedy matching, priority lists with forward references). Figure 2 colours by
+% value: a navy ramp for the powers of two 2,...,256, with equal steps in CIELAB
+% lightness, and amber for every other period.
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.18}

@@ -23,7 +23,7 @@
 \node[note, anchor=west] at (axis cs:0.45,0.27) {GPT-2, $M=1$};
 \draw[lead] (axis cs:1.0020,0.9443) -- (axis cs:0.93,0.83);
 \node[note, anchor=north east, text=tcAmberDeep] at (axis cs:0.97,0.83) {Pythia, $M=24$};
-\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean deviation \ProbeMAE};
+\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean abs.\ deviation \ProbeMAE};
 \nextgroupplot
 \addplot[tcRule, densely dashed, line width=0.55pt, forget plot] coordinates {(0,0) (1,1)};
 \addplot[only marks, mark=*, mark size=1.75pt, mark options={fill=white, draw=tcMute, line width=0.55pt}]
@@ -37,7 +37,7 @@
 \addlegendentry{greedy}
 \draw[lead] (axis cs:0.985,0.8073) -- (axis cs:0.80,0.33);
 \node[note, anchor=north, align=center, text height=, text depth=] at (axis cs:0.80,0.34) {greedy $\{\tok{a},\tok{aaa}\}$,\\[-1pt]$n\bmod 3$};
-\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean deviation \TrainMAE};
+\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean abs.\ deviation \TrainMAE};
 \end{groupplot}
 \node[anchor=base west, inner sep=0pt] at ([shift={(-0.95cm,0.36cm)}]group c1r1.north west) {\paneltitle{a}{Linear probes of two pretrained models}};
 \node[anchor=base west, inner sep=0pt] at ([shift={(-0.25cm,0.36cm)}]group c2r1.north west) {\paneltitle{b}{Networks trained from scratch}};

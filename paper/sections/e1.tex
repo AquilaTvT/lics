@@ -1,25 +1,29 @@
-We enumerated every pair-rank schedule over $\{a,b\}$ with one to five merges in
-which each merge creates a new token, \EoneLists{} schedules in total. For each we
+We enumerated every pair-rank schedule over $\{a,b\}$ with fresh targets and one to
+five steps, \EoneLists{} schedules in total. For each we
 built the minimal subsequential transducer (onward normalisation and partition
 refinement), generated its transition monoid and listed its maximal subgroups. In all
 \EoneOK{} cases every nontrivial maximal subgroup is cyclic, and the multiset of their
 orders contains exactly $|\rho|$ copies of $M_S(\rho)$ for each entry of the spectrum
 computed as in \cref{def:spectrum}; in particular the monoid is aperiodic exactly when
-that spectrum is empty (\EoneAperiodic{} schedules). The same checks hold for \EoneBLists{} random schedules over
-two and three letters with up to ten steps, \EoneBTokenRank{} of them token-rank. For
-period locality we drew \EoneCCases{} schedules and contexts $x,z$, sampling $\sigma$ either randomly or from a power
-of a rotated live pattern when one was available. We measured the period in $n$ of
-the token signature of $x\sigma^nz$ on $48\le n<208$: the tokens on either side of
-the longest periodic stretch and one copy of its period (as in
-\cref{sec:production}). It equals the
-prediction $M_S(\rho)/\gcd(M_S(\rho),k)$, for $\sigma$ conjugate to $\rho^k$, in all
-\EoneCAgree{} cases; in the \EoneCLong{} cases where the primitive root of $\sigma$ is
-longer than every token, the period is $1$, as \cref{thm:structure}(a) predicts.
+that spectrum is empty (\EoneAperiodic{} schedules). The same checks pass for
+\EoneBLists{} random schedules over two and three letters with up to ten steps,
+\EoneBTokenRank{} of them token-rank. To check that periods on runs do not depend on
+the context (\cref{lem:stability}), we drew \EoneCCases{} schedules and contexts
+$x,z$, sampling $\sigma$ either randomly or from a power of a rotated spectrum pattern
+when one was available. For $\sigma$ conjugate to $\rho^k$, the right end of
+$\tk_S(x\sigma^nz)$ depends only on $n$ modulo $M_S(\rho)/\gcd(M_S(\rho),k)$ and
+determines this residue ((S2) and \cref{lem:phase}). The \emph{signature} of a token
+sequence keeps the tokens on either side of its longest periodic stretch and one copy
+of its period. The period in $n$ of the signature of $\tk_S(x\sigma^nz)$, measured on
+$48\le n<208$, equals this prediction in all \EoneCAgree{} cases; in the \EoneCLong{}
+cases where the primitive root of $\sigma$ is longer than every token, the period is
+$1$, as \cref{thm:structure}(a) predicts.
 
 For \cref{thm:needs} we drew \EoneELanguages{} languages $\tk_T^{-1}(K)$, with
 $T$ a random binary pair-rank schedule with fresh targets and $K$ a test on the
 first or last token, on an adjacent pair or on a repeated token, possibly combined
-with a second test, and \EoneEAutomata{} random automata with two to five states.
+with a second test. We also drew \EoneEAutomata{} random automata with two to five
+states.
 We paired them with $T$, with the realisation of $m_L$, with that realisation after
 halving each nontrivial modulus in turn or adding one doubling, and with random
 schedules. Condition~(ii) was
@@ -31,10 +35,10 @@ For all \EoneESchedules{} schedules involved, the image of $\tk_S$ is the
 bigram-local language of \cref{lem:canonical}.
 
 For greedy longest match, every vocabulary over $\{a,b\}$ with both letters and a subset of the tokens of lengths 2
-and 3 (\EoneDExhaustiveVocab{} vocabularies) has only the counters
+and 3 (\EoneDExhaustiveVocab{} vocabularies) has no counters other than copies of
 \EoneDExhaustiveGroups. Among \EoneDRandomVocab{} random vocabularies over two or
 three letters with up to fourteen additional tokens of length at most six, the counters found
-include the non-abelian groups \EoneDRandomNonabelian. The permutation-tracing
+include the nonabelian groups \EoneDRandomNonabelian. The permutation-tracing
 vocabulary of \cref{sec:greedy} for $A_5$ ($\AfiveLetters$ letters,
 $\AfiveTokens$ tokens) acts on its five buffer states as a group of order
 $\AfiveOrder$, as computed from the transducer.

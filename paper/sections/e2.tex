@@ -1,20 +1,22 @@
 We took the four OpenAI vocabularies distributed with \texttt{tiktoken}~\cite{tiktoken}
-and eleven tokenizers of open models from the Hugging Face hub: GPT-2, Pythia
-(GPT-NeoX)~\cite{biderman2023pythia}, Phi-2, Qwen2.5, OLMo-2, SmolLM2, Mistral and
-Llama-2 (all BPE), BERT~\cite{devlin2019bert} (WordPiece), and
-T5~\cite{raffel2020t5} and XLM-R~\cite{conneau2020xlmr}
-(both Unigram in the released tokenizers). This selection covers token-rank and pair-rank BPE, two converted merge lists,
-greedy continuation pieces and scored segmentation. It includes encodings with
-different whitespace and digit rules. We use all 94 non-space printable ASCII
-characters, three whitespace characters and ten short strings including
-\tok{ha}, \tok{01} and \tok{..}. The strings exercise rotations and powers
-beyond single-character runs.
+and eleven tokenizers of open models from the Hugging Face hub:
+GPT-2~\cite{radford2019gpt2}, Pythia~\cite{biderman2023pythia}, Phi-2~\cite{javaheripi2023phi2},
+Qwen2.5~\cite{qwen2024qwen25}, OLMo-2~\cite{olmo2024olmo2}, SmolLM2~\cite{benallal2025smollm2},
+Mistral~\cite{jiang2023mistral} and Llama-2~\cite{touvron2023llama2} (all BPE),
+BERT~\cite{devlin2019bert} (WordPiece), and T5~\cite{raffel2020t5} and
+XLM-R~\cite{conneau2020xlmr} (both Unigram). The selection
+covers token-rank and pair-rank BPE (two of the merge lists are converted from
+SentencePiece), WordPiece and Unigram, with different whitespace and digit rules. As
+patterns $\rho$ we use the 94 printable non-space ASCII characters, three whitespace
+characters and ten short strings such as \tok{..}, \tok{ha} and \tok{01}, which test
+rotations and powers beyond single-character runs.
 
 \begin{table}[t]
 \centering
-\caption{Signature periods $p$ on the 107 patterns of each tokenizer: the number of
-patterns with $p>1$, the largest $p$, and the periods that are not powers of two, with the
-source the predictor assigns to them. Prediction and measurement agree on every pattern.}
+\caption{Measured periods $p$ of $\tok{x}\rho^n\tok{x}$ over the 107 patterns $\rho$, per
+tokenizer: the number of patterns with $p>1$, the largest $p$, and the periods that are not
+powers of two, with the source the predictor assigns to them. Prediction and measurement
+agree on every pattern.}
 \label{tab:production}
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{0.95}
@@ -25,66 +27,63 @@ source the predictor assigns to them. Prediction and measurement agree on every 
 \centering
 \input{generated/fig_production}
 \caption{Measured periods on 13 of the 107 patterns (\textvisiblespace{} and
-\texttt{\textbackslash n} are space and newline). Navy tiles: powers of two, darker for
-longer periods; in the BPE rows they are spectrum predictions, except the out-of-order runs
-of Mistral and Llama-2. Grey numerals: period~1. Amber tiles: other periods, from
+\texttt{\textbackslash n} are space and newline). Colour encodes the value of the period,
+not its source. Navy tiles: powers of two, darker for longer periods; in the BPE rows they
+are spectrum predictions, except for patterns whose power-building merges are out of order
+in Mistral and Llama-2. Grey numerals: period~1. Amber tiles: other periods, from
 preprocessing (three-digit chunks in cl100k, o200k and OLMo-2; added space tokens in Pythia
 and Phi-2) or from WordPiece and Unigram segmentation. Every entry agrees with its
 prediction.}
 \label{fig:production}
 \end{figure}
 
-\subparagraph*{Measured modulus.} We encode $\tok{x}\rho^n\tok{x}$ for
+\subparagraph*{Measured period.} We encode $\tok{x}\rho^n\tok{x}$ for
 $1300\le n<2000$. For BERT we lift the 100-character word limit and use
-$200\le n<500$ to measure the underlying WordPiece algorithm. Each signature
-retains the tokens on either side of the longest periodic stretch and one copy
-of its period. The measured modulus is the least positive shift below half
-the window width for which the signatures agree at every overlapping length.
+$200\le n<500$ to measure the underlying WordPiece algorithm. The measured period is
+the least positive shift below half the window width for which the signatures
+(\cref{sec:exhaustive}) agree at every overlapping length.
 
-\subparagraph*{Prediction.} A normaliser, pre-tokenizer or added-token matcher is
-a further transducer in front of the merge stage, and we predict its effect
-separately. On a run of 600 copies we apply the
-normaliser and pre-tokenizer to locate the interior chunk boundaries. A cut into
+\subparagraph*{Prediction.} Normalisers, pre-tokenizers and added-token matchers are
+further transducers in front of the merges. We apply the normaliser and pre-tokenizer
+to a run of 600 copies to locate the interior chunk boundaries. A cut into
 chunks of bounded length contributes the period of the cut, counted in copies of the
-pattern, as with the three-digit rule. For an unbroken run inside a BPE chunk, write the mapped
-pattern as $\sigma^k$ with $\sigma$ primitive. The
+pattern, as with the three-digit rule. For an unbroken run inside a BPE chunk, write the
+mapped pattern as $\sigma^k$ with $\sigma$ primitive. The
 prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by tracking the
-necklace of $\sigma$ through the merge passes. Other branches use the
-period of greedy matching over added tokens or WordPiece continuation pieces,
-or, for Unigram, the span of a minimum-cost-per-character cycle; this last rule
-ignores where ties place the remaining tokens (Proposition~\sref{s:unigram}).
+necklace of $\sigma$ through the passes. For added tokens and WordPiece we predict the
+period of greedy matching over the added tokens or the continuation pieces; for Unigram,
+the length, in copies of the pattern, of a cycle of least cost per character. This last
+rule ignores where ties place the remaining tokens (Proposition~\sref{s:unigram}).
 
-\subparagraph*{Order of the merges.} The creation-order check found no forward
-reference in \MonoListsClean{} of the \MonoListsAll{} Hugging Face lists.
-Mistral and Llama-2 contained \NonMonoMistral{} and \NonMonoLlama{} offending
-merges respectively. In Llama-2 the merge of two single spaces comes after every rule that extends a
-block of spaces, so the priority queue grows the leftmost block to sixteen spaces
-before starting the next, and the measured period was 16 where the spectrum
-predicted 2. For the \ProdNonMonoRows{} patterns whose power-building merges are
-out of order (ten in each list) we therefore predict with greedy matching over the
-power tokens. For the other 97 patterns of these two lists the spectrum predictor
-applies outside the hypotheses of our theorems, so its agreement there is
-empirical.
+\subparagraph*{Order of the merges.} In \MonoListsClean{} of the \MonoListsAll{}
+Hugging Face lists no merge uses a token created only by a later merge. Mistral and
+Llama-2 contain \NonMonoMistral{} and \NonMonoLlama{} such merges. In Llama-2 the merge
+of two single spaces comes after every rule that extends a block of spaces, so the
+priority queue grows the leftmost block to sixteen spaces before starting the next, and
+the measured period was 16 where the spectrum predicted 2. For the \ProdNonMonoRows{}
+tokenizer--pattern pairs (ten per list) whose power-building merges are out of order we
+therefore predict with greedy matching over the power tokens. For the other 97 patterns
+of these two lists we still use the spectrum predictor, now outside the hypotheses of our
+theorems, so its agreement there is empirical.
 
-\subparagraph*{Results.} The final predictions agree with the measured moduli
-on \ProdAgree{} of \ProdPairs{} tokenizer--pattern pairs
-(\cref{tab:production,fig:production}). Of the \ProdBPEPairs{} spectrum
-predictions, \ProdBPECounters{} are periods greater than one, all of them powers of
-two and all measured as predicted; \ProdBPECountersConverted{} of these lie in the
-two converted lists. The largest was \ProdMaxBPE{}, for Pythia's hyphens. The remaining \ProdOtherPairs{} predictions comprised \ProdUnigramPairs{}
-Unigram cycles, \ProdChunkPairs{} chunk-boundary periods, \ProdWordpiecePairs{}
-WordPiece runs, \ProdNonMonoRows{} cases with out-of-order merges,
-\ProdRemovedPairs{} removed runs and \ProdAddedPairs{} added-token cases.
-Digit chunking produced modulus three for cl100k, o200k and OLMo-2. The
-whitespace added tokens of Pythia and Phi-2 gave moduli 9, 24 and 31.
-These sources matter even when the deployed system is described as using BPE.
+\subparagraph*{Results.} The final predictions agree with the measured periods on all
+\ProdPairs{} tokenizer--pattern pairs (\cref{tab:production,fig:production}). Of the
+\ProdBPEPairs{} spectrum predictions, \ProdBPECounters{} predict a period greater than
+one, and each was measured exactly; \ProdBPECountersConverted{} of these lie in the two
+converted lists. The largest was \ProdMaxBPE{}, for Pythia's hyphens. The remaining
+\ProdOtherPairs{} predictions comprised \ProdUnigramPairs{} Unigram cycles,
+\ProdChunkPairs{} chunk-boundary periods, \ProdWordpiecePairs{} WordPiece runs,
+\ProdNonMonoRows{} cases with out-of-order merges, \ProdRemovedPairs{} removed runs and
+\ProdAddedPairs{} added-token cases. Digit chunking produced period three for cl100k,
+o200k and OLMo-2. The added whitespace tokens give period 24 for Pythia and periods 9
+and 31 for Phi-2.
 
 \subparagraph*{Complete spectra.} \Cref{alg:spectrum} also gives the complete
-spectrum of each of the \SpecOrdered{} BPE tables without forward references,
-pinned by file digest in the archive. They have between \SpecEntriesMin{}
+spectrum of each of the \SpecOrdered{} BPE tables without forward references
+(pinned by file digest). They have between \SpecEntriesMin{}
 (\SpecEntriesMinName) and \SpecEntriesMax{} (\SpecEntriesMaxName) spectrum
-entries and between \SpecSelfMin{} and \SpecSelfMax{} live self-merges; cl100k
+entries and between \SpecSelfMin{} and \SpecSelfMax{} kept self-merges; cl100k
 has \SpecGptFourEntries{} entries. Every modulus is at most \SpecModSecond{}
-except in \SpecModTopName's table, which assigns modulus \SpecModTop{} to the
-space symbol. Its added tokens match runs of up to 24 spaces before BPE sees
-them, so the measured period of space runs is 24 (\cref{tab:production}).
+except in \SpecModTopName's table, which assigns \ProdMaxBPE{} to the hyphen and
+\SpecModTop{} to the space symbol. Its added tokens match runs of up to 24 spaces
+before BPE sees them, so the measured period of space runs is 24 (\cref{tab:production}).

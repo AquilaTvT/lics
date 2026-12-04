@@ -1,7 +1,7 @@
 % Full proofs; included by supplement.tex
 \section{Proofs for Section~\mref{sec:framework}}
 
-\begin{lemma}[group facts]\label{s:groupfacts}
+\begin{lemma}[Group facts]\label{s:groupfacts}
 Let $N,T$ be finite transformation monoids.
 (i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
 (ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of $N\wr T$.
@@ -15,7 +15,8 @@ morphism whose image is a subgroup $G'$ of $T$. Its kernel $K$ consists of eleme
 $(f,e)$ with $e$ the identity of $G'$, an idempotent of $T$, and multiplies as
 $(f,e)(g,e)=(f\cdot{}^{e}g,e)$; restriction to the image $Qe$ therefore gives a homomorphism
 $K\to N^{Qe}$. It is injective. Indeed if $(u,e)$ is the identity of $K$, then
-$(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)f(qe)$ for every $q$.
+$(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)f(qe)$ for every $q$, so $f$ is determined by its
+restriction to $Qe$.
 In (i)
 the power $N^{Qe}$ is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
 $p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
@@ -79,8 +80,8 @@ case it has disappeared. So rank $i$ is processed exactly as the left-to-right s
 $\pass_i$.
 \end{proof}
 
-The condition holds for pair-rank merge lists in which every merge creates a new
-token and for token-rank vocabularies (one rank per token). Our test suite checks the
+The condition holds for pair-rank merge lists with fresh targets and for token-rank
+vocabularies (one rank per token). Our test suite checks the
 equality on random schedules; experiment E2 checks it against \texttt{tiktoken} on the
 production vocabularies.
 
@@ -117,8 +118,8 @@ character spelling, proves the claim.
 
 For Theorem~\mref{thm:realisation}, maintain the invariant that every
 vocabulary token parses as a singleton on its own spelling. Letters satisfy
-it initially. If $u,v$ occur consecutively in the current output, the lemma
-gives the two-token parse $[u,v]$ on $\spell(u)\spell(v)$. The invariant
+it initially. If $u,v$ occur consecutively in the current output,
+Lemma~\ref{s:factor} gives the two-token parse $[u,v]$ on $\spell(u)\spell(v)$. The invariant
 excludes this spelling from the vocabulary. Appending the single rule
 $(u,v)$ gives the new spelling its singleton parse and preserves every old
 singleton parse. This applies to the unequal pairs and to each self-merge:
@@ -129,7 +130,7 @@ origin of the periodic token necklace.
 
 \begin{proof}[Proof of Lemma~\mref{lem:step}]
 The transitions are described in the main text, and a single pair gives the stated
-maps. In general, every letter $y$ maps all states into $\{\bot,y\}$. An element $g$
+maps. In general, every token $y\in V_{i-1}$ maps all states into $\{\bot,y\}$. An element $g$
 of a group of transformations with identity $e$ satisfies $g=eg=ge$, so $g$ permutes
 the image $I$ of $e$ and is determined by its action on $I$. If the group is
 nontrivial, its identity is a power of another element and hence the image of a
@@ -181,7 +182,7 @@ a pair of $P_{i+1}$, then $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$
 otherwise every overlap chain of step $i+1$ in $\gamma_i^{\Z}$ has length at most
 $|\gamma_i|$.
 \item[(S3)] When $i<k$, every overlap chain of step $i+1$ in $\tk_{\le i}(w)$, for
-any $w\in\Sig^*$, is a single pair of distinct tokens, of length $C_i=2$, or is a
+any $w\in\Sig^*$, is a single pair of distinct tokens, of length $2$, or is a
 run $y^m$ of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{enumerate}
 \end{lemma}
@@ -226,15 +227,15 @@ chains inside $\gamma^{\Z}$ have length $\le|\gamma|$, start at the same offsets
 every period, and are therefore rewritten identically in every period. A chain that
 meets $A$ or $B_r$ has length at most $|A|+|\gamma|+1$ or $|B_r|+|\gamma|+1$, so the
 boundary rewriting is confined to bounded windows, determined by $A$ on the left and
-by $B_r$ and the fixed end of the periodic part on the right. Choosing a period
-boundary not inside a chain, the interior becomes $\gamma'^{\,m-O(1)}$ with
+by $B_r$ and the fixed end of the periodic part on the right. If we cut at a period
+boundary outside every chain, the interior becomes $\gamma'^{\,m-O(1)}$ with
 $\gamma'$ a rotation of $\gamma_i$.
 
 (U) At step zero use the given factor. At a non-live step, start and end the
 retained interior at occurrences of the same missing cyclic edge. Such an edge
-occurs once per period or more. No merge crosses either cut, and the interior is
+occurs at least once per period. No merge crosses either cut, and the interior is
 rewritten one period at a time. At a live step, all interior tokens are $y$.
-Regardless of pairing phase at the left cut, dropping at most one $y$ at each
+Whatever the pairing phase at the left cut, dropping at most one $y$ at each
 end leaves pairs that become $t_i$. In either case the additional characters
 discarded at each end are at most two old spelled periods. A factor too short
 to contain a complete interior can be covered by the two enlarged boundary
@@ -259,7 +260,7 @@ So every chain is a single pair of distinct tokens or a run of the stated live
 form.
 \end{proof}
 
-\subsection{Structure of the counters}
+\subsection{Structure of the counters}\label{s:counters}
 
 \begin{lemma}\label{s:states}
 Let $\rho$ be primitive and $e=e_k(\rho)$. For every $x\in\Sig^*$, the states
@@ -267,7 +268,8 @@ $q_n=q_0\cdot x\rho^n$ of the minimal transducer satisfy $q_{n+e}=q_n$ for all l
 $n$.
 \end{lemma}
 \begin{proof}
-Feed $x\rho^\omega$ to the cascade of the step transducers of Lemma~\mref{lem:step},
+Feed the infinite word $x\rho^\infty=x\rho\rho\cdots$ to the cascade of the step
+transducers of Lemma~\mref{lem:step},
 without the final flush. Its state after $x\rho^n$ is the tuple of the pending tokens
 of the $k$ stages. The minimal transducer is a quotient of the reachable part of
 this cascade (Section~\mref{sec:prelim}), so it suffices to show, by induction on $i$, that
@@ -279,13 +281,13 @@ continuation can change it, so the tokens emitted by the first $i-1$ stages whil
 reading $x\rho^n$ form a prefix of $\tk_{\le i-1}(x\rho^{n'})$ for every $n'\ge n$.
 By (S2) these words are $A\gamma^{m_{n'}}B_{n'\bmod e_{i-1}}$ with $m_{n'}\to\infty$,
 and the pending tokens spell at most $k\ell$ characters. So stage $i$ reads the
-stream $A\gamma^\omega$, where $\gamma$ is a rotation of $\gamma_{i-1}$.
+stream $A\gamma^\infty$, where $\gamma$ is a rotation of $\gamma_{i-1}$.
 
 \emph{Blocks.} By induction, for large $n$ the first $i-1$ stages are in the same
 states at the boundaries $n,n+e_{i-1},n+2e_{i-1},\dots$, so they emit the same token
 word $Y$ on each of these blocks of $e_{i-1}$ copies of $\rho$. As the pending tokens
 agree at both ends of a block, $Y$ spells $e_{i-1}|\rho|$ characters, the spelling
-length of $\gamma$ by (S1). A factor of $\gamma^\omega$ with this spelling length is a
+length of $\gamma$ by (S1). A factor of $\gamma^\infty$ with this spelling length is a
 rotation of $\gamma$. Hence stage $i$ reads one copy of $Y$ per block, and $Y$ is a
 rotation of $\gamma_{i-1}$.
 
@@ -311,7 +313,8 @@ token, so its length is at most $\ell$.
 $\trf{u}^{n+M}=\trf{u}^n$ for large $n$, so the eventual powers of $\trf{u}$ form a
 cyclic group $C_u$ whose order, the period of $\trf{u}$, divides $M$. The states
 $q_n=q_0\cdot u^n$ satisfy $q_{n+j}=q_n$ for large $n$, where $j$ is their least
-eventual period, and $j$ divides $M$. Take $W$ from Lemma~\mref{lem:phase}. By
+eventual period, and $j$ divides $M$. Take $W=W_0$ from Lemma~\mref{lem:phase} with
+empty contexts. By
 Lemma~\mref{lem:periods} with empty contexts and $K=\Del^*W$, whether
 $u^n\in\tk_S^{-1}(K)$ is eventually periodic with a period dividing $j$; by
 Lemma~\mref{lem:phase} it holds for large $n$ exactly when $M\mid n$, so its least
@@ -332,19 +335,22 @@ equals $C_u$, so $C_u$ is maximal. If $C_u=C_v$, its non-identity elements are
 represented by powers of $u$ and by powers of $v$, so $u=v$.
 
 \emph{One $\mathcal D$-class.} Let $u=xy$ and $v=yx$ be rotations of one pattern,
-$M$ their common modulus, and $N$ a multiple of $M$ larger than the indices of
-$\trf{u}$ and $\trf{v}$. Then $e=\trf{u}^N$ and $f=\trf{v}^N$ are the idempotents of
-$C_u$ and $C_v$. Put $a=\trf{(xy)^Nx}$ and $b=\trf{y(xy)^{N-1}}$. Then
-$ab=\trf{(xy)^{2N}}=e$ and $ba=\trf{y(xy)^{2N-1}x}=\trf{(yx)^{2N}}=f$. Let
-$c=ea=aba=af$. From $c=ea$ and $e=ee=abab=cb$ we get $e\mathrel{\mathcal R}c$; from
-$c=af$ and $f=ff=baba=bc$ we get $c\mathrel{\mathcal L}f$. So $e\mathrel{\mathcal D}f$,
+$M$ their common modulus, and $N$ a multiple of $M$ so large that the powers of
+$\trf{u}$ and of $\trf{v}$ are periodic from exponent $N$ on. Then $e=\trf{u}^N$ and $f=\trf{v}^N$ are the idempotents of
+$C_u$ and $C_v$. Put $\alpha=\trf{(xy)^Nx}$ and $\beta=\trf{y(xy)^{N-1}}$. Then
+$\alpha\beta=\trf{(xy)^{2N}}=e$ and $\beta\alpha=\trf{y(xy)^{2N-1}x}=\trf{(yx)^{2N}}=f$.
+Let $\zeta=e\alpha=\alpha\beta\alpha=\alpha f$. From $\zeta=e\alpha$ and
+$e=ee=\alpha\beta\alpha\beta=\zeta\beta$ we get $e\mathrel{\mathcal R}\zeta$; from
+$\zeta=\alpha f$ and $f=ff=\beta\alpha\beta\alpha=\beta\zeta$ we get
+$\zeta\mathrel{\mathcal L}f$. So $e\mathrel{\mathcal D}f$,
 and $C_u$ and $C_v$, which are the $\mathcal H$-classes of $e$ and $f$ (a maximal
 subgroup is the $\mathcal H$-class of its idempotent), lie in one $\mathcal D$-class.
 
-(c) If no step is live, (a) applies to every word, so $\tk_S$ is counter-free and
-Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
-$u$, then $M=M_S(u)\ge2$, and by Lemma~\mref{lem:phase} membership of $u^n$ in
-$\tk_S^{-1}(\Del^*W)$ is not eventually constant in $n$. A star-free language has an
+(c) If $\Spec(S)=\emptyset$, then by (a) every word acts aperiodically, so $\tk_S$ is
+counter-free and Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a
+step is live for $u$, then $M=M_S(u)\ge2$, and with $W$ as in (b), membership of
+$u^n$ in $\tk_S^{-1}(\Del^*W)$ is not eventually constant in $n$
+(Lemma~\mref{lem:phase}). A star-free language has an
 aperiodic syntactic monoid, in which $\eta(u)^n=\eta(u)^{n+1}$ for large $n$; so this
 preimage of a star-free token language is not star-free.
 
@@ -356,7 +362,7 @@ each cut in a spelling determines at most one pair. We assume character
 and token identifiers fit in a machine word; equal spellings carry equal
 identifiers, since tokens are identified with their spellings. A balanced search tree on
 ordered pairs stores the rank and target of each kept rule. By
-Proposition~\ref{s:pq}, its priority-queue parse agrees with the kept
+Proposition~\ref{s:pq}, the priority-queue parse of the kept schedule agrees with the kept
 passes on every spelling. On a spelling of length $m$, keep a doubly linked
 list of current tokens and a heap of eligible adjacencies ordered by rank
 and left endpoint. Each merge deletes a boundary and creates at most two
@@ -401,10 +407,10 @@ $i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. At step $i$, a newly me
 starts at the left member of an eligible pair at an even offset from the beginning
 of its overlap chain. A token outside the selected pairs keeps its old label,
 which may itself be $t_i$ when the target spelling is reused. By (S3) every chain
-is a single pair of distinct tokens, of length $C_{i-1}=2$, or is a run of a token
+is a single pair of distinct tokens, of length $2$, or is a run of a token
 $x$ with step $i$ live for $\rho=\prim(\spell(x))$. A single pair is always merged,
 and its start is definable from $\mathrm{Start}^{(i-1)}$ by a formula looking at
-most $C_{i-1}\ell$ positions away. For a run, let $r(p)$ be the first position of the
+most $2\ell$ positions away. For a run, let $r(p)$ be the first position of the
 maximal $x$-run containing $p$; it is definable as the least $r\le p$ with
 $\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
 $\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\rho^{e}$ (here $e=e_{i-1}(\rho)$ by
@@ -427,19 +433,19 @@ $|v|$, so the letter after it is determined, and $v$ occurs in $v^n$ only at
 multiples of $|v|$. Primitivity
 aligns $p$ with $y$ inside that interval.
 
-Put $\ell_v=|v|$ and $D=D_k(v)$ from (U). In a chain longer than
-$2D+3M\ell_v$, all token starts in $[y+D,h-D-M\ell_v]$ are consecutive starts of the
-final token $X$ of length $M\ell_v$. The first such start $b$ is at bounded distance
+Let $D=D_k(v)$ from (U). In a chain longer than
+$2D+3M|v|$, all token starts of $\tk_S(w)$ in $[y+D,h-D-M|v|]$ are consecutive starts
+of copies of one token $X$ of length $M|v|$. The first such start $b$ is at bounded distance
 from $y$, and the last at bounded distance from $h$. If $p<b$, its distance
 from $y$ is bounded. Otherwise take $b'$ to be the last such start at or before
-$p$. Then $b'-b$ is a multiple of $M\ell_v$, and $p-b'$ is bounded even in the right
+$p$. Then $b'-b$ is a multiple of $M|v|$, and $p-b'$ is bounded even in the right
 boundary window. Thus
 \[
- p-y\equiv (b-y)+(p-b')\pmod {M\ell_v}.
+ p-y\equiv (b-y)+(p-b')\pmod {M|v|}.
 \]
 Both terms on the right are tested by finite disjunctions over bounded character
-distances, using the final token starts. The required test for $R_{v,d,c}$ is
-$p-y\equiv c\ell_v\pmod{d\ell_v}$, with $d\mid M$. In short chains bounded distances alone
+distances, using the token starts of $\tk_S(w)$. The required test for $R_{v,d,c}$ is
+$p-y\equiv c|v|\pmod{d|v|}$, with $d\mid M$. In short chains bounded distances alone
 suffice. The exclusive endpoint can equivalently be represented by the last
 character and a fixed offset of one. This constructs the formula with arbitrary
 contexts on both sides of the chain.
@@ -492,8 +498,8 @@ The same conclusion also follows algebraically. If $N$ is an aperiodic monoid
 recognising $K$, the cascade in the proof of Theorem~\mref{thm:transfer} defines a
 morphism $\psi:\Sig^*\to N\wr\Tm_{\tk_S}$ recognising $L$, so $\eta_L=\theta\circ\psi$
 for a morphism $\theta$ from $\psi(\Sig^*)$ onto $M(L)$. A morphism cannot increase
-periods, by Lemma~\ref{s:groupfacts}(iv) the element $\psi(u)$ has the period of
-$\trf{u}$, and this period divides $M_S(u)$ by Theorem~\mref{thm:structure}(a).
+periods; by Lemma~\ref{s:groupfacts}(iv) the element $\psi(u)$ has the period of
+$\trf{u}$, which divides $M_S(u)$ by Theorem~\mref{thm:structure}(a).
 
 \emph{(ii)$\Rightarrow$(iii).} A token word lies in $\tk_S(L)$ iff it is canonical
 and its spelling lies in $L$. Let $\mathcal A$ be the automaton for the image
@@ -552,7 +558,7 @@ zero. If all tests succeed, $m_L$ is nontrivial exactly on the necklaces of the
 words $u_x$, with value the period of $\eta_L(u_x)$. If one fails, $m_L$ is
 nontrivial on infinitely many necklaces by the previous paragraph. Each search
 visits at most $|M(L)|\,(|u_x|+1)$ pairs, so the whole computation is polynomial
-in $|M(L)|$ and $|\Sig|$. Together with
+in $s$, $|M(L)|$ and $|\Sig|$. Together with
 Algorithm~\mref{alg:spectrum} for $\Spec(S)$, Theorem~\mref{thm:needs} decides
 whether $L\in\SF^{\tk_S}$.
 \end{proof}
@@ -623,7 +629,7 @@ $\eta_L(u)^j$ for a primitive $u$, and $r$ divides $m_L(u)$. In both cases
 Corollary~\mref{cor:needs} excludes $L$ from every shadow.
 \end{proof}
 
-\section{Proofs for Section~\mref{sec:greedy}}
+\section{Proofs for Section~\mref{sec:greedy}}\label{s:greedy}
 
 \begin{proof}[Proof of Theorem~\mref{thm:universal}, details]
 For the binary prefix code in the theorem, state $i$ means that $x^i$ remains
@@ -643,15 +649,15 @@ $\mathrm{NC}^1$-complete preimage.
 For the construction that records the prescribed generators explicitly,
 let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
 $\sigma_g$, $g\in\Gamma$, generate $G$. The vocabulary is $V=\Sig\cup\{X_{j,g}\}$ with
-$\Sig=\{t_1,\dots,t_n\}\cup\Gamma$, and $Y=t_1\cdots t_n$ as in the main text. The buffer of
+$\Sig=\{c_1,\dots,c_n\}\cup\Gamma$, and $Y=c_1\cdots c_n$ as in the main text. The buffer of
 greedy longest match after reading
 a prefix is the suffix not yet emitted; we use the implementation that keeps a complete token until the next
-input letter or final flush. Fix $j$ and $g$. Starting from buffer $s_j=t_{n-j+1}\cdots t_n$ (a prefix of
+input letter or final flush. Fix $j$ and $g$. Starting from buffer $s_j=c_{n-j+1}\cdots c_n$ (a prefix of
 $X_{j,g'}$ for all $g'$), reading $g$ gives $s_jg$, a prefix only of $X_{j,g}$.
-Reading $t_1\cdots t_{n-\sigma_g(j)}$ gives exactly $X_{j,g}$; it is a token and no
-token extends it. On the next letter $t_{n-\sigma_g(j)+1}$ (which exists because
+Reading $c_1\cdots c_{n-\sigma_g(j)}$ gives exactly $X_{j,g}$; it is a token and no
+token extends it. On the next letter $c_{n-\sigma_g(j)+1}$ (which exists because
 $\sigma_g(j)\ge 1$) the buffer is no longer a prefix of a token, the longest token
-prefix $X_{j,g}$ is emitted, and the buffer becomes $t_{n-\sigma_g(j)+1}$, a prefix
+prefix $X_{j,g}$ is emitted, and the buffer becomes $c_{n-\sigma_g(j)+1}$, a prefix
 of $s_{\sigma_g(j)}$ and so of tokens $X_{\sigma_g(j),\cdot}$; reading the rest of $Y$
 gives $s_{\sigma_g(j)}$. From the empty buffer, the block $gY$ emits $g$ and ends in
 $s_n$. At the end of the input the buffer $s_r$ is flushed as $r$ one-letter tokens,
@@ -661,7 +667,9 @@ Let $L=V^*\{X_{j,g}:1\le j\le n,\ g\in\Gamma\}\Sig$, a star-free language. For $
 ends with $X_{\cdot,g_m}$ followed by $r$ letters, where $r$ is the state reached, so
 $w\in\tk_V^{-1}(L)$ iff the state after the last block is $1$. Let $B$ be the
 submonoid of $\Sig^*$ generated by the blocks and $\beta:B\to G$ the action on
-the distinguished buffer states (each block acts there even when it is the first block of a representative). If two block words $u,u'$ have the same syntactic image
+the distinguished buffer states: a block read from state $j$ acts as its generator,
+also when it is the first block of $u$, because $u$ is read after a prefix that has
+reached a distinguished state. If two block words $u,u'$ have the same syntactic image
 in $M(\tk_V^{-1}(L))$ but $\beta(u)\ne\beta(u')$, choose $j$ with
 $j\beta(u)\ne j\beta(u')$, a block word $\alpha$ reaching $j$ (transitivity) and a
 block word $\delta$ with $j\beta(u)\beta(\delta)=1$; then $\alpha u\delta$ and
@@ -670,7 +678,7 @@ nonempty identity word in the generators after initialisation so that both tests
 have at least two blocks. So $\beta$ factors through
 the image of $B$ in $M(\tk_V^{-1}(L))$, and $G$ is a quotient of a submonoid. For
 $A_5$ with generators $(1\,2\,3)$ and $(1\,2\,3\,4\,5)$ on five points we get seven
-letters and $7+10=17$ tokens. As in the main proof, the non-solvable group makes
+letters and $7+10=17$ tokens. As in the main proof, the nonsolvable group makes
 the preimage $\mathrm{NC}^1$-complete under $\mathrm{AC}^0$
 reductions~\cite[Thm.~5]{barrington1989}.
 \end{proof}
@@ -679,6 +687,14 @@ reductions~\cite[Thm.~5]{barrington1989}.
 With vocabulary $\{a,b,aa,ab,ba,bb\}$, greedy longest match outputs pairs followed by
 at most one letter, and $\{w : |w|\text{ even}\}=\tk^{-1}(V^*\{aa,ab,ba,bb\})\cup\{\varepsilon\}$.
 \end{proposition}
+\begin{proof}
+No token is longer than two letters, and every word of length two is a token. So
+at a position with at least two letters left, the longest matching token is the
+next pair of letters, and at a position with one letter left it is that letter. By
+induction on $|w|$, the output is $\lfloor|w|/2\rfloor$ pairs followed by one letter
+iff $|w|$ is odd. For nonempty $w$ the last token is therefore a pair iff $|w|$ is
+even.
+\end{proof}
 
 \begin{proof}[Proof of Proposition~\mref{prop:priority}, details]
 For a given finite monoid choose a finite complete prefix code $C\subseteq A^+$
@@ -686,7 +702,7 @@ as in~\cite[Thm.~1.1 and Cor.~1.5]{pin1978code}; Theorem~1.1 there states
 that the code can be chosen complete. The prefix code
 $C_\#$ from the main proof parses $w\#$, $w\in A^*$, into the complete
 $C$-codewords of $w$ followed by $p\#$, where $p$ is its residual proper
-prefix. Indeed no codeword of $C$ prefixes a proper prefix, and the fresh
+prefix. Indeed no codeword of $C$ is a prefix of a proper prefix of a codeword, and the fresh
 marker prevents two distinct words $p\#$ from being prefix-comparable.
 The fixed-length letter encoding $h$ preserves the prefix-code property.
 
@@ -703,7 +719,7 @@ codewords share the prefix $011$. Hence the only forward reference is the
 left operand of $(01,1)$, whose producer is the last rule.
 
 Let $L$ be the preimage on the full input alphabet of the test for final
-token $h(\#)$. It is regular. Every rule other than $(0,1)$ has a left operand
+token $h(\#)$. We show that it is regular. Every rule other than $(0,1)$ has a left operand
 with at least two bits and a single-bit right operand, so on any binary input a
 multi-bit token arises only from $(0,1)$ and grows only to the right, one bit at a
 time. Since $(0,1)$ has the lowest priority, at most one token can grow at any
@@ -717,7 +733,7 @@ $\eta(h(s))=\eta(h(t))$ for $s,t\in A^*$, then for any $x,y\in A^*$
 the words $h(xsy\#)$ and $h(xty\#)$ have the same $L$-membership.
 Consequently $xsy\in C^*$ iff $xty\in C^*$, so $s,t$ have the same
 syntactic image for $C^*$. This gives a surjection from the submonoid
-$\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a non-solvable
+$\eta(h(A^*))$ onto $M(C^*)$. In particular one may take a nonsolvable
 group as the prescribed divisor, which makes $L$ $\mathrm{NC}^1$-complete as in
 Theorem~\mref{thm:universal}.
 \end{proof}

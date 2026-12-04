@@ -75,7 +75,8 @@
 No star-free language separates the words $a^n$ of even length from those of odd
 length, yet after byte-pair encoding a star-free test on the tokens does: the
 tokenizer has done the counting. For byte-pair encoding by an ordered merge
-schedule, in which every merge uses only tokens created by earlier merges, we
+schedule, in which every merge uses only letters and tokens created by earlier
+merges, we
 characterise exactly the character languages that star-free tests on the tokens
 define. A finite \emph{spectrum} lists the primitive
 patterns the schedule counts, each with a power-of-two modulus $M$. The definable
@@ -85,12 +86,11 @@ transition monoid of the minimal transducer are exactly one cyclic group of orde
 $M$ per rotation of each pattern.
 
 The spectrum is computable in $O(N\log(2+N))$ time for total target spelling
-length $N$. Inclusion between the classes of two schedules is pointwise
-divisibility of their spectra, and every finite spectrum is realised with the
-fewest possible self-merges. Conversely, a regular language is definable through
-a schedule exactly when, for every primitive word, the period of its image in the
-syntactic monoid divides the modulus that the schedule assigns to it (one outside
-the spectrum). Each language definable through some schedule
+length $N$. Inclusion between the definable classes of two schedules is
+pointwise divisibility of their spectra, and every finite spectrum is realised by
+a schedule with the fewest possible self-merges. A regular language is definable
+through a given schedule exactly when every primitive word has, in the syntactic
+monoid, a period dividing its modulus (which is one outside the spectrum). Each language definable through some schedule
 thus has a least spectrum, and deciding definability through a given schedule or
 through some schedule is PSPACE-complete. The ordering matters: for a suitable
 schedule without self-merges, which therefore counts nothing, moving its first rule
@@ -105,9 +105,9 @@ pre-tokenizers match all \ProdPairs{} measured periods.
 
 \section{Experiments}\label{sec:experiments}
 
-The supplementary archive contains the experiment scripts and recorded outputs. We use
-finite transducers to check the classification, then examine its predictions for
-periodic inputs in deployed tokenizers and in two model experiments.
+The archive contains the experiment scripts and recorded outputs. We check the
+structure theorems on finite transducers, then test their predictions on deployed
+tokenizers and in two model experiments.
 
 \subsection{Machine checks of the structure theorems}\label{sec:exhaustive}
 \input{sections/e1.tex}
@@ -126,29 +126,27 @@ periodic inputs in deployed tokenizers and in two model experiments.
 The spectrum says exactly what a star-free recogniser can express through an
 ordered BPE schedule, and \cref{thm:needs} lets it be used in reverse: a
 regular language is exposed by exactly those schedules whose moduli are
-multiples of its periods, and deciding this is PSPACE-complete. To expose the length of an
-$a$-run modulo four and the number of $ab$ copies in a run modulo eight, and
-nothing else, a schedule needs at least five self-merges, and five suffice. No finite choice of
-patterns gives the parity of arbitrary words over two letters, whereas greedy
-matching with all bigrams reads it off the final token.
+multiples of its periods, and deciding this is PSPACE-complete. A language that
+needs the spectrum $\{(a,4),(ab,8)\}$ is exposed only by schedules with at least five
+self-merges, and five suffice. No schedule exposes the parity of arbitrary words over
+two letters, which greedy matching with all bigrams reads off the last token. The
+ordering hypothesis matters too: a single forward reference lets a priority list
+simulate a prefix code, under which a last-token test can have any finite monoid as a
+divisor of its syntactic monoid.
 
-In deployed tokenizers the measurements confirm all \ProdBPECounters{} nontrivial
-periods that the spectrum predicts. The periods that are not powers of two came from
-preprocessing (three-digit chunking, greedy whitespace tokens) and from WordPiece and
-Unigram segmentation. In GPT-2 small and Pythia-160m, a linear probe reads a run
-length modulo $m$ about as accurately as the tokenizer's period $M$ allows (mean
-deviation \ProbeMAE{} from $\gcd(m,M)/m$).
-Finally, the ordering hypothesis is not a technicality: moving one producing rule
-to the end of an otherwise ordered list already gives a priority-queue tokenizer
-the power of a prefix code, and a test on its last token can then have any finite
-monoid as a divisor of its syntactic monoid.
+In deployed tokenizers, all \ProdBPECounters{} nontrivial periods predicted by the
+spectrum were measured exactly, \ProdBPECountersConverted{} of them on the two
+converted lists that violate the ordering hypothesis; the other periods came from
+preprocessing and from WordPiece and Unigram. Linear probes of GPT-2 small and
+Pythia-160m read run lengths with accuracy close to the reference set by the
+tokenizer's period (mean absolute deviation \ProbeMAE).
 
-Two questions remain open. First, models with position encodings or soft attention
-can count by themselves; the wreath product principle of \cref{sec:prelim} only
-bounds how their groups combine with the counters of the tokenizer, and
-\cref{sec:train} is a first empirical look. Second, for greedy matching and Unigram,
-membership in the shadow is decidable for each vocabulary (\cref{sec:needs} and
-Proposition~\sref{s:unigram}), but we know no closed form comparable to the spectrum.
+We mention two open questions. First, how do the counters of a tokenizer combine
+with those of a model that counts by itself, through position encodings or soft
+attention? The wreath product principle only bounds the combination, and
+\cref{sec:train} is a first empirical look. Second, is there a closed form like the
+spectrum for greedy matching and Unigram? Membership in their shadows is decidable
+(\cref{sec:needs}, Proposition~\sref{s:unigram}), but we know no such description.
 
 \bibliography{refs}
 

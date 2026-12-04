@@ -353,7 +353,7 @@ def fig_readout(acc, trows):
            r"\node[note, anchor=west] at (axis cs:0.45,0.27) {GPT-2, $M=1$};",
            r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.93,0.83);" % (px - 0.01, py - 0.05),
            r"\node[note, anchor=north east, text=tcAmberDeep] at (axis cs:0.97,0.83) {Pythia, $M=24$};",
-           r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean deviation \ProbeMAE};",
+           r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean abs.\ deviation \ProbeMAE};",
            r"\nextgroupplot",
            r"\addplot[tcRule, densely dashed, line width=0.55pt, forget plot] coordinates {(0,0) (1,1)};",
            r"\addplot[only marks, mark=*, mark size=1.75pt, mark options={fill=white, draw=tcMute, line width=0.55pt}]",
@@ -368,7 +368,7 @@ def fig_readout(acc, trows):
            r"\draw[lead] (axis cs:0.985,%.4f) -- (axis cs:0.80,0.33);" % gmid,
            r"\node[note, anchor=north, align=center, text height=, text depth=] at (axis cs:0.80,0.34)"
            r" {greedy $\{\tok{a},\tok{aaa}\}$,\\[-1pt]$n\bmod 3$};",
-           r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean deviation \TrainMAE};",
+           r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean abs.\ deviation \TrainMAE};",
            r"\end{groupplot}",
            r"\node[anchor=base west, inner sep=0pt] at ([shift={(-0.95cm,0.36cm)}]group c1r1.north west)"
            r" {\paneltitle{a}{Linear probes of two pretrained models}};",
@@ -488,6 +488,7 @@ def train_numbers(rows, macros):
     errs = [abs(float(r["acc_ood"]) - float(r["predicted_ood"])) for r in rows]
     macros["TrainMAE"] = "%.3f" % (sum(errs) / len(errs))
     macros["TrainRuns"] = str(len({(r["task"], r["tokenizer"], r["seed"]) for r in rows}))
+    macros["TrainScores"] = str(len(rows))  # one score per head and fit
     par = [r for r in rows if r["task"] == "length-parity"]
     def mean(tok):
         v = [float(r["acc_ood"]) for r in par if r["tokenizer"] == tok]
@@ -642,7 +643,7 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "ProdAgree", "ProdTokenizers", "ProdBPEPairs", "ProdBPENonPow", "ProdBPECounters", "ProdMaxBPE",
             "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbePythiaDashThree", "ProbeGptDashThree",
             "ProbeGptDashThirtytwo", "ProbeTokGap", "ProbeExposedMean", "ProbeExposedCount", "ProbeSameRefCount",
-            "ProbeSameRefMaxGap", "ProbeLayerMAEMin", "ProbeLayerMAEMax", "ProdBPECountersConverted", "ProbeDiffRefCount", "ProbeDiffRefMinGap", "ProbeDiffRefMeanGap", "TrainMAE", "TrainRuns", "TrainParityGreedy", "TrainParityBPE",
+            "ProbeSameRefMaxGap", "ProbeLayerMAEMin", "ProbeLayerMAEMax", "ProdBPECountersConverted", "ProbeDiffRefCount", "ProbeDiffRefMinGap", "ProbeDiffRefMeanGap", "TrainMAE", "TrainRuns", "TrainScores", "TrainParityGreedy", "TrainParityBPE",
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
             "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows", "EoneEPairs", "EoneETrue",

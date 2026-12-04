@@ -96,9 +96,10 @@ pgfplots and TikZ sources for the data figures (`fig_*.tex`), LaTeX tables
 (`tab_*.tex`), and `numbers.tex`, which holds every number quoted in the paper
 as a macro. The paper and the supplement typeset these sources directly, so the
 figures use the fonts of the text. `figures/figstyle.tex` fixes the colours (a dark
-ink and greys, navy for what an ordered merge schedule counts, with a ramp of equal
-CIELAB lightness steps for the periods 2 to 256, and amber for periods that come from
-elsewhere), the panel titles and the shared `aquila` axis style. `figures/preview.tex` typesets all of them, one per page:
+ink and greys plus two accents: in the overview figure navy marks ordered merge
+schedules and amber the segmenters beyond them; in the period grid a navy ramp of
+equal CIELAB lightness steps shows the powers of two 2 to 256 and amber every other
+period), the panel titles and the shared `aquila` axis style. `figures/preview.tex` typesets all of them, one per page:
 
 ```
 python figures/make_figures.py

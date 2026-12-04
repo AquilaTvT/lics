@@ -4,8 +4,8 @@
 \caption{Accuracy on inputs longer than any seen in training, against the reference:
 $\gcd(m,M)/m$ for run residues, $1/2$ or $1$ for length parity (\cref{sec:train}); the
 dashed line is equality. (a)~Linear probes of two pretrained
-models at layer~\ProbeLayer, for 5 patterns and 12 moduli each; ringed, the space runs at
-$m=3$, where the two tokenizers differ ($M=1$ for GPT-2, $M=24$ for Pythia). (b)~Two-layer networks trained on
+models at layer~\ProbeLayer, for five patterns and twelve moduli each; the ringed points
+are space runs at $m=3$, where the two tokenizers differ ($M=1$ for GPT-2, $M=24$ for Pythia). (b)~Two-layer networks trained on
 lengths 1--96 and tested on 97--384 with three seeds, for run residues and for the parity of
 random binary words. Points with equal reference are shifted slightly apart.}
 \label{fig:readout}
@@ -19,9 +19,9 @@ $n\bmod m$ from the last token's hidden state~\cite{alain2016probes}, training
 on $64\le n<332$ and testing on $332\le n<448$ (348 test examples per pattern).
 The token-only control uses the identities of the last eight tokens.
 
-A reader that knows only $n\bmod M$, where $M$ is the tokenizer's period for the
-pattern on the probe template, is right about $n\bmod m$ with probability
-$\gcd(m,M)/m$ when $n$ is uniform over a full period. This is our reference. The
+A predictor that knows only $n\bmod M$, where $M$ is the tokenizer's period for the
+pattern on the probe template, is correct about $n\bmod m$ with probability
+$\gcd(m,M)/m$ when $n\bmod\operatorname{lcm}(m,M)$ is uniform. This is our reference. The
 test interval covers no whole number of periods and the model also sees token
 positions, so the reference is a benchmark, not a bound.
 
@@ -39,4 +39,4 @@ near chance (\ProbeGptSpaceThree); Pythia, whose whitespace tokens give $M=24$,
 reaches \ProbePythiaSpaceThree. A probe that sees only the identities of the last
 eight tokens differs from the hidden-state probe by \ProbeTokGap{} on average:
 to a linear probe, what these models know about a run length is what their last
-few tokens say. The appendix lists every accuracy and all thirteen layers.
+few tokens say. The appendix lists every accuracy and all thirteen layers, including the embedding.

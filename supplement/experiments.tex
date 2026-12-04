@@ -50,6 +50,14 @@ $S_3$ counter and \GreedyRandomSymFour{} contain an $S_4$ counter. Each count
 records vocabularies containing at least one group of the indicated type,
 so a vocabulary can contribute to several counts.
 
+\paragraph*{Moduli of the two letters.} For Figure~\mref{fig:moduli},
+\path{experiments/e1f_moduli.py} enumerates the same \EoneLists{} schedules and computes
+their spectra with Algorithm~\mref{alg:spectrum}, which the group checks above compare with
+the necklace computation on every one of these schedules. The figure script checks that the
+occupied cells are exactly those with $i+j\le5$ and that the bottom row consists of the
+binomial coefficients $\binom{5}{i}$; for each $k$ separately the cells with $i+j=k$ hold
+$\binom{k}{i}$ schedules.
+
 \paragraph*{Languages through schedules.} This check of Theorem~\mref{thm:needs}
 is run by \path{experiments/e1e_languages.py}. Part~A draws a
 pair-rank schedule $T$ over $\{a,b\}$ with one to five fresh merges, favouring

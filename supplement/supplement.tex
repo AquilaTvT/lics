@@ -20,6 +20,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage[capitalise]{cleveref}
+% pages that hold only floats start at the top instead of centring them
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]

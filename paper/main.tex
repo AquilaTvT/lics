@@ -14,6 +14,8 @@
 \usepackage{longtable}
 \usepackage{placeins}
 \usepackage{stmaryrd}
+% pages that hold only floats start at the top instead of centring them
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 
 \newcommand{\Sig}{\Sigma}
 \newcommand{\trf}[1]{\llbracket #1\rrbracket}

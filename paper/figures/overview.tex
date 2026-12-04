@@ -1,8 +1,11 @@
 % Figure 1. (a) One run of eleven letters under the schedule S = (a,a),(aa,aa) and
-% under greedy matching with {a,aaa}. (b) The states of the two minimal transducers
-% on a^n: the schedule cycles through four states, greedy matching through three.
-% (c) The results of the paper. The picture is the text width (14 cm).
-% Navy: what an ordered merge schedule counts; amber: counting from elsewhere.
+% under greedy matching with {a,aaa}. (b) The minimal transducers of the two
+% tokenizers on unary inputs: every edge reads a, the marked edge emits a whole
+% block, and the exit arrow of a state carries its final output (the leftover
+% tokens). After a^11 the schedule is in state 3 and greedy matching in state 2,
+% which flush exactly the coloured tokens of (a). (c) The results of the paper.
+% Blue: what an ordered merge schedule counts; vermilion: what lies beyond it.
+% The picture is the text width (14 cm).
 \begin{tikzpicture}[x=1cm, y=1cm, font=\small,
   lab/.style={inner sep=0pt, text=tcInk, text height=1.6ex, text depth=0.45ex},
   note/.style={inner sep=0pt, font=\footnotesize, text=tcInkSoft, text height=1.5ex, text depth=0.4ex},
@@ -10,107 +13,120 @@
   ]
 % ------------------------------------------------------------------ (a)
 \node[anchor=north west, inner sep=0pt] at (0,0) {\paneltitle{a}{One run, two segmentation rules}};
-\begin{scope}[shift={(2.77,-0.86)}]
-  \def\u{0.4}
-  % token: start, length, style, label
+\begin{scope}[shift={(2.68,0)}]
+  \def\u{0.36}
+  % a token over letters [#1, #1+#2), in style #3
   \newcommand{\tokn}[4]{%
-    \path[#3] ({(#1)*\u+0.03},-0.185) rectangle ({(#1+#2)*\u-0.03},0.185);
-    \node[font=\footnotesize\ttfamily, lab, text=#4] at ({(#1+#2/2)*\u},0) {\strut\ifcase#2\or a\or aa\or aaa\or aaaa\fi};}
-  \tikzset{plain/.style={tc chip}, navy/.style={rounded corners=1.6pt, fill=white, draw=tcNavy, line width=0.8pt},
-           amber/.style={rounded corners=1.6pt, fill=white, draw=tcAmber, line width=0.8pt}}
-  \newcommand{\rowlabel}[1]{\node[lab, anchor=base east] at (-0.28,-0.075) {#1};}
-  \newcommand{\residue}[1]{\node[lab, anchor=base west] at ({11*\u+0.3},-0.075) {#1};}
-  % the letters of a^11, with faint guides at every letter boundary
-  \foreach \i in {0,...,11} {\draw[tcGrid, line width=0.4pt] ({\i*\u},0.18) -- ({\i*\u},-1.92);}
-  \rowlabel{input $a^{11}$}
-  \foreach \i in {0,...,10} {\node[font=\footnotesize\ttfamily, lab, text=tcMute] at ({(\i+0.5)*\u},0) {\strut a};}
-  \begin{scope}[yshift=-0.5cm]
-    \rowlabel{pass $(\tok{a},\tok{a})$}
-    \foreach \i in {0,2,...,8} {\tokn{\i}{2}{plain}{tcInk}}
-    \tokn{10}{1}{navy}{tcNavy}
-    \residue{$11=5\cdot 2+\textcolor{tcNavy}{1}$}
-  \end{scope}
-  \begin{scope}[yshift=-1.0cm]
-    \rowlabel{pass $(\tok{aa},\tok{aa})$}
-    \foreach \i in {0,4} {\tokn{\i}{4}{plain}{tcInk}}
-    \tokn{8}{2}{navy}{tcNavy}
-    \tokn{10}{1}{navy}{tcNavy}
-    \residue{$11=2\cdot 4+\textcolor{tcNavy}{3}$}
-  \end{scope}
-  \begin{scope}[yshift=-1.62cm]
-    \rowlabel{greedy $\{\tok{a},\tok{aaa}\}$}
-    \foreach \i in {0,3,6} {\tokn{\i}{3}{plain}{tcInk}}
-    \tokn{9}{1}{amber}{tcAmberDeep}
-    \tokn{10}{1}{amber}{tcAmberDeep}
-    \residue{$11=3\cdot 3+\textcolor{tcAmberDeep}{2}$}
-  \end{scope}
-  % the two passes form the schedule S
-  \draw[tcMute, line width=0.45pt] (-2.33,-0.33) -- ++(-0.08,0) |- (-2.33,-1.17);
-  \node[lab, anchor=base east] at (-2.5,-0.825) {$S$};
+    \path[#3] ({#1*\u+0.025},{#4-0.165}) rectangle ({(#1+#2)*\u-0.025},{#4+0.165});
+    \node[font=\footnotesize\ttfamily, lab] at ({(#1+#2/2)*\u},#4) {\strut\ifcase#2\or a\or aa\or aaa\or aaaa\fi};}
+  \newcommand{\rowlabel}[2]{\node[lab, anchor=base east] at (-0.22,{#1-0.075}) {#2};}
+  % the input
+  \rowlabel{-0.80}{input $a^{11}$}
+  \foreach \i in {0,...,10} {\node[font=\footnotesize\ttfamily, lab, text=tcMute] at ({(\i+0.5)*\u},-0.80) {\strut a};}
+  % the two passes of S
+  \rowlabel{-1.30}{pass $(\tok{a},\tok{a})$}
+  \foreach \i in {0,2,...,8} {\tokn{\i}{2}{tc token}{-1.30}}
+  \tokn{10}{1}{tc token blue}{-1.30}
+  \rowlabel{-1.80}{pass $(\tok{aa},\tok{aa})$}
+  \foreach \i in {0,4} {\tokn{\i}{4}{tc token}{-1.80}}
+  \tokn{8}{2}{tc token blue}{-1.80}
+  \tokn{10}{1}{tc token blue}{-1.80}
+  \draw[tcMute, line width=0.45pt] (-2.27,-1.13) -- ++(-0.08,0) |- (-2.27,-1.97);
+  \node[lab, anchor=base east] at (-2.43,-1.625) {$S$};
+  % greedy matching
+  \rowlabel{-2.42}{greedy $\{\tok{a},\tok{aaa}\}$}
+  \foreach \i in {0,3,6} {\tokn{\i}{3}{tc token}{-2.42}}
+  \tokn{9}{1}{tc token verm}{-2.42}
+  \tokn{10}{1}{tc token verm}{-2.42}
 \end{scope}
 
 % ------------------------------------------------------------------ (b)
-\node[anchor=north west, inner sep=0pt] at (9.55,0) {\paneltitle{b}{The counters behind them}};
-\begin{scope}[shift={(10.62,-1.6)}]
-  \def\r{0.66}
+\node[anchor=north west, inner sep=0pt] at (7.05,0) {\paneltitle{b}{Their minimal transducers on $a^n$}};
+% a token chip for final outputs: left end, letters, style
+\newcommand{\chip}[4]{%
+  \path[#3] (#1,{#4-0.15}) rectangle ({#1+0.06+#2*0.155},{#4+0.15});
+  \node[font=\scriptsize\ttfamily, lab] at ({#1+0.03+#2*0.0775},#4) {\strut\ifcase#2\or a\or aa\or aaa\or aaaa\fi};}
+\tikzset{edge/.style={arr, draw=tcInk, bend left=38},
+         elab/.style={font=\scriptsize, text=tcInk, inner sep=1.2pt}}
+% the schedule S: four states, the counter Z_4
+\begin{scope}[shift={(8.98,-1.56)}]
+  \def\r{0.56}
   \node[tc state] (s0) at (90:\r)  {$0$};
   \node[tc state] (s1) at (0:\r)   {$1$};
   \node[tc state] (s2) at (270:\r) {$2$};
-  \node[tc state, fill=tcNavy, draw=tcNavy, text=white] (s3) at (180:\r) {$3$};
-  \foreach \p/\q in {s0/s1,s1/s2,s2/s3,s3/s0}
-    {\draw[arr, draw=tcInk] (\p) to[bend left=38] node[font=\scriptsize, text=tcInkSoft, inner sep=1.2pt, auto] {$a$} (\q);}
-  \draw[arr, draw=tcInk] ([yshift=0.3cm]s0.north) -- (s0.north);
-  \node[note, anchor=north] at (0,-1.04) {$\ZZ4$ for $S$};
+  \node[tc state, fill=tcBlue, draw=tcBlue, text=white] (s3) at (180:\r) {$3$};
+  \node[note, text=tcMute] at (0,0) {$\ZZ4$};
+  \draw[edge] (s0) to (s1);
+  \draw[edge] (s1) to (s2);
+  \draw[edge] (s2) to (s3);
+  \draw[edge] (s3) to node[elab, auto, pos=0.42] {$a\mid\tok{aaaa}$} (s0);
+  \draw[arr, draw=tcInk] ([yshift=0.32cm]s0.north) -- (s0.north);
+  \node[note, anchor=base west] at (0.16,0.97) {$\tk_S$};
+  % final outputs
+  \draw[arr, draw=tcInk] (s1.east) -- ++(0.24,0);
+  \chip{1.06}{1}{tc token}{0}
+  \draw[arr, draw=tcInk] (s2.south) -- ++(0,-0.24);
+  \chip{-0.185}{2}{tc token}{-1.21}
+  \draw[arr, draw=tcInk] (s3.west) -- ++(-0.24,0);
+  \chip{-1.275}{1}{tc token blue}{0}
+  \chip{-1.685}{2}{tc token blue}{0}
 \end{scope}
-\begin{scope}[shift={(12.98,-1.6)}]
-  \def\r{0.6}
+% greedy matching: three states, the counter Z_3
+\begin{scope}[shift={(12.58,-1.56)}]
+  \def\r{0.52}
   \node[tc state] (g0) at (90:\r)  {$0$};
   \node[tc state] (g1) at (-30:\r) {$1$};
-  \node[tc state, fill=tcAmber, draw=tcAmber, text=white] (g2) at (210:\r) {$2$};
-  \foreach \p/\q in {g0/g1,g1/g2,g2/g0}
-    {\draw[arr, draw=tcInk] (\p) to[bend left=38] node[font=\scriptsize, text=tcInkSoft, inner sep=1.2pt, auto] {$a$} (\q);}
-  \draw[arr, draw=tcInk] ([yshift=0.3cm]g0.north) -- (g0.north);
-  \node[note, anchor=north] at (0,-1.04) {$\ZZ3$ for greedy};
+  \node[tc state, fill=tcVerm, draw=tcVerm, text=white] (g2) at (210:\r) {$2$};
+  \node[note, text=tcMute] at (0,-0.04) {$\ZZ3$};
+  \draw[edge] (g0) to (g1);
+  \draw[edge] (g1) to (g2);
+  \draw[edge] (g2) to node[elab, auto, pos=0.45] {$a\mid\tok{aaa}$} (g0);
+  \draw[arr, draw=tcInk] ([yshift=0.32cm]g0.north) -- (g0.north);
+  \node[note, anchor=base west] at (0.16,0.93) {greedy};
+  \draw[arr, draw=tcInk] (g1.east) -- ++(0.22,0);
+  \chip{0.93}{1}{tc token}{-0.26}
+  \draw[arr, draw=tcInk] (g2.west) -- ++(-0.22,0);
+  \chip{-1.145}{1}{tc token verm}{-0.26}
+  \chip{-1.40}{1}{tc token verm}{-0.26}
 \end{scope}
 
 % ------------------------------------------------------------------ (c)
-\begin{scope}[shift={(0,-3.42)}]
+\begin{scope}[shift={(0,-3.32)}]
   \node[anchor=north west, inner sep=0pt] at (0,0) {\paneltitle{c}{What the spectrum determines, and what lies beyond it}};
-  % cards: fixed width, two lines each
-  \tikzset{card/.style={tc card, minimum height=0.98cm},
-           hub/.style={card, fill=tcNavyTint, draw=tcNavy, line width=0.6pt},
-           any/.style={card, fill=tcAmberTint, draw=tcAmber, line width=0.6pt}}
+  \tikzset{card/.style={tc box, minimum height=0.86cm},
+           hub/.style={card, fill=tcBlueTint, draw=tcBlue, line width=0.7pt},
+           beyond/.style={tc box, minimum height=0.5cm},
+           any/.style={beyond, fill=tcVermTint, draw=tcVerm, line width=0.7pt},
+           lbl/.style={font=\footnotesize, text=tcInk, inner sep=2pt, text height=1.5ex, text depth=0.4ex},
+           ref/.style={text=tcInkSoft}}
   \newcommand{\two}[2]{\strut#1\\[-1.5pt]{\footnotesize\color{tcInkSoft}\strut#2}}
   \node[card, anchor=west] (S) at (0,-0.98) {\two{merge schedule $S$}{ordered passes}};
   \node[card, anchor=east] (L) at (14,-0.98) {\two{language $L$}{periods $m_L(\rho)$}};
-  \node[hub, anchor=west]  (P) at ([xshift=2.6cm]S.east) {\two{spectrum $\Spec(S)$}{pairs $(\rho,2^j)$}};
-  \tikzset{lbl/.style={font=\footnotesize, text=tcInk, inner sep=2pt, text height=1.5ex, text depth=0.4ex}}
-  \draw[arr] ([yshift=4.5pt]S.east) -- node[lbl, above] {compute \textcolor{tcMute}{Alg.~\ref{alg:spectrum}}} ([yshift=4.5pt]P.west);
-  \draw[arr] ([yshift=-4.5pt]P.west) -- node[lbl, below] {realise \textcolor{tcMute}{Thm.~\ref{thm:realisation}}} ([yshift=-4.5pt]S.east);
-  \draw[arr] ([yshift=4.5pt]L.west) -- node[lbl, above] {least spectrum \textcolor{tcMute}{Cor.~\ref{cor:needs}}} ([yshift=4.5pt]P.east);
-  \draw[arr] ([yshift=-4.5pt]P.east) -- node[lbl, below] {$m_L\mid M_S$ \textcolor{tcMute}{Thm.~\ref{thm:needs}}} ([yshift=-4.5pt]L.west);
-  % what the spectrum determines, aligned on the spectrum box
-  \coordinate (W) at ([xshift=-1.0cm]P.west);
-  \coordinate (E) at ([xshift=0.45cm]P.east);
+  \node[hub] (P) at (6.62,-0.98) {\two{spectrum $\Spec(S)$}{pairs $(\rho,2^j)$}};
+  \draw[arr] ([yshift=4.5pt]S.east) -- node[lbl, above] {compute \textcolor{tcInkSoft}{Alg.~\ref{alg:spectrum}}} ([yshift=4.5pt]P.west);
+  \draw[arr] ([yshift=-4.5pt]P.west) -- node[lbl, below] {realise \textcolor{tcInkSoft}{Thm.~\ref{thm:realisation}}} ([yshift=-4.5pt]S.east);
+  \draw[arr] ([yshift=4.5pt]L.west) -- node[lbl, above] {least spectrum \textcolor{tcInkSoft}{Cor.~\ref{cor:needs}}} ([yshift=4.5pt]P.east);
+  \draw[arr] ([yshift=-4.5pt]P.east) -- node[lbl, below] {$m_L\mid M_S$ \textcolor{tcInkSoft}{Thm.~\ref{thm:needs}}} ([yshift=-4.5pt]L.west);
+  % what the spectrum determines, set as a small table under the spectrum
   \begin{scope}[every node/.style={lab}]
     \foreach \y/\what/\stmt/\rr in {
-        -1.86/counters/{one $\ZZ{M}$ per rotation of $\rho$}/{Thm.~\ref{thm:structure}},
-        -2.27/logic/{$\SF^{\tk_S}=\FO[{<},\RunPos_S]$}/{Thm.~\ref{thm:logic}},
-        -2.68/inclusion/{$\SF^{\tk_S}\subseteq\SF^{\tk_T}$ iff $M_S\mid M_T$}/{Cor.~\ref{cor:comparison}}} {
-      \node[anchor=base east, text=tcInkSoft, font=\footnotesize] at ([xshift=-0.2cm]W |- 0,\y) {\what};
-      \node[anchor=base west] at (W |- 0,\y) {\stmt};
-      \node[anchor=base west, font=\footnotesize, text=tcMute] at (E |- 0,\y) {\rr};
+        -1.92/counters/{one $\ZZ{M}$ per rotation of $\rho$}/{Thm.~\ref{thm:structure}},
+        -2.33/logic/{$\SF^{\tk_S}=\FO[{<},\RunPos_S]$}/{Thm.~\ref{thm:logic}},
+        -2.74/inclusion/{$\SF^{\tk_S}\subseteq\SF^{\tk_T}$ iff $M_S\mid M_T$}/{Cor.~\ref{cor:comparison}}} {
+      \node[anchor=base east, text=tcInkSoft, font=\footnotesize] at (4.89,\y) {\what};
+      \node[anchor=base west] at (5.09,\y) {\stmt};
+      \node[anchor=base west, font=\footnotesize, text=tcInkSoft] at (8.89,\y) {\rr};
     }
-    \node[anchor=base east, font=\footnotesize, text=tcInkSoft] at (14,-1.86) {deciding exposure is};
-    \node[anchor=base east, font=\footnotesize] at (14,-2.27) {PSPACE-complete \textcolor{tcMute}{Prop.~\ref{prop:pspace}}};
+    \node[anchor=base east, font=\footnotesize, text=tcInkSoft] at (14,-1.92) {deciding exposure is};
+    \node[anchor=base east, font=\footnotesize] at (14,-2.33) {PSPACE-complete \textcolor{tcInkSoft}{Prop.~\ref{prop:pspace}}};
   \end{scope}
   % beyond ordered schedules
-  \node[note, anchor=base] (div) at (P.center |- 0,-3.27) {beyond ordered merge schedules};
-  \draw[tcRule, line width=0.4pt] (0,-3.2) -- ([xshift=-6pt]div.west |- 0,-3.2) ([xshift=6pt]div.east |- 0,-3.2) -- (14,-3.2);
-  \node[card, anchor=west] (G) at (0,-4.12) {\two{greedy matching}{longest token first}};
-  \node[any]  (A) at (P.center |- 0,-4.12) {\two{every finite monoid}{in a last-token test}};
-  \node[card, anchor=east] (Q) at (14,-4.12) {\two{priority pair lists}{forward reference}};
-  \draw[arr] (A.west) -- node[lbl, above] {realise} node[lbl, below, text=tcMute] {Thm.~\ref{thm:universal}} (G.east);
-  \draw[arr] (A.east) -- node[lbl, above] {realise} node[lbl, below, text=tcMute] {Prop.~\ref{prop:priority}} (Q.west);
+  \node[note, anchor=base] (div) at (6.62,-3.3) {beyond ordered merge schedules};
+  \draw[tcRule, line width=0.4pt] (0,-3.23) -- ([xshift=-6pt]div.west |- 0,-3.23) ([xshift=6pt]div.east |- 0,-3.23) -- (14,-3.23);
+  \node[beyond, anchor=west] (G) at (0,-3.92) {greedy matching};
+  \node[any] (A) at (6.62,-3.92) {every finite monoid};
+  \node[beyond, anchor=east] (Q) at (14,-3.92) {unrestricted priority lists};
+  \draw[arr] (A.west) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Thm.~\ref{thm:universal}} (G.east);
+  \draw[arr] (A.east) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Prop.~\ref{prop:priority}} (Q.west);
 \end{scope}
 \end{tikzpicture}

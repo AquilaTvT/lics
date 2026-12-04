@@ -11,29 +11,18 @@ patterns $\rho$ we use the 94 printable non-space ASCII characters, three whites
 characters and ten short strings such as \tok{..}, \tok{ha} and \tok{01}, which test
 rotations and powers beyond single-character runs.
 
-\begin{table}[t]
-\centering
-\caption{Measured periods $p$ of $\tok{x}\rho^n\tok{x}$ over the 107 patterns $\rho$, per
-tokenizer: the number of patterns with $p>1$, the largest $p$, and the periods that are not
-powers of two, with the source the predictor assigns to them. Prediction and measurement
-agree on every pattern.}
-\label{tab:production}
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{0.95}
-\input{generated/tab_production.tex}
-\end{table}
 
 \begin{figure}[tb]
 \centering
 \input{generated/fig_production}
-\caption{Measured periods on 13 of the 107 patterns (\textvisiblespace{} and
-\texttt{\textbackslash n} are space and newline). Colour encodes the value of the period,
-not its source. Navy tiles: powers of two, darker for longer periods; in the BPE rows they
-are spectrum predictions, except for patterns whose power-building merges are out of order
-in Mistral and Llama-2. Grey numerals: period~1. Amber tiles: other periods, from
-preprocessing (three-digit chunks in cl100k, o200k and OLMo-2; added space tokens in Pythia
-and Phi-2) or from WordPiece and Unigram segmentation. Every entry agrees with its
-prediction.}
+\caption{The spectrum of fifteen production tokenizers. Each row places the 107
+patterns $\rho$ at the measured period $p$ of $\tok{x}\rho^n\tok{x}$ on a logarithmic
+axis; dot area counts patterns. Blue dots are powers of two and sit on the vertical
+lines; in the BPE rows they are spectrum predictions, except for the ten patterns per
+list whose power-building merges are out of order in Mistral and Llama-2. Grey dots are
+period~1. Vermilion dots are the other periods, listed on the right: three-digit chunks
+in cl100k, o200k and OLMo-2, added whitespace tokens in Pythia and Phi-2, and WordPiece
+and Unigram segmentation. Every measured period equals its prediction.}
 \label{fig:production}
 \end{figure}
 
@@ -67,7 +56,7 @@ of these two lists we still use the spectrum predictor, now outside the hypothes
 theorems, so its agreement there is empirical.
 
 \subparagraph*{Results.} The final predictions agree with the measured periods on all
-\ProdPairs{} tokenizer--pattern pairs (\cref{tab:production,fig:production}). Of the
+\ProdPairs{} tokenizer--pattern pairs (\cref{fig:production}). Of the
 \ProdBPEPairs{} spectrum predictions, \ProdBPECounters{} predict a period greater than
 one, and each was measured exactly; \ProdBPECountersConverted{} of these lie in the two
 converted lists. The largest was \ProdMaxBPE{}, for Pythia's hyphens. The remaining
@@ -86,4 +75,4 @@ entries and between \SpecSelfMin{} and \SpecSelfMax{} kept self-merges; cl100k
 has \SpecGptFourEntries{} entries. Every modulus is at most \SpecModSecond{}
 except in \SpecModTopName's table, which assigns \ProdMaxBPE{} to the hyphen and
 \SpecModTop{} to the space symbol. Its added tokens match runs of up to 24 spaces
-before BPE sees them, so the measured period of space runs is 24 (\cref{tab:production}).
+before BPE sees them, so the measured period of space runs is 24 (\cref{fig:production}).

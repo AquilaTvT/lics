@@ -78,6 +78,7 @@ print(image_is_star_free(synthesize_spectrum("ab", {"a": 2}), runs))   # False
 |---|---|---|---|
 | `experiments/e1_exhaustive.py` | machine checks of the structure theorems | `data/e1_summary.json`, `data/e1a_by_k.csv`, `data/e1d_groups.csv` | ~15 min |
 | `experiments/e1e_languages.py` | languages through schedules: the needed spectrum against star-free token images | `data/e1e_languages.json`, `data/e1e_languages.csv` | ~10 s |
+| `experiments/e1f_moduli.py` | moduli of the two letters over all schedules of E1a (the pyramid figure) | `data/e1f_moduli.csv` | ~10 s |
 | `experiments/e2_production.py` | fifteen production tokenizers | `data/e2_production.csv` | ~40 min |
 | `experiments/e2b_semantics.py` | pass semantics vs. official tiktoken | `data/e2b_semantics.json` | ~10 min |
 | `experiments/e2c_monotone.py` | forward references in the eight pair-rank merge lists | `data/e2_monotone.json` | |
@@ -96,10 +97,11 @@ pgfplots and TikZ sources for the data figures (`fig_*.tex`), LaTeX tables
 (`tab_*.tex`), and `numbers.tex`, which holds every number quoted in the paper
 as a macro. The paper and the supplement typeset these sources directly, so the
 figures use the fonts of the text. `figures/figstyle.tex` fixes the colours (a dark
-ink and greys plus two accents: in the overview figure navy marks ordered merge
-schedules and amber the segmenters beyond them; in the period grid a navy ramp of
-equal CIELAB lightness steps shows the powers of two 2 to 256 and amber every other
-period), the panel titles and the shared `aquila` axis style. `figures/preview.tex` typesets all of them, one per page:
+ink and greys plus two accents, blue `#2166AC` for what an ordered merge schedule
+counts and vermilion `#C2562F` for what other segmenters or preprocessing count),
+the panel titles and the shared `aquila` axis style. Figure 2 places every measured
+pattern of every tokenizer on a log2 period axis, so the powers of two sit on the
+grey lattice lines. `figures/preview.tex` typesets all of them, one per page:
 
 ```
 python figures/make_figures.py
@@ -120,6 +122,8 @@ cd figures && pdflatex preview.tex      # figures/preview.pdf
 * `e1e_languages.csv`: one row per schedule and language: which part of the
   experiment, how the schedule was chosen, its spectrum, the needed spectrum of
   the language (or `infinite`), the two criteria and whether they agree.
+* `e1f_moduli.csv`: number of steps k, log2 of the moduli of a and of b, and the
+  number of schedules with that combination.
 * `e3_probe.csv`: model, pattern, layer, modulus m, probe accuracy, accuracy of a
   probe that reads only the last eight token identities, prediction gcd(m, M)/m, M.
 * `e4_train.csv`: task, tokenizer, seed, modulus, in-distribution and extrapolation

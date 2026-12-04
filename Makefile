@@ -27,6 +27,7 @@ test:
 data:
 	cd code && $(PY) experiments/e1_exhaustive.py
 	cd code && $(PY) experiments/e1e_languages.py
+	cd code && $(PY) experiments/e1f_moduli.py
 	cd code && $(PY) experiments/e2_production.py
 	cd code && $(PY) experiments/e2b_semantics.py
 	cd code && $(PY) experiments/e2c_monotone.py

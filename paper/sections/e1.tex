@@ -1,3 +1,15 @@
+\begin{figure}[tb]
+\centering
+\input{generated/fig_moduli}
+\caption{The moduli of the two letters over all \EoneFSchedules{} pair-rank schedules over
+$\{a,b\}$ with fresh targets and one to five steps. The cell reached from the apex by $i$
+steps down to the right and $j$ steps down to the left counts the schedules with
+$M_S(a)=2^i$ and $M_S(b)=2^j$; the two edges carry these moduli. Every pair with
+$i+j\le5$ occurs and no other, as \cref{thm:realisation} predicts, and the bottom row is a
+row of Pascal's triangle.}
+\label{fig:moduli}
+\end{figure}
+
 We enumerated every pair-rank schedule over $\{a,b\}$ with fresh targets and one to
 five steps, \EoneLists{} schedules in total. For each we
 built the minimal subsequential transducer (onward normalisation and partition
@@ -5,7 +17,11 @@ refinement), generated its transition monoid and listed its maximal subgroups. I
 \EoneOK{} cases every nontrivial maximal subgroup is cyclic, and the multiset of their
 orders contains exactly $|\rho|$ copies of $M_S(\rho)$ for each entry of the spectrum
 computed as in \cref{def:spectrum}; in particular the monoid is aperiodic exactly when
-that spectrum is empty (\EoneAperiodic{} schedules). The same checks pass for
+that spectrum is empty (\EoneAperiodic{} schedules). Over the same schedules the
+moduli of the two letters fill exactly the triangle that \cref{thm:realisation} allows
+(\cref{fig:moduli}): with $k$ steps, $M_S(a)=2^i$ and $M_S(b)=2^j$ satisfy $i+j\le k$,
+every such pair occurs, and the schedules with $i+j=k$ are the $\binom{k}{i}$
+interleavings of the two doubling chains. The same checks pass for
 \EoneBLists{} random schedules over two and three letters with up to ten steps,
 \EoneBTokenRank{} of them token-rank. To check that periods on runs do not depend on
 the context (\cref{lem:stability}), we drew \EoneCCases{} schedules and contexts

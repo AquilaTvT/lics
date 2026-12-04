@@ -71,115 +71,185 @@ HEAD_LABELS = {" ": r"\textvisiblespace", "\n": r"\textbackslash n", "_": r"\_"}
 
 
 # ---------------------------------------------------------------- Fig. production
+# notes for the periods that are not powers of two, by tokenizer (pattern, cause)
+ODD_NOTES = {
+    "cl100k_base": "3\\,digits", "o200k_base": "3\\,digits", "olmo2": "3\\,digits",
+    "pythia": "24\\,spaces", "phi2": "9\\,tabs, 31\\,spaces",
+}
+
+
 def fig_production(rows):
-    """Measured periods on 13 patterns for the 15 tokenizers, as a grid of tiles with
-    a one-line key. Powers of two take the navy ramp of the style (tcQ2..tcQ256), other
-    periods the amber accent; period 1 is a grey numeral without a tile."""
-    by = {(r["tokenizer"], r["pattern"]): r for r in rows}
-    present = [t for t in TOKENIZER_ORDER if any(k[0] == t[0] for k in by)]
-    X0, W, H, GAP, GROUP = 1.95, 0.72, 0.40, 0.05, 0.16
+    """The spectrum of each tokenizer: every pattern is placed at its measured period
+    on a log2 axis, one row per tokenizer, with dot area proportional to the number of
+    patterns. Powers of two lie on the vertical lattice lines (blue), period 1 is grey,
+    every other period is vermilion and listed in the notes column. Row groups (the
+    segmentation algorithm) are labelled on the left."""
+    import math
+    by_tok = defaultdict(Counter)
+    for r in rows:
+        if r["measured"]:
+            by_tok[r["tokenizer"]][int(r["measured"])] += 1
+    present = [t for t in TOKENIZER_ORDER if t[0] in by_tok]
+    npat = {t: sum(c.values()) for t, c in by_tok.items()}
+    if len(set(npat.values())) != 1:
+        raise ValueError("fig_production: tokenizers were measured on different pattern sets")
+    X0, W, H, GROUP = 3.70, 0.92, 0.355, 0.17   # p=1 at X0, one octave per W
+    XNAME, XBRACE = 3.37, 1.52                   # right edge of the names, group rule
+    RMAX, RMIN, CMAX = 0.152, 0.040, 60.0
+
+    def xpos(p):
+        return X0 + math.log2(p) * W
+
+    def radius(c):
+        return max(RMIN, RMAX * math.sqrt(c / CMAX))
+
+    xn = xpos(256) + 0.40          # notes column
     out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,",
-           r"  num/.style={anchor=base, inner sep=0pt, text height=1.5ex, text depth=0.3ex},",
-           r"  tile/.style={rounded corners=1.3pt, draw=none}]"]
-    for j, p in enumerate(GRID_PATTERNS):
-        out.append(r"\node[num, font=\footnotesize\ttfamily, text=tcInk] at (%.3f, 0.12) {%s};"
-                   % (X0 + (j + 0.5) * W, HEAD_LABELS.get(p, p)))
-    out.append(r"\draw[tcRule, line width=0.4pt] (%.3f,-0.02) -- (%.3f,-0.02);"
-               % (X0 + GAP, X0 + len(GRID_PATTERNS) * W - GAP))
-    y, prev, fams = -0.08, None, []
+           r"  lab/.style={inner sep=0pt, text height=1.5ex, text depth=0.3ex},",
+           r"  dot/.style={draw=white, line width=0.35pt}]"]
+    yh = 0.0
+    out.append(r"\node[lab, anchor=base east, text=tcInkSoft] at (%.3f,%.3f) {period $p$};" % (XNAME, yh))
+    for k in range(9):
+        out.append(r"\node[lab, anchor=base, text=tcInk] at (%.3f,%.3f) {%d};" % (xpos(2 ** k), yh, 2 ** k))
+    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {other periods};" % (xn, yh))
+    y, prev, fams, ys = -0.33, None, [], []
     for tid, label, fam in present:
         if prev is not None and fam != prev:
             y -= GROUP
         prev = fam
-        y -= H
-        out.append(r"\node[num, anchor=base east, text=tcInk] at (%.3f, %.3f) {%s};"
-                   % (X0 - 0.12, y + H / 2 - 0.1, label))
-        for j, p in enumerate(GRID_PATTERNS):
-            r = by.get((tid, repr(p)))
-            if r is None or not r["measured"]:
-                continue
-            m = int(r["measured"])
-            x0 = X0 + j * W
-            star = "" if r["agree"] == "1" else "*"
-            if m == 1:
-                out.append(r"\node[num, text=tcMute] at (%.3f,%.3f) {1%s};" % (x0 + W / 2, y + H / 2 - 0.1, star))
-                continue
-            if is_pow2(m):
-                fill, text, num = "tcQ%d" % min(m, 256), ("white" if m >= 32 else "tcInk"), str(m)
-            else:
-                fill, text, num = "tcAmber", "white", r"\textbf{%d}" % m
-            out.append(r"\fill[tile, %s] (%.3f,%.3f) rectangle (%.3f,%.3f);"
-                       % (fill, x0 + GAP / 2, y + GAP / 2, x0 + W - GAP / 2, y + H - GAP / 2))
-            out.append(r"\node[num, text=%s] at (%.3f,%.3f) {%s%s};" % (text, x0 + W / 2, y + H / 2 - 0.1, num, star))
+        ys.append(y)
         if fams and fams[-1][0] == fam:
             fams[-1][2] = y
         else:
-            fams.append([fam, y + H, y])
-    xr = X0 + len(GRID_PATTERNS) * W + 0.16
-    for fam, top, bottom in fams:
+            fams.append([fam, y, y])
+        y -= H
+    top, bottom = ys[0] + H / 2, ys[-1] - H / 2
+    for k in range(9):
+        out.append(r"\draw[tcLattice, line width=0.5pt] (%.3f,%.3f) -- (%.3f,%.3f);"
+                   % (xpos(2 ** k), top + 0.02, xpos(2 ** k), bottom - 0.02))
+    out.append(r"\draw[tcRule, line width=0.4pt] (%.3f,%.3f) -- (%.3f,%.3f);"
+               % (XNAME - 1.2, top + 0.08, xn + 2.25, top + 0.08))
+    for (tid, label, fam), yc in zip(present, ys):
+        out.append(r"\node[lab, anchor=base east, text=tcInk] at (%.3f,%.3f) {%s};" % (XNAME, yc - 0.1, label))
+        counts = by_tok[tid]
+        for p in sorted(counts):
+            c = counts[p]
+            colour = "tcMute" if p == 1 else ("tcBlue" if is_pow2(p) else "tcVerm")
+            dy = 0.0
+            # a period just below a power of two that the same row also has: lift it clear
+            if not is_pow2(p) and any(abs(xpos(q) - xpos(p)) < 0.12 for q in counts if q != p):
+                dy = 0.11
+            out.append(r"\fill[dot, %s] (%.3f,%.3f) circle[radius=%.3f];" % (colour, xpos(p), yc + dy, radius(c)))
+        odd = sorted(p for p in counts if not is_pow2(p))
+        if odd:
+            note = ODD_NOTES.get(tid, ", ".join(str(p) for p in odd))
+            out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {%s};" % (xn, yc - 0.1, note))
+    # row groups: the segmentation algorithm, on the left
+    for fam, ytop, ybot in fams:
         out.append(r"\draw[tcRule, line width=0.45pt] (%.3f,%.3f) -- (%.3f,%.3f);"
-                   % (xr, top - GAP, xr, bottom + GAP))
-        for i, part in enumerate(fam.replace(", ", ",\n").split("\n")):
-            out.append(r"\node[num, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {%s};"
-                       % (xr + 0.12, top - H / 2 - 0.1 - i * H, part))
-    # key: one line under the grid
-    yk = y - 0.62
-    kx = X0
-    out.append(r"\node[num, anchor=base east, text=tcInkSoft] at (%.3f,%.3f) {period};" % (X0 - 0.12, yk))
-    out.append(r"\node[num, text=tcMute] at (%.3f,%.3f) {1};" % (kx + W / 2, yk))
-    for k in range(1, 9):
-        m = 2 ** k
-        x0 = kx + k * W
-        out.append(r"\fill[tile, tcQ%d] (%.3f,%.3f) rectangle (%.3f,%.3f);"
-                   % (m, x0 + GAP / 2, yk - 0.1 + GAP / 2, x0 + W - GAP / 2, yk - 0.1 + H - GAP / 2))
-        out.append(r"\node[num, text=%s] at (%.3f,%.3f) {%d};" % ("white" if m >= 32 else "tcInk", x0 + W / 2, yk, m))
-    x0 = kx + 9 * W + 0.25
-    out.append(r"\fill[tile, tcAmber] (%.3f,%.3f) rectangle (%.3f,%.3f);"
-               % (x0 + GAP / 2, yk - 0.1 + GAP / 2, x0 + W - GAP / 2, yk - 0.1 + H - GAP / 2))
-    out.append(r"\node[num, text=white] at (%.3f,%.3f) {\textbf{3}};" % (x0 + W / 2, yk))
-    out.append(r"\node[num, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {other periods};" % (x0 + W + 0.12, yk))
+                   % (XBRACE, ytop + H / 2 - 0.04, XBRACE, ybot - H / 2 + 0.04))
+        parts = fam.replace(", ", ",\n").split("\n")
+        for i, part in enumerate(parts):
+            out.append(r"\node[lab, anchor=base east, text=tcInkSoft] at (%.3f,%.3f) {%s};"
+                       % (XBRACE - 0.12, ytop - 0.1 - i * H, part))
+    # key: colour, then dot area
+    yk = bottom - 0.45
+    kx = X0 - 0.05
+    for colour, text, step in (("tcBlue", "power of two", 2.05), ("tcVerm", "other period", 2.05),
+                               ("tcMute", "period $1$", 1.75)):
+        out.append(r"\fill[dot, %s] (%.3f,%.3f) circle[radius=0.062];" % (colour, kx, yk + 0.072))
+        out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {%s};" % (kx + 0.13, yk, text))
+        kx += step
+    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {patterns per dot};" % (kx, yk))
+    kx += 2.38
+    for c in (1, 10, 50):
+        r = radius(c)
+        out.append(r"\fill[dot, tcInkSoft] (%.3f,%.3f) circle[radius=%.3f];" % (kx + r, yk + 0.072, r))
+        out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {%d};" % (kx + 2 * r + 0.07, yk, c))
+        kx += 2 * r + 0.6
     out.append(r"\end{tikzpicture}")
     write_tex("fig_production.tex", "data/e2_production.csv", "\n".join(out))
 
 
-def table_production(rows, macros):
+def fig_moduli(rows, macros):
+    """The moduli of the two letters over all schedules of E1a, as a pyramid: the
+    cell (i, j) counts the schedules with M_S(a) = 2^i and M_S(b) = 2^j, rows by
+    i + j. Every cell with i + j <= K is occupied, no other, and the bottom row
+    holds the binomial coefficients C(K, i)."""
+    import math
+    K = max(int(r["k"]) for r in rows)
+    cells = Counter()
+    for r in rows:
+        cells[(int(r["log2_a"]), int(r["log2_b"]))] += int(r["schedules"])
+    want = {(i, j) for i in range(K + 1) for j in range(K + 1 - i)}
+    if set(cells) != want:
+        raise ValueError("E1f: the occupied cells are not the triangle i + j <= %d" % K)
+    for i in range(K + 1):
+        if cells[(i, K - i)] != math.comb(K, i):
+            raise ValueError("E1f: the bottom row is not a row of binomial coefficients")
+    total = sum(cells.values())
+    macros["EoneFSchedules"] = fmt_int(total)
+    macros["EoneFSteps"] = str(K)
+    CW, CH, GAP = 1.22, 0.47, 0.05
+    cmax = max(cells.values())
+    out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,",
+           r"  lab/.style={inner sep=0pt, text height=1.5ex, text depth=0.3ex}]"]
+    for (i, j), c in sorted(cells.items()):
+        s_ = i + j
+        x, y = (i - j) * CW / 2, -s_ * CH
+        t = math.log10(c) / math.log10(cmax)
+        shade = round(8 + 82 * t)
+        txt = "white" if shade > 55 else "tcInk"
+        edge = r", draw=tcInkSoft, line width=0.5pt" if s_ == K else ""
+        out.append(r"\path[fill=tcBlue!%d%s, rounded corners=1pt] (%.3f,%.3f) rectangle (%.3f,%.3f);"
+                   % (shade, edge, x - CW / 2 + GAP, y - CH / 2 + GAP, x + CW / 2 - GAP, y + CH / 2 - GAP))
+        out.append(r"\node[lab, font=\scriptsize, text=%s] at (%.3f,%.3f) {%s};" % (txt, x, y, fmt_int(c)))
+    # the two edges carry the moduli of b (left) and of a (right)
+    for k in range(K + 1):
+        out.append(r"\node[lab, anchor=east, text=tcInkSoft] at (%.3f,%.3f) {%d};"
+                   % (-k * CW / 2 - CW / 2 - 0.08, -k * CH, 2 ** k))
+        out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {%d};"
+                   % (k * CW / 2 + CW / 2 + 0.08, -k * CH, 2 ** k))
+    out.append(r"\node[lab, anchor=north east, text=tcInk] at (%.3f,%.3f) {$M_S(b)$};"
+               % (-K * CW / 2 - CW / 2 + 0.25, -K * CH - 0.34))
+    out.append(r"\node[lab, anchor=north west, text=tcInk] at (%.3f,%.3f) {$M_S(a)$};"
+               % (K * CW / 2 + CW / 2 - 0.25, -K * CH - 0.34))
+    # on the right: the colour key level with the apex, the notes level with the bottom row
+    xr = K * CW / 2 + CW / 2 + 1.0
+    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {schedules per cell};" % (xr, -0.07))
+    for n, val in enumerate((1, 10, 100, 1000, 10000)):
+        t = math.log10(val) / math.log10(cmax)
+        shade = round(8 + 82 * t)
+        out.append(r"\fill[tcBlue!%d, rounded corners=0.8pt] (%.3f,%.3f) rectangle ++(0.5,0.22);"
+                   % (shade, xr + n * 0.56, -0.5))
+        label = {1: "1", 10: "10", 100: r"$10^2$", 1000: r"$10^3$", 10000: r"$10^4$"}[val]
+        out.append(r"\node[lab, anchor=base, font=\scriptsize, text=tcInkSoft] at (%.3f,%.3f) {%s};"
+                   % (xr + n * 0.56 + 0.25, -0.82, label))
+    out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {bottom row: $\binom{%d}{i}$ schedules,};"
+               % (xr, -K * CH + 0.30, K))
+    out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {the interleavings of the};" % (xr, -K * CH - 0.08))
+    out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {two doubling chains};" % (xr, -K * CH - 0.46))
+    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {and nothing below it};" % (xr, -K * CH - 0.84))
+    out.append(r"\end{tikzpicture}")
+    write_tex("fig_moduli.tex", "data/e1f_moduli.csv", "\n".join(out))
+
+
+def production_numbers(rows, macros):
+    """Summary numbers of E2; every prediction must agree with its measurement."""
     groups = defaultdict(list)
     for r in rows:
         groups[r["tokenizer"]].append(r)
-    src_short = {"regex-chunker": "digit chunks", "pretokenizer-chunker": "digit chunks",
-                 "added-tokens": "added tokens", "unigram-rate": "Unigram",
-                 "wordpiece-greedy": "greedy", "bpe-spectrum": "BPE",
-                 "bpe-nonmonotone-greedy": "out-of-order merges"}
-    lines = [r"\begin{tabular}{@{}llrrl@{}}", r"\toprule",
-             r"Tokenizer & Segmentation & $p>1$ & largest $p$ & Periods other than $2^j$ (source) \\",
-             r"\midrule"]
     total = agree = 0
-    last_fam = None
     for tid, label, fam in TOKENIZER_ORDER:
         rs = groups.get(tid)
         if not rs:
             continue
         a = sum(int(r["agree"]) for r in rs)
-        meas = [int(r["measured"]) for r in rs if r["measured"]]
-        cnt = sum(1 for m in meas if m > 1)
-        mx = max(meas) if meas else 0
-        odd = sorted({(int(r["measured"]), r["source"]) for r in rs if r["measured"] and not is_pow2(int(r["measured"]))})
-        oddtxt = ", ".join("%d" % m for m in sorted({m for m, _ in odd}))
-        if odd:
-            oddtxt += " (%s)" % ", ".join(sorted({src_short.get(s, s) for _, s in odd}))
-        if last_fam is not None and fam != last_fam:
-            lines.append(r"\addlinespace[3pt]")
-        shown_fam = fam if fam != last_fam else ""
-        last_fam = fam
-        # the caption states that prediction and measurement agree on every pattern
+        # the captions state that prediction and measurement agree on every pattern
         if a != len(rs):
             raise ValueError("%s: %d of %d predictions disagree" % (label, len(rs) - a, len(rs)))
-        lines.append(r"%s & %s & %d & %d & %s \\" % (label, shown_fam, cnt, mx, oddtxt or "--"))
         total += len(rs)
         agree += a
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    with open(os.path.join(OUT, "tab_production.tex"), "w") as f:
-        f.write("\n".join(lines) + "\n")
     sources = Counter(r["source"] for r in rows)
     macros["ProdOtherPairs"] = fmt_int(total - sources["bpe-spectrum"])
     macros["ProdUnigramPairs"] = fmt_int(sources["unigram-rate"])
@@ -221,7 +291,7 @@ def table_production_full(rows):
     lines = [r"\begin{longtable}{@{}l" + "r" * len(toks) + "@{}}",
              r"\caption{Least measured signature period for each pattern and tokenizer in the sampled length window. Each entry"
              r" agrees with the predictor used for that pair. Periods other than powers of two are"
-             r" in bold amber, as in Figure~\mref{fig:production}.}\label{tab:full}\\",
+             r" in bold vermilion, the colour they have in Figure~\mref{fig:production}.}\label{tab:full}\\",
              r"\toprule", "pattern & " + head + r" \\", r"\midrule", r"\endfirsthead",
              r"\toprule", "pattern & " + head + r" \\", r"\midrule", r"\endhead"]
     for p in pats:
@@ -232,7 +302,7 @@ def table_production_full(rows):
                 cells.append("--")
                 continue
             m = int(r["measured"])
-            c = str(m) if is_pow2(m) else r"\textcolor{tcAmberDeep}{\textbf{%d}}" % m
+            c = str(m) if is_pow2(m) else r"\textcolor{tcVerm}{\textbf{%d}}" % m
             if r["agree"] != "1":
                 c += "*"
             cells.append(c)
@@ -348,21 +418,21 @@ def fig_readout(acc, trows):
            r"\addlegendentry{Pythia-160m}",
            # the space runs at m = 3: the same input, M = 1 (GPT-2) against M = 24 (Pythia)
            r"\draw[tcMute, line width=0.6pt] (axis cs:%.4f,%.4f) circle[radius=3.6pt];" % (gx, gy),
-           r"\draw[tcAmber, line width=0.8pt] (axis cs:%.4f,%.4f) circle[radius=3.6pt];" % (px, py),
+           r"\draw[tcVerm, line width=0.8pt] (axis cs:%.4f,%.4f) circle[radius=3.6pt];" % (px, py),
            r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.45,0.27);" % (gx + 0.03, gy - 0.025),
            r"\node[note, anchor=west] at (axis cs:0.45,0.27) {GPT-2, $M=1$};",
            r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.93,0.83);" % (px - 0.01, py - 0.05),
-           r"\node[note, anchor=north east, text=tcAmberDeep] at (axis cs:0.97,0.83) {Pythia, $M=24$};",
+           r"\node[note, anchor=north east, text=tcInk] at (axis cs:0.97,0.83) {Pythia, $M=24$};",
            r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean abs.\ deviation \ProbeMAE};",
            r"\nextgroupplot",
            r"\addplot[tcRule, densely dashed, line width=0.55pt, forget plot] coordinates {(0,0) (1,1)};",
            r"\addplot[only marks, mark=*, mark size=1.75pt, mark options={fill=white, draw=tcMute, line width=0.55pt}]",
            "  coordinates {%s};" % coords(fams["characters"]),
            r"\addlegendentry{characters}",
-           r"\addplot[only marks, mark=square*, mark size=1.55pt, mark options={fill=tcNavy, draw=white, line width=0.25pt}]",
+           r"\addplot[only marks, mark=square*, mark size=1.55pt, mark options={fill=tcBlue, draw=white, line width=0.25pt}]",
            "  coordinates {%s};" % coords(fams["BPE"]),
            r"\addlegendentry{BPE}",
-           r"\addplot[only marks, mark=triangle*, mark size=2.2pt, mark options={fill=tcAmber, draw=white, line width=0.25pt}]",
+           r"\addplot[only marks, mark=triangle*, mark size=2.2pt, mark options={fill=tcVerm, draw=white, line width=0.25pt}]",
            "  coordinates {%s};" % coords(fams["greedy"]),
            r"\addlegendentry{greedy}",
            r"\draw[lead] (axis cs:0.985,%.4f) -- (axis cs:0.80,0.33);" % gmid,
@@ -643,7 +713,7 @@ REQUIRED = ["EoneLists", "EoneAperiodic", "EoneOK", "EoneBLists", "EoneBTokenRan
             "ProdAgree", "ProdTokenizers", "ProdBPEPairs", "ProdBPENonPow", "ProdBPECounters", "ProdMaxBPE",
             "ProbeMAE", "ProbeLayer", "ProbeGptSpaceThree", "ProbePythiaSpaceThree", "ProbePythiaDashThree", "ProbeGptDashThree",
             "ProbeGptDashThirtytwo", "ProbeTokGap", "ProbeExposedMean", "ProbeExposedCount", "ProbeSameRefCount",
-            "ProbeSameRefMaxGap", "ProbeLayerMAEMin", "ProbeLayerMAEMax", "ProdBPECountersConverted", "ProbeDiffRefCount", "ProbeDiffRefMinGap", "ProbeDiffRefMeanGap", "TrainMAE", "TrainRuns", "TrainScores", "TrainParityGreedy", "TrainParityBPE",
+            "ProbeSameRefMaxGap", "ProbeLayerMAEMin", "ProbeLayerMAEMax", "ProdBPECountersConverted", "ProbeDiffRefCount", "ProbeDiffRefMinGap", "ProbeDiffRefMeanGap", "TrainMAE", "TrainRuns", "TrainScores", "EoneFSchedules", "EoneFSteps", "TrainParityGreedy", "TrainParityBPE",
             "TrainParityChars", "TrainBPEExposed", "TrainGreedySixExposed", "TrainGreedyThreeModThree",
             "TrainGreedyThreeModThreeID", "SemDistinctMin", "SemDistinctMax", "SemMismatches", "NonMonoMistral",
             "NonMonoLlama", "MonoListsClean", "MonoListsAll", "ProdNonMonoRows", "EoneEPairs", "EoneETrue",
@@ -742,7 +812,8 @@ def main():
     monotone_numbers(macros)
     spectra_numbers(macros)
     fig_production(rows)
-    table_production(rows, macros)
+    fig_moduli(read_csv("e1f_moduli.csv"), macros)
+    production_numbers(rows, macros)
     table_production_full(rows)
     acc = probe_table(prows)
     probe_numbers(acc, macros)

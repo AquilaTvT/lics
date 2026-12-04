@@ -2,48 +2,40 @@
 % Every figure is drawn by TikZ or pgfplots inside the document, so it uses the
 % fonts of the text: \small (9 pt) for titles and axis labels, \footnotesize (8 pt)
 % for ticks, entries and notes, and the sans-serif bold of the LIPIcs headings for
-% panel titles.
+% panel letters. Strokes are 0.4-0.8 pt.
 %
-% Two accent colours; everything else is ink and grey. Figure 1 colours by source:
-% navy for what an ordered merge schedule counts, amber for segmenters beyond it
-% (greedy matching, priority lists with forward references). Figure 2 colours by
-% value: a navy ramp for the powers of two 2,...,256, with equal steps in CIELAB
-% lightness, and amber for every other period.
+% Ink and greys carry the structure; two accents carry the claims. Blue marks what
+% an ordered merge schedule counts, vermilion what other segmenters or preprocessing
+% count (the pair passes colour-blind separation checks: Delta E 19.7 under
+% protanopia, contrast at least 3:1 on white). Text is always ink, never the accent
+% of the mark beside it. Data points sit on thin grey lattice lines where the theory
+% says they must (the powers of two in Figure 2, equality in Figure 3).
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.18}
 
 \definecolor{tcInk}{HTML}{1E1E1E}
-\definecolor{tcInkSoft}{HTML}{5E5E5E}
-\definecolor{tcMute}{HTML}{8C8C8C}
-\definecolor{tcRule}{HTML}{C8C8C8}
-\definecolor{tcGrid}{HTML}{ECECEC}
-\definecolor{tcChip}{HTML}{EEF0F3}
-\definecolor{tcCard}{HTML}{F4F5F7}
-\definecolor{tcNavy}{HTML}{185080}
-\definecolor{tcNavyTint}{HTML}{E7EEF7}
-\definecolor{tcAmber}{HTML}{D6822E}
-\definecolor{tcAmberDeep}{HTML}{B5651B}
-\definecolor{tcAmberTint}{HTML}{FBF0E5}
-% periods 2, 4, ..., 256
-\definecolor{tcQ2}{HTML}{EAF1FC}
-\definecolor{tcQ4}{HTML}{CAD7EB}
-\definecolor{tcQ8}{HTML}{ACBED9}
-\definecolor{tcQ16}{HTML}{8EA5C8}
-\definecolor{tcQ32}{HTML}{718CB7}
-\definecolor{tcQ64}{HTML}{5375A6}
-\definecolor{tcQ128}{HTML}{335E95}
-\definecolor{tcQ256}{HTML}{004885}
+\definecolor{tcInkSoft}{HTML}{4D4D4D}
+\definecolor{tcMute}{HTML}{8A8A8A}
+\definecolor{tcRule}{HTML}{C4C4C4}
+\definecolor{tcGrid}{HTML}{EBEBEB}
+\definecolor{tcLattice}{HTML}{D6D6D6}
+\definecolor{tcBlue}{HTML}{2166AC}
+\definecolor{tcBlueTint}{HTML}{E4EEF8}
+\definecolor{tcVerm}{HTML}{C2562F}
+\definecolor{tcVermTint}{HTML}{F9E6DD}
 
 \newcommand{\paneltitle}[2]{{\sffamily\bfseries\footnotesize #1}\hspace{0.45em}{\small #2}}
 
 \tikzset{
-  tc arrow/.style={-{Stealth[length=3.6pt,width=2.9pt]}, line width=0.5pt, draw=tcInkSoft},
-  tc card/.style={rounded corners=2pt, fill=tcCard, draw=none, inner xsep=5pt,
-    inner ysep=3pt, align=center, font=\small,
+  tc arrow/.style={-{Stealth[length=3.4pt,width=2.8pt]}, line width=0.5pt, draw=tcInkSoft},
+  tc box/.style={rounded corners=1.8pt, draw=tcInkSoft, line width=0.45pt, fill=white,
+    inner xsep=5pt, inner ysep=3pt, align=center, font=\small,
     execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
-  tc chip/.style={rounded corners=1.6pt, fill=tcChip, draw=none},
-  tc state/.style={circle, draw=tcInk, line width=0.5pt, fill=white, minimum size=0.46cm,
+  tc token/.style={rounded corners=1pt, draw=tcInkSoft, line width=0.4pt, fill=white},
+  tc token blue/.style={rounded corners=1pt, draw=tcBlue, line width=0.75pt, fill=tcBlueTint},
+  tc token verm/.style={rounded corners=1pt, draw=tcVerm, line width=0.75pt, fill=tcVermTint},
+  tc state/.style={circle, draw=tcInk, line width=0.5pt, fill=white, minimum size=0.44cm,
     inner sep=0pt, font=\footnotesize},
 }
 

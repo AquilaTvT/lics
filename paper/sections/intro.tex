@@ -21,14 +21,15 @@ a recogniser can distinguish on \emph{arbitrary} words?
 \begin{figure}[tb]
 \centering
 \input{figures/overview}
-\caption{Two segmentation rules on one run, and the results of this paper.
-(a)~The schedule $S=(\tok{a},\tok{a}),(\tok{aa},\tok{aa})$ leaves a suffix (blue) that
-spells $n\bmod 4$, so $\Spec(S)=\{(a,4)\}$; greedy matching with
-$\{\tok{a},\tok{aaa}\}$ leaves one (red) that spells $n\bmod 3$. (b)~Above the line,
-ordered merge schedules: each arrow is a result, from what it starts with to what it
-gives. Below it, greedy matching and priority lists with a forward reference, under
-which a test on the last token can have any finite monoid as a divisor of its
-syntactic monoid.}
+\caption{One run, the counters behind it, and the results of this paper.
+(a)~The schedule $S=(\tok{a},\tok{a}),(\tok{aa},\tok{aa})$ halves the run twice; the
+leftover tokens (navy) spell $n\bmod 4$, so $\Spec(S)=\{(a,4)\}$. Greedy matching with
+$\{\tok{a},\tok{aaa}\}$ leaves tokens (amber) that spell $n\bmod 3$. (b)~The states of the
+two minimal transducers on inputs $a^n$, labelled by $n\bmod 4$ and $n\bmod 3$; the filled
+state is the one reached after $a^{11}$. (c)~Each arrow is a result, from what it starts
+with to what it gives. Below the line, greedy matching and priority lists with a forward
+reference, under which a test on the last token can have any finite monoid as a divisor
+of its syntactic monoid.}
 \label{fig:overview}
 \end{figure}
 

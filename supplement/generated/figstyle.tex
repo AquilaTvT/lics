@@ -1,33 +1,49 @@
 % Figure style shared by the paper, the supplement and the code bundle.
 % Every figure is drawn by TikZ or pgfplots inside the document, so it uses the
-% fonts of the text: 9 pt (\small, the caption size) for axis labels and main
-% labels, 8.5 pt (\footnotesize) for ticks, legends and cell entries.
+% fonts of the text: \small (9 pt) for titles and axis labels, \footnotesize (8 pt)
+% for ticks, entries and notes, and the sans-serif bold of the LIPIcs headings for
+% panel titles.
 %
-% Colours: a dark ink, two greys, and two hues from ColorBrewer's RdBu scale.
-% Blue marks what an ordered merge schedule counts (powers of two); red marks
-% periods that come from elsewhere (greedy matching, preprocessing, Unigram).
-% Models are told apart by shape in neutral inks, never by these two hues.
+% Colour has one meaning throughout. Navy marks what an ordered merge schedule
+% counts (powers of two); amber marks counting that comes from elsewhere (greedy
+% matching, pre-tokenizers, WordPiece, Unigram). Everything else is ink and grey.
+% The navy ramp for periods 2,...,256 has equal steps in CIELAB lightness.
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.18}
 
-\definecolor{tcInk}{HTML}{1F1F1F}
-\definecolor{tcInkSoft}{HTML}{5A5A5A}
-\definecolor{tcRule}{HTML}{BDBDBD}
-\definecolor{tcGrid}{HTML}{E3E3E3}
-\definecolor{tcBlue}{HTML}{2166AC}
-\definecolor{tcBlueMid}{HTML}{92C5DE}
-\definecolor{tcBluePale}{HTML}{DCEAF4}
-\definecolor{tcRed}{HTML}{B2182B}
-\definecolor{tcRedMid}{HTML}{F4A582}
-\definecolor{tcRedPale}{HTML}{FBE3DA}
+\definecolor{tcInk}{HTML}{1E1E1E}
+\definecolor{tcInkSoft}{HTML}{5E5E5E}
+\definecolor{tcMute}{HTML}{8C8C8C}
+\definecolor{tcRule}{HTML}{C8C8C8}
+\definecolor{tcGrid}{HTML}{ECECEC}
+\definecolor{tcChip}{HTML}{EEF0F3}
+\definecolor{tcCard}{HTML}{F4F5F7}
+\definecolor{tcNavy}{HTML}{185080}
+\definecolor{tcNavyTint}{HTML}{E7EEF7}
+\definecolor{tcAmber}{HTML}{D6822E}
+\definecolor{tcAmberDeep}{HTML}{B5651B}
+\definecolor{tcAmberTint}{HTML}{FBF0E5}
+% periods 2, 4, ..., 256
+\definecolor{tcQ2}{HTML}{EAF1FC}
+\definecolor{tcQ4}{HTML}{CAD7EB}
+\definecolor{tcQ8}{HTML}{ACBED9}
+\definecolor{tcQ16}{HTML}{8EA5C8}
+\definecolor{tcQ32}{HTML}{718CB7}
+\definecolor{tcQ64}{HTML}{5375A6}
+\definecolor{tcQ128}{HTML}{335E95}
+\definecolor{tcQ256}{HTML}{004885}
+
+\newcommand{\paneltitle}[2]{{\sffamily\bfseries\footnotesize #1}\hspace{0.45em}{\small #2}}
 
 \tikzset{
-  tc arrow/.style={-{Stealth[length=4pt,width=3.2pt]}, line width=0.5pt, draw=tcInkSoft},
-  tc box/.style={draw=tcInkSoft, line width=0.45pt, rounded corners=1.5pt, fill=white,
-    inner sep=3pt, align=flush center, font=\footnotesize,
+  tc arrow/.style={-{Stealth[length=3.6pt,width=2.9pt]}, line width=0.5pt, draw=tcInkSoft},
+  tc card/.style={rounded corners=2pt, fill=tcCard, draw=none, inner xsep=5pt,
+    inner ysep=3pt, align=center, font=\small,
     execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
-  tc token/.style={draw=tcInkSoft, line width=0.4pt, rounded corners=0.8pt},
+  tc chip/.style={rounded corners=1.6pt, fill=tcChip, draw=none},
+  tc state/.style={circle, draw=tcInk, line width=0.5pt, fill=white, minimum size=0.46cm,
+    inner sep=0pt, font=\footnotesize},
 }
 
 % The house plot style, kept under the handle of the code package.
@@ -40,7 +56,7 @@
   tick align=outside, xtick pos=bottom, ytick pos=left,
   tick label style={font=\footnotesize, text=tcInk, inner sep=1.5pt},
   label style={font=\small, text=tcInk, inner sep=1.5pt},
-  grid style={draw=tcGrid, line width=0.35pt},
+  grid style={draw=tcGrid, line width=0.4pt},
   legend style={font=\footnotesize, draw=none, fill=none, inner sep=1pt, row sep=-1pt,
     /tikz/every even column/.append style={column sep=6pt}},
   legend cell align=left,

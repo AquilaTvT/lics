@@ -67,67 +67,77 @@ def mix(c0, c1, t):
     return "".join("%02X" % round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-# Powers of two: a quiet ramp between the style's tcBluePale (period 2) and tcBlueMid
-# (period 256), so that the periods the spectrum predicts recede. Other periods get the
-# red mid tone and bold numerals, the most salient cells and still visible in greyscale.
-def blue_for(m):
-    k = min(m.bit_length() - 1, 8)
-    return mix("DCEAF4", "92C5DE", (k - 1) / 7)
-
-
 HEAD_LABELS = {" ": r"\textvisiblespace", "\n": r"\textbackslash n", "_": r"\_"}
 
 
 # ---------------------------------------------------------------- Fig. production
 def fig_production(rows):
-    """Measured periods on 13 patterns for the 15 tokenizers, as a TikZ grid (no legend:
-    the caption's first sentences are the key)."""
+    """Measured periods on 13 patterns for the 15 tokenizers, as a grid of tiles with
+    a one-line key. Powers of two take the navy ramp of the style (tcQ2..tcQ256), other
+    periods the amber accent; period 1 is a grey numeral without a tile."""
     by = {(r["tokenizer"], r["pattern"]): r for r in rows}
     present = [t for t in TOKENIZER_ORDER if any(k[0] == t[0] for k in by)]
-    W, H, PAD, GROUP = 0.70, 0.40, 0.03, 0.15
-    out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]"]
-    for k in range(1, 9):
-        out.append(r"\definecolor{tcQ%d}{HTML}{%s}" % (2 ** k, blue_for(2 ** k)))
+    X0, W, H, GAP, GROUP = 1.95, 0.72, 0.40, 0.05, 0.16
+    out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,",
+           r"  num/.style={anchor=base, inner sep=0pt, text height=1.5ex, text depth=0.3ex},",
+           r"  tile/.style={rounded corners=1.3pt, draw=none}]"]
     for j, p in enumerate(GRID_PATTERNS):
-        out.append(r"\node[anchor=base, font=\footnotesize\ttfamily, text=tcInk] at (%.3f, 0.10) {%s};"
-                   % ((j + 0.5) * W, HEAD_LABELS.get(p, p)))
-    y, prev, fams = 0.0, None, []
+        out.append(r"\node[num, font=\footnotesize\ttfamily, text=tcInk] at (%.3f, 0.12) {%s};"
+                   % (X0 + (j + 0.5) * W, HEAD_LABELS.get(p, p)))
+    out.append(r"\draw[tcRule, line width=0.4pt] (%.3f,-0.02) -- (%.3f,-0.02);"
+               % (X0 + GAP, X0 + len(GRID_PATTERNS) * W - GAP))
+    y, prev, fams = -0.08, None, []
     for tid, label, fam in present:
         if prev is not None and fam != prev:
             y -= GROUP
         prev = fam
         y -= H
-        out.append(r"\node[anchor=base east, text=tcInk, text height=1.5ex, text depth=0.3ex]"
-                   r" at (-0.08, %.3f) {%s};" % (y + H / 2 - 0.1, label))
+        out.append(r"\node[num, anchor=base east, text=tcInk] at (%.3f, %.3f) {%s};"
+                   % (X0 - 0.12, y + H / 2 - 0.1, label))
         for j, p in enumerate(GRID_PATTERNS):
             r = by.get((tid, repr(p)))
             if r is None or not r["measured"]:
                 continue
             m = int(r["measured"])
-            x0 = j * W
+            x0 = X0 + j * W
+            star = "" if r["agree"] == "1" else "*"
             if m == 1:
-                fill, text, num = None, "tcInkSoft", "1"
-            elif is_pow2(m):
-                fill, text, num = "tcQ%d" % min(m, 256), "tcInk", str(m)
+                out.append(r"\node[num, text=tcMute] at (%.3f,%.3f) {1%s};" % (x0 + W / 2, y + H / 2 - 0.1, star))
+                continue
+            if is_pow2(m):
+                fill, text, num = "tcQ%d" % min(m, 256), ("white" if m >= 32 else "tcInk"), str(m)
             else:
-                fill, text, num = "tcRedMid", "tcInk", r"\textbf{%d}" % m
-            if fill:
-                out.append(r"\fill[%s] (%.3f,%.3f) rectangle (%.3f,%.3f);"
-                           % (fill, x0 + PAD, y + PAD, x0 + W - PAD, y + H - PAD))
-            out.append(r"\node[anchor=base, text=%s, text height=1.5ex, text depth=0.3ex]"
-                       r" at (%.3f,%.3f) {%s%s};"
-                       % (text, x0 + W / 2, y + H / 2 - 0.1, num, "" if r["agree"] == "1" else "*"))
+                fill, text, num = "tcAmber", "white", r"\textbf{%d}" % m
+            out.append(r"\fill[tile, %s] (%.3f,%.3f) rectangle (%.3f,%.3f);"
+                       % (fill, x0 + GAP / 2, y + GAP / 2, x0 + W - GAP / 2, y + H - GAP / 2))
+            out.append(r"\node[num, text=%s] at (%.3f,%.3f) {%s%s};" % (text, x0 + W / 2, y + H / 2 - 0.1, num, star))
         if fams and fams[-1][0] == fam:
             fams[-1][2] = y
         else:
             fams.append([fam, y + H, y])
-    xr = len(GRID_PATTERNS) * W + 0.12
+    xr = X0 + len(GRID_PATTERNS) * W + 0.16
     for fam, top, bottom in fams:
-        out.append(r"\draw[tcRule, line width=0.4pt] (%.3f,%.3f) -- (%.3f,%.3f);"
-                   % (xr, top - PAD, xr, bottom + PAD))
+        out.append(r"\draw[tcRule, line width=0.45pt] (%.3f,%.3f) -- (%.3f,%.3f);"
+                   % (xr, top - GAP, xr, bottom + GAP))
         for i, part in enumerate(fam.replace(", ", ",\n").split("\n")):
-            out.append(r"\node[anchor=base west, text=tcInkSoft, inner sep=0pt, text height=1.5ex,"
-                       r" text depth=0.3ex] at (%.3f,%.3f) {%s};" % (xr + 0.1, top - H / 2 - 0.1 - i * H, part))
+            out.append(r"\node[num, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {%s};"
+                       % (xr + 0.12, top - H / 2 - 0.1 - i * H, part))
+    # key: one line under the grid
+    yk = y - 0.62
+    kx = X0
+    out.append(r"\node[num, anchor=base east, text=tcInkSoft] at (%.3f,%.3f) {period};" % (X0 - 0.12, yk))
+    out.append(r"\node[num, text=tcMute] at (%.3f,%.3f) {1};" % (kx + W / 2, yk))
+    for k in range(1, 9):
+        m = 2 ** k
+        x0 = kx + k * W
+        out.append(r"\fill[tile, tcQ%d] (%.3f,%.3f) rectangle (%.3f,%.3f);"
+                   % (m, x0 + GAP / 2, yk - 0.1 + GAP / 2, x0 + W - GAP / 2, yk - 0.1 + H - GAP / 2))
+        out.append(r"\node[num, text=%s] at (%.3f,%.3f) {%d};" % ("white" if m >= 32 else "tcInk", x0 + W / 2, yk, m))
+    x0 = kx + 9 * W + 0.25
+    out.append(r"\fill[tile, tcAmber] (%.3f,%.3f) rectangle (%.3f,%.3f);"
+               % (x0 + GAP / 2, yk - 0.1 + GAP / 2, x0 + W - GAP / 2, yk - 0.1 + H - GAP / 2))
+    out.append(r"\node[num, text=white] at (%.3f,%.3f) {\textbf{3}};" % (x0 + W / 2, yk))
+    out.append(r"\node[num, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {other periods};" % (x0 + W + 0.12, yk))
     out.append(r"\end{tikzpicture}")
     write_tex("fig_production.tex", "data/e2_production.csv", "\n".join(out))
 
@@ -211,7 +221,7 @@ def table_production_full(rows):
     lines = [r"\begin{longtable}{@{}l" + "r" * len(toks) + "@{}}",
              r"\caption{Least measured signature period for each pattern and tokenizer in the sampled length window. Each entry"
              r" agrees with the predictor used for that pair. Periods other than powers of two are"
-             r" in bold.}\label{tab:full}\\",
+             r" in bold amber, as in Figure~\mref{fig:production}.}\label{tab:full}\\",
              r"\toprule", "pattern & " + head + r" \\", r"\midrule", r"\endfirsthead",
              r"\toprule", "pattern & " + head + r" \\", r"\midrule", r"\endhead"]
     for p in pats:
@@ -222,7 +232,7 @@ def table_production_full(rows):
                 cells.append("--")
                 continue
             m = int(r["measured"])
-            c = str(m) if is_pow2(m) else r"\textbf{%d}" % m
+            c = str(m) if is_pow2(m) else r"\textcolor{tcAmberDeep}{\textbf{%d}}" % m
             if r["agree"] != "1":
                 c += "*"
             cells.append(c)
@@ -300,12 +310,12 @@ def family(tokenizer):
 # ---------------------------------------------------------------- Fig. readout
 def fig_readout(acc, trows):
     probe = {mid: [] for mid, _ in PROBE_MODELS}
-    shift = {"gpt2": -0.014, "pythia-160m": 0.014}
+    shift = {"gpt2": -0.012, "pythia-160m": 0.012}
     for (mid, p, layer, m), (a, _, ref, _) in sorted(acc.items()):
         if layer == PROBE_LAYER:
             probe[mid].append((ref + shift[mid], a))
     fams = {"characters": [], "BPE": [], "greedy": []}
-    fshift = {"characters": -0.014, "BPE": 0.0, "greedy": 0.014}
+    fshift = {"characters": -0.012, "BPE": 0.0, "greedy": 0.012}
     for r in trows:
         f = family(r["tokenizer"])
         fams[f].append((float(r["predicted_ood"]) + fshift[f], float(r["acc_ood"])))
@@ -315,49 +325,55 @@ def fig_readout(acc, trows):
     g3, p3 = at("gpt2", " ", 3), at("pythia-160m", " ", 3)
     greedy3 = [float(r["acc_ood"]) for r in trows
                if r["tokenizer"].startswith("greedy {a,aaa}") and r["m"] == "3"]
-    gx, gy = g3[2] - 0.014, g3[0]
-    px, py = p3[2] + 0.014, p3[0]
-    out = [r"\begin{tikzpicture}[ring/.style={draw=tcInk, line width=0.5pt},",
-           r"  note/.style={font=\footnotesize, text=tcInk, inner sep=1pt, text height=1.5ex, text depth=0.3ex}]",
-           r"\begin{groupplot}[aquila, group style={group size=2 by 1, horizontal sep=1.3cm},",
-           r"  width=4.75cm, height=4.75cm, xmin=-0.04, xmax=1.06, ymin=-0.04, ymax=1.06,",
+    gx, gy = g3[2] + shift["gpt2"], g3[0]
+    px, py = p3[2] + shift["pythia-160m"], p3[0]
+    gmid = sum(greedy3) / len(greedy3)
+    out = [r"\begin{tikzpicture}[",
+           r"  note/.style={font=\footnotesize, text=tcInkSoft, inner sep=1pt, text height=1.5ex, text depth=0.3ex},",
+           r"  lead/.style={draw=tcMute, line width=0.4pt}]",
+           r"\begin{groupplot}[aquila, group style={group size=2 by 1, horizontal sep=1.45cm},",
+           r"  width=5.35cm, height=4.05cm, xmin=-0.05, xmax=1.07, ymin=-0.05, ymax=1.07,",
            r"  xtick={0,0.25,0.5,0.75,1}, ytick={0,0.25,0.5,0.75,1},",
-           r"  xticklabels={0,,0.5,,1}, yticklabels={0,,0.5,,1},",
+           r"  xticklabels={0,,0.5,,1}, yticklabels={0,,0.5,,1}, grid=major,",
            r"  xticklabel style={text height=1.5ex, text depth=0.3ex},",
            r"  xlabel={reference accuracy}, clip=false,",
-           r"  legend style={at={(0.02,0.98)}, anchor=north west}]",
-           r"\nextgroupplot[ylabel={accuracy on longer runs}]",
-           r"\addplot[tcRule, densely dashed, line width=0.5pt, forget plot] coordinates {(0,0) (1,1)};",
-           r"\addplot[only marks, mark=*, mark size=1.5pt, mark options={fill=tcInk, draw=white, line width=0.3pt}]",
+           r"  legend style={at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.85, text opacity=1}]",
+           r"\nextgroupplot[ylabel={accuracy on longer inputs}]",
+           r"\addplot[tcRule, densely dashed, line width=0.55pt, forget plot] coordinates {(0,0) (1,1)};",
+           r"\addplot[only marks, mark=*, mark size=1.75pt, mark options={fill=tcInk, fill opacity=0.8, draw=white, line width=0.25pt}]",
            "  coordinates {%s};" % coords(probe["gpt2"]),
            r"\addlegendentry{GPT-2}",
-           r"\addplot[only marks, mark=square, mark size=1.3pt, mark options={draw=tcInkSoft, fill=white, line width=0.5pt}]",
+           r"\addplot[only marks, mark=*, mark size=1.75pt, mark options={fill=white, draw=tcInkSoft, line width=0.55pt}]",
            "  coordinates {%s};" % coords(probe["pythia-160m"]),
            r"\addlegendentry{Pythia-160m}",
            # the space runs at m = 3: the same input, M = 1 (GPT-2) against M = 24 (Pythia)
-           r"\draw[ring] (axis cs:%.4f,%.4f) circle[radius=3.3pt];" % (gx, gy),
-           r"\draw[ring] (axis cs:%.4f,%.4f) circle[radius=3.3pt];" % (px, py),
-           r"\node[note, anchor=east] at (axis cs:%.4f,%.4f) {$M=1$};" % (gx - 0.05, gy + 0.01),
-           r"\node[note, anchor=east] at (axis cs:%.4f,%.4f) {$M=24$};" % (px - 0.06, py),
+           r"\draw[tcMute, line width=0.6pt] (axis cs:%.4f,%.4f) circle[radius=3.6pt];" % (gx, gy),
+           r"\draw[tcAmber, line width=0.8pt] (axis cs:%.4f,%.4f) circle[radius=3.6pt];" % (px, py),
+           r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.45,0.27);" % (gx + 0.03, gy - 0.025),
+           r"\node[note, anchor=west] at (axis cs:0.45,0.27) {GPT-2, $M=1$};",
+           r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.93,0.83);" % (px - 0.01, py - 0.05),
+           r"\node[note, anchor=north east, text=tcAmberDeep] at (axis cs:0.97,0.83) {Pythia, $M=24$};",
+           r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean deviation \ProbeMAE};",
            r"\nextgroupplot",
-           r"\addplot[tcRule, densely dashed, line width=0.5pt, forget plot] coordinates {(0,0) (1,1)};",
-           r"\addplot[only marks, mark=o, mark size=1.5pt, mark options={draw=tcInkSoft, fill=white, line width=0.5pt}]",
+           r"\addplot[tcRule, densely dashed, line width=0.55pt, forget plot] coordinates {(0,0) (1,1)};",
+           r"\addplot[only marks, mark=*, mark size=1.75pt, mark options={fill=white, draw=tcMute, line width=0.55pt}]",
            "  coordinates {%s};" % coords(fams["characters"]),
            r"\addlegendentry{characters}",
-           r"\addplot[only marks, mark=square*, mark size=1.3pt, mark options={fill=tcBlue, draw=white, line width=0.3pt}]",
+           r"\addplot[only marks, mark=square*, mark size=1.55pt, mark options={fill=tcNavy, draw=white, line width=0.25pt}]",
            "  coordinates {%s};" % coords(fams["BPE"]),
            r"\addlegendentry{BPE}",
-           r"\addplot[only marks, mark=triangle*, mark size=1.9pt, mark options={fill=tcRed, draw=white, line width=0.3pt}]",
+           r"\addplot[only marks, mark=triangle*, mark size=2.2pt, mark options={fill=tcAmber, draw=white, line width=0.25pt}]",
            "  coordinates {%s};" % coords(fams["greedy"]),
            r"\addlegendentry{greedy}",
-           r"\draw[tcInkSoft, line width=0.35pt] (axis cs:0.985,%.4f) -- (axis cs:0.86,0.36);" % (min(greedy3) - 0.02),
-           r"\node[note, anchor=north, align=center, text height=, text depth=] at (axis cs:0.86,0.36)"
+           r"\draw[lead] (axis cs:0.985,%.4f) -- (axis cs:0.80,0.33);" % gmid,
+           r"\node[note, anchor=north, align=center, text height=, text depth=] at (axis cs:0.80,0.34)"
            r" {greedy $\{\tok{a},\tok{aaa}\}$,\\[-1pt]$n\bmod 3$};",
+           r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean deviation \TrainMAE};",
            r"\end{groupplot}",
-           r"\node[anchor=north, font=\footnotesize, text=tcInk] at ([yshift=-0.85cm]group c1r1.south)"
-           r" {\textsf{\bfseries(a)}\enspace Pretrained models, linear probes};",
-           r"\node[anchor=north, font=\footnotesize, text=tcInk] at ([yshift=-0.85cm]group c2r1.south)"
-           r" {\textsf{\bfseries(b)}\enspace Networks trained from scratch};",
+           r"\node[anchor=base west, inner sep=0pt] at ([shift={(-0.95cm,0.36cm)}]group c1r1.north west)"
+           r" {\paneltitle{a}{Linear probes of two pretrained models}};",
+           r"\node[anchor=base west, inner sep=0pt] at ([shift={(-0.25cm,0.36cm)}]group c2r1.north west)"
+           r" {\paneltitle{b}{Networks trained from scratch}};",
            r"\end{tikzpicture}"]
     write_tex("fig_readout.tex", "data/e3_probe.csv, data/e4_train.csv", "\n".join(out))
 
@@ -380,7 +396,8 @@ def fig_probe_layers(acc):
     out = [r"\begin{tikzpicture}",
            r"\begin{groupplot}[aquila, group style={group size=5 by 1, horizontal sep=0.35cm,"
            r" yticklabels at=edge left},",
-           r"  width=2.15cm, height=2.1cm, xmin=-0.5, xmax=12.5, ymin=0, ymax=%.2f," % ymax,
+           r"  width=2.15cm, height=2.1cm, xmin=-0.5, xmax=12.5, ymin=0, ymax=%.2f, ymajorgrids," % ymax,
+           r"  title style={font=\footnotesize, text=tcInk, inner sep=1pt, yshift=-2pt},",
            r"  xtick={0,6,12}, ytick={0,0.1,0.2,0.3}, yticklabel style={/pgf/number format/precision=1},",
            r"  xticklabel style={text height=1.5ex, text depth=0.3ex},",
            r"]"]
@@ -390,9 +407,8 @@ def fig_probe_layers(acc):
             opts.append(r"ylabel={mean $|\text{acc.}-\text{ref.}|$}")
         if j == 2:
             opts.append("xlabel={layer}")
+        opts.append(r"title={pattern \texttt{%s}}" % names[p])
         out.append(r"\nextgroupplot[%s]" % ", ".join(opts))
-        out.append(r"\node[anchor=north west, font=\small\ttfamily, text=tcInk, inner sep=0pt]"
-                   r" at (axis cs:0.3,%.3f) {%s};" % (ymax - 0.012, names[p]))
         out.append(r"\addplot[tcInk, line width=0.7pt, mark=*, mark size=0.95pt,"
                    r" mark options={draw=white, line width=0.2pt, fill=tcInk}] coordinates {%s};"
                    % coords(series[("gpt2", p)]))

@@ -78,7 +78,7 @@ print(image_is_star_free(synthesize_spectrum("ab", {"a": 2}), runs))   # False
 |---|---|---|---|
 | `experiments/e1_exhaustive.py` | machine checks of the structure theorems | `data/e1_summary.json`, `data/e1a_by_k.csv`, `data/e1d_groups.csv` | ~15 min |
 | `experiments/e1e_languages.py` | languages through schedules: the needed spectrum against star-free token images | `data/e1e_languages.json`, `data/e1e_languages.csv` | ~10 s |
-| `experiments/e1f_moduli.py` | moduli of the two letters over all schedules of E1a (the pyramid figure) | `data/e1f_moduli.csv` | ~10 s |
+| `experiments/e1f_moduli.py` | moduli of the two letters over all schedules of E1a (Figure 2) | `data/e1f_moduli.csv` | ~10 s |
 | `experiments/e2_production.py` | fifteen production tokenizers | `data/e2_production.csv` | ~40 min |
 | `experiments/e2b_semantics.py` | pass semantics vs. official tiktoken | `data/e2b_semantics.json` | ~10 min |
 | `experiments/e2c_monotone.py` | forward references in the eight pair-rank merge lists | `data/e2_monotone.json` | |

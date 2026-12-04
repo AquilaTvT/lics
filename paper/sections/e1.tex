@@ -2,10 +2,11 @@
 \centering
 \input{generated/fig_moduli}
 \caption{The moduli of the two letters over all \EoneFSchedules{} pair-rank schedules over
-$\{a,b\}$ with fresh targets and one to five steps. The cell reached from the apex by $i$
-steps down to the right and $j$ steps down to the left counts the schedules with
-$M_S(a)=2^i$ and $M_S(b)=2^j$. Every pair with $i+j\le5$ occurs and no other (dashed), as
-\cref{thm:realisation} predicts, and the bottom row is a row of Pascal's triangle.}
+$\{a,b\}$ with fresh targets and one to five steps; the radius of a disc grows with the
+logarithm of the number of schedules. As \cref{thm:realisation} predicts, every
+combination with $M_S(a)\,M_S(b)\le2^5$ occurs and no other, and the frontier
+$M_S(a)\,M_S(b)=2^5$ holds the binomial coefficients $\binom{5}{i}$: the schedules there
+interleave the doubling chains of $a$ and $b$.}
 \label{fig:moduli}
 \end{figure}
 
@@ -19,7 +20,7 @@ computed as in \cref{def:spectrum}; in particular the monoid is aperiodic exactl
 that spectrum is empty (\EoneAperiodic{} schedules). Over the same schedules the
 moduli of the two letters fill exactly the triangle that \cref{thm:realisation} allows
 (\cref{fig:moduli}): with $k$ steps, $M_S(a)=2^i$ and $M_S(b)=2^j$ satisfy $i+j\le k$,
-every such pair occurs, and the schedules with $i+j=k$ are the $\binom{k}{i}$
+every such pair occurs, and the schedules on the frontier $i+j=k$ are the $\binom{k}{i}$
 interleavings of the two doubling chains. The same checks pass for
 \EoneBLists{} random schedules over two and three letters with up to ten steps,
 \EoneBTokenRank{} of them token-rank. To check that periods on runs do not depend on

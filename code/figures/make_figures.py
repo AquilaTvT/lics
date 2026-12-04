@@ -172,11 +172,12 @@ def fig_production(rows):
 
 
 def fig_moduli(rows, macros):
-    """The moduli of the two letters over all schedules of E1a, as a pyramid: the
-    cell reached from the apex by i steps down-right and j steps down-left counts
-    the schedules with M_S(a) = 2^i and M_S(b) = 2^j. Every cell with i + j <= K is
-    occupied and no other; the bottom row holds the binomial coefficients C(K, i).
-    One dashed row below it marks the cells that no schedule reaches."""
+    """The moduli of the two letters over all schedules of E1a. Each occupied cell
+    (M_S(a), M_S(b)) = (2^i, 2^j) is a disc whose radius grows with the logarithm of
+    the number of schedules. Theorem 20 says that a schedule with at most K steps has
+    i + j <= K and that every such pair occurs: the discs fill the triangle below the
+    frontier M_S(a) M_S(b) = 2^K, the region beyond it is hatched, and the frontier
+    cells, drawn in full colour, hold the binomial coefficients C(K, i)."""
     import math
     K = max(int(r["k"]) for r in rows)
     cells = Counter()
@@ -187,46 +188,54 @@ def fig_moduli(rows, macros):
         raise ValueError("E1f: the occupied cells are not the triangle i + j <= %d" % K)
     for i in range(K + 1):
         if cells[(i, K - i)] != math.comb(K, i):
-            raise ValueError("E1f: the bottom row is not a row of binomial coefficients")
+            raise ValueError("E1f: the frontier does not hold the binomial coefficients")
     macros["EoneFSchedules"] = fmt_int(sum(cells.values()))
     macros["EoneFSteps"] = str(K)
-    CW, CH, GAP = 1.22, 0.47, 0.05
+    U = 0.66                                   # one octave on either axis
 
-    def at(i, j):
-        return (i - j) * CW / 2, -(i + j) * CH
+    def rad(c):
+        return 0.050 + 0.052 * math.log10(c)
 
+    lo, hi = -0.5 * U, (K + 1.5) * U
+    f = (K + 0.5) * U                          # the frontier line x + y = f
     out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,",
            r"  lab/.style={inner sep=0pt, text height=1.5ex, text depth=0.3ex}]"]
+    for k in range(K + 2):
+        out.append(r"\draw[tcGrid, line width=0.4pt] (%.3f,%.3f) -- (%.3f,%.3f);" % (k * U, lo, k * U, hi))
+        out.append(r"\draw[tcGrid, line width=0.4pt] (%.3f,%.3f) -- (%.3f,%.3f);" % (lo, k * U, hi, k * U))
+    out.append(r"\fill[pattern={Lines[angle=45, distance=3.2pt, line width=0.35pt]}, pattern color=tcRule]"
+               r" (%.3f,%.3f) -- (%.3f,%.3f) -- (%.3f,%.3f) -- (%.3f,%.3f) -- (%.3f,%.3f) -- cycle;"
+               % (f - lo, lo, hi, lo, hi, hi, lo, hi, lo, f - lo))
+    out.append(r"\draw[tcInkSoft, line width=0.6pt] (%.3f,%.3f) -- (%.3f,%.3f);" % (lo, f - lo, f - lo, lo))
+    out.append(r"\node[lab, anchor=north east, align=right, text=tcInk, fill=white, inner sep=2pt,"
+               r" text height=, text depth=] at (%.3f,%.3f) {$M_S(a)\,M_S(b)>2^{%d}$:\\no schedule};"
+               % (hi - 0.06, hi - 0.06, K))
     for (i, j), c in sorted(cells.items()):
-        x, y = at(i, j)
-        style = (r"fill=tcBlue!22, draw=tcBlue, line width=0.6pt" if i + j == K
-                 else r"fill=tcBlueTint, draw=none")
-        out.append(r"\path[%s, rounded corners=1pt] (%.3f,%.3f) rectangle (%.3f,%.3f);"
-                   % (style, x - CW / 2 + GAP, y - CH / 2 + GAP, x + CW / 2 - GAP, y + CH / 2 - GAP))
-        out.append(r"\node[lab, font=\scriptsize, text=tcInk] at (%.3f,%.3f) {%s};" % (x, y, fmt_int(c)))
-    # the first row that no schedule reaches
-    for i in range(K + 2):
-        x, y = at(i, K + 1 - i)
-        out.append(r"\path[draw=tcMute, densely dashed, line width=0.4pt, rounded corners=1pt]"
-                   r" (%.3f,%.3f) rectangle (%.3f,%.3f);"
-                   % (x - CW / 2 + GAP, y - CH / 2 + GAP, x + CW / 2 - GAP, y + CH / 2 - GAP))
-    # the two edges carry the moduli; arrows at the apex give the directions
+        x, y = i * U, j * U
+        if i + j == K:
+            out.append(r"\fill[tcBlue, draw=white, line width=0.4pt] (%.3f,%.3f) circle[radius=%.3f];"
+                       % (x, y, max(rad(c), 0.07)))
+            out.append(r"\node[lab, font=\scriptsize\bfseries, text=tcBlue, fill=white, inner sep=0.9pt]"
+                       r" at (%.3f,%.3f) {%d};" % (x + 0.23, y + 0.23, c))
+        else:
+            out.append(r"\fill[tcBlue!38, draw=white, line width=0.4pt] (%.3f,%.3f) circle[radius=%.3f];"
+                       % (x, y, rad(c)))
     for k in range(K + 1):
-        out.append(r"\node[lab, anchor=east, text=tcInkSoft] at (%.3f,%.3f) {%d};"
-                   % (-k * CW / 2 - CW / 2 - 0.08, -k * CH, 2 ** k))
-        out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {%d};"
-                   % (k * CW / 2 + CW / 2 + 0.08, -k * CH, 2 ** k))
-    out.append(r"\node[lab, anchor=south east, text=tcInk] (mb) at (%.3f,%.3f) {$M_S(b)$};" % (-0.55, 0.42))
-    out.append(r"\node[lab, anchor=south west, text=tcInk] (ma) at (%.3f,%.3f) {$M_S(a)$};" % (0.55, 0.42))
-    out.append(r"\draw[tc arrow, draw=tcInk] (%.3f,%.3f) -- ++(-0.42,-0.30);" % (-0.62, 0.36))
-    out.append(r"\draw[tc arrow, draw=tcInk] (%.3f,%.3f) -- ++(0.42,-0.30);" % (0.62, 0.36))
-    # notes on the right: one beside the bottom row, one beside the dashed row
-    xr = K * CW / 2 + CW + 0.30
-    yb, yg = -K * CH, -(K + 1) * CH
-    out.append(r"\node[lab, anchor=west, text=tcInk] at (%.3f,%.3f) {$\binom{%d}{i}$: the interleavings of the};"
-               % (xr, yb + 0.13, K))
-    out.append(r"\node[lab, anchor=west, text=tcInk] at (%.3f,%.3f) {two doubling chains};" % (xr, yb - 0.22))
-    out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {no schedule};" % (xr, yg - 0.14))
+        out.append(r"\node[lab, anchor=north, text=tcInk] at (%.3f,%.3f) {%d};" % (k * U, lo - 0.08, 2 ** k))
+        out.append(r"\node[lab, anchor=east, text=tcInk] at (%.3f,%.3f) {%d};" % (lo - 0.1, k * U, 2 ** k))
+    out.append(r"\node[lab, anchor=north, text=tcInk] at (%.3f,%.3f) {$M_S(a)$};" % ((K / 2) * U, lo - 0.45))
+    out.append(r"\node[lab, anchor=south, rotate=90, text=tcInk] at (%.3f,%.3f) {$M_S(b)$};" % (lo - 0.55, (K / 2) * U))
+    # key: disc size, and the frontier
+    kx, ky = hi + 0.45, 2.15 * U
+    out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {schedules per cell};" % (kx, ky + 0.74))
+    for n, v in enumerate((1, 100, 10000)):
+        yy = ky + 0.28 - n * 0.43
+        out.append(r"\fill[tcBlue!38] (%.3f,%.3f) circle[radius=%.3f];" % (kx + 0.30, yy, rad(v)))
+        out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {%s};"
+                   % (kx + 0.70, yy, {1: "1", 100: "$10^2$", 10000: "$10^4$"}[v]))
+    yf = ky - 1.12
+    out.append(r"\fill[tcBlue] (%.3f,%.3f) circle[radius=0.07];" % (kx + 0.30, yf))
+    out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {frontier: $\binom{%d}{i}$};" % (kx + 0.70, yf, K))
     out.append(r"\end{tikzpicture}")
     write_tex("fig_moduli.tex", "data/e1f_moduli.csv", "\n".join(out))
 

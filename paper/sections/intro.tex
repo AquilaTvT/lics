@@ -34,59 +34,66 @@ syntactic monoid.}
 
 \subparagraph*{The spectrum of a schedule.}
 A tokenizer $\tk$ maps a character word to tokens whose spellings concatenate to
-that word. Write $\SF^{\tk}$ for the inverse images of star-free token languages.
-We study byte-pair encoding as a finite sequence of left-to-right merge passes.
-The operands of each pass must already be available. A pass may name a single
-ordered pair or several splits of the same target token. For a primitive word
-$\rho$, follow one period of the tokenization in the interior of a long run
-$\rho^n$. An ordinary merge changes the token boundaries within a period. A
-self-merge acting on a period consisting of a single token doubles the number
-of copies of $\rho$ spelled by that period. The final number $M_S(\rho)$ depends
-only on the rotation class of $\rho$. All but finitely many classes have modulus
-one. The exceptions and their moduli form the spectrum of $S$.
+that word. We write $\SF^{\tk}$ for the class of inverse images $\tk^{-1}(K)$ of
+star-free token languages $K$. We model byte-pair encoding by a merge schedule $S$:
+a finite sequence of left-to-right passes, each of which merges adjacent tokens into
+a target token and may use only letters and the targets of earlier passes. A pass
+names a single ordered pair or several splits of the same target. For a primitive
+word $\rho$, the tokenization of a long run $\rho^n$ is periodic away from its two
+ends; follow one period through the passes. A \emph{self-merge} $(x,x)$ acting on a
+period that is the single token $x$ pairs consecutive copies of $x$: it halves the
+run and doubles the number of copies of $\rho$ that one period spells. Every other
+merge only moves token boundaries within the period. After the last pass one period
+spells $M_S(\rho)$ copies of a rotation of $\rho$, the \emph{modulus} of $\rho$: a
+power of two that depends only on the conjugacy class of $\rho$ and is one for all
+but finitely many classes. The exceptions and their moduli form the
+\emph{spectrum} $\Spec(S)$.
 
 \begin{headline}[BPE, \cref{thm:structure,thm:logic}]
-Each spectrum entry $(\rho,M)$ gives $|\rho|$ cyclic groups of order $M$, one
-per rotation. These are precisely the nontrivial maximal subgroups of the
-transition monoid of the minimal transducer of $\tk_S$. On characters,
-$\SF^{\tk_S}=\FO[{<},\RunPos_S]$, where $\RunPos_S$ tests how many consecutive
-copies precede a position within a run, modulo divisors of the modulus of its
-pattern.
+The nontrivial maximal subgroups of the transition monoid of the minimal
+transducer of $\tk_S$ are exactly the following: for each $(\rho,M)\in\Spec(S)$,
+one cyclic group of order $M$ for each of the $|\rho|$ rotations of $\rho$. On
+characters, $\SF^{\tk_S}=\FO[{<},\RunPos_S]$, where for each $(\rho,M)\in\Spec(S)$
+the predicates of $\RunPos_S$ count, modulo divisors of $M$, the copies of a
+rotation of $\rho$ that immediately precede a position back to back.
 \end{headline}
 
 Thus $\SF^{\tk_S}\subseteq\SF^{\tk_T}$ holds exactly when $M_S(\rho)$ divides
 $M_T(\rho)$ for every primitive pattern. If divisibility fails, the words
 $\rho^n$ already witness the difference. For a schedule with total target
 spelling length $N$, we compute its spectrum in $O(N\log(2+N))$ time.
-The converse is
-constructive: prescribe a power of two on each of finitely many primitive rotation
-classes, and a single pair-rank schedule realises exactly these moduli. Each doubling costs exactly one self-merge
+Conversely, every assignment of powers of two to finitely many conjugacy classes is
+the spectrum of an explicitly constructed schedule with one pair per pass that uses
+one self-merge per doubling, and no schedule realises it with fewer
 (\cref{cor:comparison,thm:realisation}).
 
 The proofs follow one picture. A single merge pass only remembers a pending
 token, and on a run of one token a self-merge makes it alternate between two
 states. On a long run $\rho^n$ the passes therefore act as a binary counter: each
-live self-merge halves the run and leaves its parity behind. Hence, for large
-$n$, the state of the transducer after $\rho^n$ repeats with period $M_S(\rho)$. The period is not
-smaller, because the emitted output grows only by whole tokens, each spelling
-$M_S(\rho)$ copies of a rotation of $\rho$. Other groups are excluded by
+self-merge that acts on the run halves it and leaves its parity behind. Hence, for large
+$n$, the state of the transducer after $\rho^n$ repeats with period $M_S(\rho)$. The
+period is not smaller: the last few tokens of $\tk_S(\rho^n)$ reveal
+$n\bmod M_S(\rho)$, since their spelling length does, and a test on them is
+star-free. Other groups are excluded by
 combinatorics on words: a word with a long primitive root acts aperiodically, and
 a product of high powers of two distinct primitive words is primitive. For the
 logic we translate token starts into character positions; on a run, the decision
-to pair at a given position reduces to comparing its residue with the residue at
-the start of the run.
+to pair at a given position reduces to comparing, modulo a power of two, the
+numbers of pattern copies that precede the position and the start of the run.
 
-The question can also be asked from the side of the language. Let $m_L(u)$ be the
-period of a primitive word $u$ in the syntactic monoid of a regular language $L$.
-Then $L$ is first-order definable through $\tk_S$ (we say that $S$ \emph{exposes}
-$L$) exactly when $m_L(u)$ divides
-$M_S(u)$ for every primitive $u$, and exactly when the token language $\tk_S(L)$
-is star-free (\cref{thm:needs}). Necessity is the counting argument above:
-through $\tk_S$, a star-free test sees a run only modulo its modulus. Sufficiency
-uses that a token word is canonical exactly when each of its tokens and each
-adjacent pair is canonical~\cite{vieira2025canonical}. A token word
-whose spelling has a nontrivial period in $L$ can then repeat inside canonical
-words only as a run of a steady token, whose length absorbs that period. Every
+The question can also be asked from the side of the language. For a regular
+language $L$ and a primitive word $u$, let $m_L(u)$ be the period of the image of $u$
+in the syntactic monoid of $L$. We say that $S$ \emph{exposes} $L$ if
+$L\in\SF^{\tk_S}$. This holds exactly when $m_L(u)$ divides $M_S(u)$ for every
+primitive $u$, and exactly when the token language $\tk_S(L)$ is star-free
+(\cref{thm:needs}). Necessity is the counting argument above: through $\tk_S$, a
+star-free test sees a run only modulo its modulus. Sufficiency uses that a token
+word is \emph{canonical}, that is, produced by $\tk_S$, exactly when each of its
+tokens and each adjacent pair is canonical~\cite{vieira2025canonical}. Hence if
+$v^2$ occurs in a canonical word, all powers of $v$ are canonical. When $v$ spells
+a power of a pattern $u$ with $M_S(u)>1$, this forces $v$ to consist of copies of
+the token that long $u$-runs settle into, which spells $M_S(u)$ copies of $u$ and
+so absorbs the period of $u$ in $L$. Every
 language that some schedule exposes therefore has a least spectrum, computable
 from its automaton. Deciding whether a given schedule, or some schedule, exposes a
 language is PSPACE-complete, as hard as star-freeness. No schedule exposes the
@@ -94,19 +101,19 @@ parity of the number of $a$'s: a schedule counts within runs and never across
 them.
 
 \subparagraph*{The greedy comparison.}
-Finite prefix codes already yield a sharp separation. Pin's theorem on the
-syntactic monoids of code stars~\cite{pin1978code} implies that every finite
-monoid divides the syntactic monoid of some greedy preimage of a star-free
-language: greedy matching recovers every concatenation of codewords, and a single
-end-marker token reports whether the code parser ended at a codeword boundary.
-Sch\"utzenberger's binary code
-already gives an $\mathrm{NC}^1$-complete preimage on eight vocabulary tokens
-with a test on the final token (\cref{thm:universal}). For comparison we trace
-a prescribed pair of generators of $A_5$ directly in the greedy buffer and
-check its five-state action in \cref{sec:exhaustive}. The same prefix-code argument
-locates the boundary of the BPE result. If an early rule can use a token
-produced at a later rank, a priority list of unequal pairs can already simulate
-the code on a fixed character encoding.
+Greedy longest match has no such limit. By Pin's theorem on the syntactic monoids
+of code stars~\cite{pin1978code}, every finite monoid divides the syntactic monoid
+of $C^*$ for some finite prefix code $C$. With the codewords as tokens, greedy
+matching reproduces the parse of $C$, and one end-marker token reports whether this
+parse ended at a codeword boundary. So every finite monoid divides the syntactic
+monoid of a language defined by a test on the last greedy token. With
+Sch\"utzenberger's binary code, eight tokens already give an
+$\mathrm{NC}^1$-complete language (\cref{thm:universal}). We also trace a
+prescribed pair of generators of $A_5$ directly in the greedy buffer and check its
+five-state action by machine (\cref{sec:exhaustive}). The same argument shows that the ordering of a merge
+schedule is essential: once an early rule may use a token produced by a later rule,
+a priority list without self-merges simulates the code parser on a binary encoding
+(\cref{prop:priority}).
 
 \subparagraph*{Evidence.}
 The spectrum agrees with explicitly computed transition monoids on all

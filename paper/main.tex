@@ -72,10 +72,12 @@
 \maketitle
 
 \begin{abstract}
-No star-free recogniser separates the runs of even length from those of odd
-length, yet after byte-pair encoding one does: the tokenizer has done the counting.
-We characterise exactly which character languages such a recogniser defines
-through an ordered merge schedule. A finite \emph{spectrum} lists the primitive
+No star-free language separates the words $a^n$ of even length from those of odd
+length, yet after byte-pair encoding a star-free test on the tokens does: the
+tokenizer has done the counting. For byte-pair encoding by an ordered merge
+schedule, in which every merge uses only tokens created by earlier merges, we
+characterise exactly the character languages that star-free tests on the tokens
+define. A finite \emph{spectrum} lists the primitive
 patterns the schedule counts, each with a power-of-two modulus $M$. The definable
 languages are those of first-order logic with predicates that count consecutive
 pattern copies modulo $M$. Algebraically, the nontrivial maximal subgroups of the
@@ -86,12 +88,14 @@ The spectrum is computable in $O(N\log(2+N))$ time for total target spelling
 length $N$. Inclusion between the classes of two schedules is pointwise
 divisibility of their spectra, and every finite spectrum is realised with the
 fewest possible self-merges. Conversely, a regular language is definable through
-a schedule exactly when the period of each primitive word in its syntactic monoid
-divides the modulus of that word. Each language definable through some schedule
+a schedule exactly when, for every primitive word, the period of its image in the
+syntactic monoid divides the modulus that the schedule assigns to it (one outside
+the spectrum). Each language definable through some schedule
 thus has a least spectrum, and deciding definability through a given schedule or
-through some schedule is PSPACE-complete. The ordering matters: once one rule of a
-list without self-merges is moved to the end, a test on the last token of the
-priority-queue tokenizer defines an $\mathrm{NC}^1$-complete language. On fifteen
+through some schedule is PSPACE-complete. The ordering matters: for a suitable
+schedule without self-merges, which therefore counts nothing, moving its first rule
+to the end of the list lets a test on the last token of the priority-queue
+tokenizer define an $\mathrm{NC}^1$-complete language. On fifteen
 production tokenizers, predictions from the merge lists, vocabularies and
 pre-tokenizers match all \ProdPairs{} measured periods.
 \end{abstract}

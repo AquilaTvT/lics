@@ -6,6 +6,7 @@ Let $N,T$ be finite transformation monoids.
 (i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
 (ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of $N\wr T$.
 (iii) A finite group divides a finite monoid $M$ iff it divides a maximal subgroup of $M$.
+(iv) If $N$ is aperiodic, an element $(f,t)$ of $N\wr T$ has the same period as $t$.
 \end{lemma}
 \begin{proof}
 Write $N\wr T$ as the semidirect product $N^{Q}\rtimes T$ where $Q$ is the state set of
@@ -24,6 +25,14 @@ of $p$-groups are $p$-groups. For (iii) see~\cite[Lemma~21]{weiss2020equations}.
 short, if a submonoid $M'$ of $M$ maps onto $G$, so does its minimal ideal $K$,
 whose image is an ideal of $G$. For an idempotent $e\in K$, the group $eKe$ maps
 onto $G$ and lies in a maximal subgroup of $M$.
+
+For (iv), the projection onto $T$ shows that the period of $t$ divides that of
+$a=(f,t)$. Conversely let $p$ be the period of $t$, and let $k$ be a multiple of
+$p$ so large that $e=t^k$ is idempotent. Then $a^k=(g,e)$ for some $g$, and
+$(g,e)^n=(h_n,e)$ with $h_n(q)=g(q)\,g(qe)^{n-1}$. In the aperiodic monoid $N$
+the powers $g(qe)^{n-1}$ are eventually constant, so $a^{kn}$ is eventually
+constant in $n$ and the period of $a$ divides $k$. This holds for all large
+multiples $k$ of $p$, so the period of $a$ divides $p$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:transfer}]
@@ -95,13 +104,15 @@ $\tk_{\le i}(\spell(x)^m)=[x]^m$ for all $m\ge1$.
 \begin{proof}
 The middle cut survives all $i$ passes. If $U_j$ is the parse of one copy at
 stage $j$, the parse of two copies there is $U_j U_j$, by
-Lemma~\ref{s:factor} applied at that stage to each side of the cut. In a
-pass taking $U_j U_j$ to $U_{j+1} U_{j+1}$, a scan starting at the first
-copy finishes it without merging across the cut. This includes its decision
-on the last token whenever it looks at the first token of the next copy.
-The same scan can therefore be repeated at each of $m-1$ internal cuts,
-and the final copy is scanned as in isolation. Induction on $j$, starting
-from the character spelling, proves the claim.
+Lemma~\ref{s:factor} applied at that stage to each side of the cut. In the pass
+taking $U_jU_j$ to $U_{j+1}U_{j+1}$, the scan does not merge across the middle cut.
+Whether a scan merges across a cut depends only on the tokens since the last cut it
+did not cross and on the first token after the cut. On $U_j^m$ these are,
+inductively over the $m-1$ internal cuts, one copy of $U_j$ and the first token of
+$U_j$, exactly as at the middle cut of $U_jU_j$. So no internal cut is crossed,
+each copy but the last is rewritten as the first copy of $U_jU_j$, and the last as
+in isolation, which is also $U_{j+1}$. Induction on $j$, starting from the
+character spelling, proves the claim.
 \end{proof}
 
 For Theorem~\mref{thm:realisation}, maintain the invariant that every
@@ -114,46 +125,37 @@ singleton parse. This applies to the unequal pairs and to each self-merge:
 stability supplies two consecutive copies even for a pair crossing the chosen
 origin of the periodic token necklace.
 
-\subsection{One step}
+\subsection{One step}\label{s:step}
 
 \begin{proof}[Proof of Lemma~\mref{lem:step}]
-The transducer is described in the main text; let $\mathcal L_i$ be the set of left
-members of pairs in $P_i$. For a letter $y$ (a token), the map $p\mapsto p\cdot y$
-sends every state into $\{\bot,y\}$ if $y\in\mathcal L_i$ and into $\{\bot\}$
-otherwise. A subgroup $G$ of the transition monoid with identity $e$ acts faithfully by
-permutations on the image $I$ of $e$, and every element of $G$ maps $I$ onto $I$. If $G$
-is nontrivial, $e$ is a power of a non-identity element represented by a nonempty
-word, so $|I|\le 2$. Let $g=[y_1\cdots y_r]\in G$ be a non-identity element. It maps
-all states into $\{\bot,y_r\}$ and $I$ onto $I$, so $I=\{\bot,s\}$ with $s=y_r$, and
-$g$ swaps $\bot$ and $s$. Put $y_0=s$. The images of $\bot$ and $s$ after
-$y_1\cdots y_j$ stay distinct, so they are $\bot$ and $y_j$, and $y_j\in\mathcal L_i$.
-From $\bot$ the letter $y_j$ leads to $y_j$; from $y_{j-1}$ it leads to $\bot$ exactly
-when $(y_{j-1},y_j)\in P_i$, and to $y_j$ otherwise. By induction on $j$ the two
-points sit at $\bot$ and $y_{j-1}$ before reading $y_j$, so
-$(y_{j-1},y_j)\in P_i$, and the point that started at $\bot$ is at $y_j$ for odd
-$j$ and at $\bot$ for even $j$. As $g$ sends $\bot$ to $s=y_r$, $r$ is odd, and
-$(s,y_1),(y_1,y_2),\dots,(y_{r-1},s)\in P_i$. All these pairs spell
-$\spell(t_i)$, so $|y_{j}|+|y_{j+1}|=|t_i|$ around a cycle of odd length $r$; hence
-all $|y_j|=|t_i|/2$, every $y_j$ is the first half of $t_i$, and $(s,s)\in P_i$.
+The transitions are described in the main text, and a single pair gives the stated
+maps. In general, every letter $y$ maps all states into $\{\bot,y\}$. An element $g$
+of a group of transformations with identity $e$ satisfies $g=eg=ge$, so $g$ permutes
+the image $I$ of $e$ and is determined by its action on $I$. If the group is
+nontrivial, its identity is a power of another element and hence the image of a
+nonempty word, so $I$ has at most two points and the group has order at most $2$.
+If $g=\trf{y_1\cdots y_r}$ is not the identity, then $g$ maps all states into
+$\{\bot,y_r\}$ and $I$ onto $I$, so $I=\{\bot,s\}$ with $s=y_r$, and $g$ swaps $\bot$
+and $s$. Put $y_0=s$ and follow the two points: they end distinct, so they never
+meet, and after $y_j$ they lie in $\{\bot,y_j\}$; so one is $\bot$ and the other
+$y_j$. The point at $\bot$ moves to $y_j$, so the point at $y_{j-1}$ must move to
+$\bot$, which needs $(y_{j-1},y_j)\in P_i$; the two points exchange roles at every
+letter, so $r$ is odd. All these pairs spell $t_i$, so consecutive tokens have
+lengths summing to $|t_i|$; around a cycle of odd length this forces every length to
+be $|t_i|/2$ and every token to equal the first half of $t_i$. Hence $(s,s)\in P_i$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\mref{thm:2adic}]
-The functions $\pass_i$ compose to $\tk_S$, and the cascade of the step transducers
-(state $=$ tuple of states) computes $\tk_S$. The transition monoid of a cascade
-divides the iterated wreath product of the components' transition
-monoids~\cite{eilenberg1976}. By Lemma~\mref{lem:step} and
-Lemma~\ref{s:groupfacts}(ii), all its subgroups are $2$-groups. Restricting to
-reachable states and passing to the minimal transducer (a quotient of the trim
-cascade, after making outputs onward, which does not change transitions) preserves
-this. Theorem~\mref{thm:transfer}(b) gives $\SF^{\tk_S}\subseteq\FO[{<},\MOD_2]$. A
-language with a group of odd order $>1$ in its syntactic monoid is not in
-$\FO[{<},\MOD_2]$ by~\cite{stt1995}.
-\end{proof}
+For Theorem~\mref{thm:2adic}, note that the cascade of the step transducers
+has the tuples of pending tokens as states, and that the minimal transducer is a
+quotient of its trim part after outputs are made onward, which does not change the
+transitions; so every subgroup of $\Tm_{\tk_S}$ divides the iterated wreath product
+and is a $2$-group by Lemma~\ref{s:groupfacts}(ii).
 
 \subsection{Overlap chains and steady states}
 
 Fix a step $i$. An \emph{overlap chain} in a token word $u_1\cdots u_m$ is a maximal
-interval $[a,b]$ with $b>a$ such that $(u_j,u_{j+1})\in P_i$ for $a\le j<b$. The scan
+interval $[a,b]$ with $b>a$ such that $(u_j,u_{j+1})\in P_i$ for $a\le j<b$; its
+\emph{length} is its number of tokens, $b-a+1$. The scan
 $\pass_i$ merges $(u_a,u_{a+1}),(u_{a+2},u_{a+3}),\dots$ inside each chain and nothing
 else, so its effect on a chain depends only on the chain and its length parity.
 
@@ -178,9 +180,9 @@ copies of a rotation of $\gamma_i$ in the actual tokenization.
 a pair of $P_{i+1}$, then $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
 otherwise every overlap chain of step $i+1$ in $\gamma_i^{\Z}$ has length at most
 $|\gamma_i|$.
-\item[(S3)] When $i<k$, there is a constant $C_i$ such that every overlap chain of step $i+1$ in
-$\tk_{\le i}(w)$, for any $w\in\Sig^*$, has length at most $C_i$ or is a run $y^m$
-of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
+\item[(S3)] When $i<k$, every overlap chain of step $i+1$ in $\tk_{\le i}(w)$, for
+any $w\in\Sig^*$, is a single pair of distinct tokens, of length $C_i=2$, or is a
+run $y^m$ of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -188,10 +190,11 @@ These statements and the soundness of Definition~\mref{def:spectrum} are proved
 together by induction on $i$. Two facts drive the induction: a live pass rewrites
 a maximal run $y^m$ as $t_i^{\lfloor m/2\rfloor}y^{m\bmod 2}$, and any other pass
 rewrites a long periodic token word period by period, because its scan restarts
-at a missing adjacency in every period. The cut used in the definition at step $i$ exists
-by (E) for $i-1$, and the result does not depend on it, since the scan restarts
-at every adjacency outside $P_i$. (S1) for $i$ uses (E) for $i-1$, and (E),
-(S3) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can
+at a missing adjacency in every period. The cut used in the definition at step $i$
+exists by (E) for $i-1$, the result does not depend on it, since the scan restarts
+at every adjacency outside $P_i$, and it is primitive by the proof of (S1). At each
+$i$ we prove (S1) first, using (E) at $i-1$, then (S2) and (U), and finally (E) and
+(S3), which use (S1) and (S2) at $i$. In (S2) whole adjacent copies of $\gamma$ can
 be absorbed into the central block. For fixed contexts the number absorbed on the
 left is fixed, and the number on the right depends only on the residue.
 
@@ -244,14 +247,16 @@ are therefore repetitions of the same pair. Consecutive pairs share a
 token, so the token necklace consists entirely of copies of one token $y$.
 Its primitive token period is then $[y]$ with $(y,y)\in P_{i+1}$.
 
-(S3) On any input all eligible pairs again have the same two labels.
-If the operands differ, no two eligible pairs can overlap. Otherwise each
-chain is a run of a token $y$. Write $\spell(y)=\sigma^a$ with $\sigma$
+(S3) On any input all eligible pairs again have the same two labels
+(Lemma~\mref{lem:normal}). If the operands differ, no two eligible pairs can
+overlap, so every chain is a single pair. Otherwise each chain is a run of a
+token $y$. Write $\spell(y)=\sigma^a$ with $\sigma$
 primitive. By Lemmas~\ref{s:factor} and~\ref{s:tile}, the existence of the
 pair gives $\tk_{\le i}(\sigma^{am})=[y]^m$ for every $m\ge1$.
 By (S2) arbitrarily many periods of $\gamma_i(\sigma)$ occur in these
 outputs, so $\gamma_i(\sigma)=[y]$ and pass $i+1$ is live for $\sigma$.
-Thus every chain of two or more overlapping pairs is of the stated live form.
+So every chain is a single pair of distinct tokens or a run of the stated live
+form.
 \end{proof}
 
 \subsection{Structure of the counters}
@@ -302,64 +307,56 @@ the spectrum patterns), so $\trf{\sigma}^{n+1}=\trf{\sigma}^n$ for large $n$, an
 same holds for $\trf{w}=\trf{\sigma}^j$. A live pattern has a power spelled by a
 token, so its length is at most $\ell$.
 
-(b) Let $G$ be a counter with identity $e$. If $g\in G\setminus\{e\}$ is represented by
-$w$, then $\trf{w}$ is not aperiodic, so by (a) $w=\rho^a$ with $\rho$ primitive and
-conjugate to a spectrum pattern. Since $g^{1+j|G|}=g$, we may take $a\ge 2$ and as
-large as we like. Suppose $h=\trf{\sigma^b}\in G\setminus\{e\}$ with $\sigma\ne\rho$
-primitive, $b\ge 2$. The word $\rho^a\sigma^b$ is not a proper power by
-Lyndon--Sch\"utzenberger, and for large $a,b$ it is longer than $\ell$, so it is
-not conjugate to a spectrum pattern and $gh=\trf{\rho^a\sigma^b}$ is aperiodic by
-(a); an aperiodic element of a group is its identity, so $gh=e$. The same argument
-for $g^2h$ (with the representative $\rho^{2a}\sigma^b$) gives $g^2h=e$, hence $g=e$,
-a contradiction. So every non-identity element of $G$ is $\trf{\rho}^a$ for a single
-primitive $\rho$, and it equals its powers $\trf{\rho}^{a(1+t|G|)}$, which are
-eventual powers of $\trf{\rho}$. Hence $G$ is the cyclic group $C_\rho$ formed by the
-eventual powers of $\trf{\rho}$, and $M_S(\rho)>1$ by (a).
+(b) \emph{Order.} Let $u$ be primitive with $M=M_S(u)>1$. By (a),
+$\trf{u}^{n+M}=\trf{u}^n$ for large $n$, so the eventual powers of $\trf{u}$ form a
+cyclic group $C_u$ whose order, the period of $\trf{u}$, divides $M$. The states
+$q_n=q_0\cdot u^n$ satisfy $q_{n+j}=q_n$ for large $n$, where $j$ is their least
+eventual period, and $j$ divides $M$. Take $W$ from Lemma~\mref{lem:phase}. By
+Lemma~\mref{lem:periods} with empty contexts and $K=\Del^*W$, whether
+$u^n\in\tk_S^{-1}(K)$ is eventually periodic with a period dividing $j$; by
+Lemma~\mref{lem:phase} it holds for large $n$ exactly when $M\mid n$, so its least
+eventual period is $M$. Hence $M\mid j$ and $j=M$. If $\trf{u}^{n+p}=\trf{u}^n$ for
+large $n$ then $q_{n+p}=q_n$, so $j$ divides the period of $\trf{u}$, and $C_u$ has
+order exactly $M$.
 
-Conversely let $u$ be primitive with $M=M_S(u)>1$, and let $X$ be the token $X_k$
-of (S1) for $u$, which spells $M$ copies of a conjugate of $u$. By (S2) with empty
-contexts, $\tk_S(u^n)=A\,X^{m_n}B_{n\bmod M}$ for large $n$, with $m_{n+M}=m_n+1$;
-absorbing adjacent copies of $X$ into the central block, no $B_r$ begins with $X$.
-Counting characters, $|\spell(B_{n\bmod M})|\equiv n|u|-|\spell(A)|\pmod{M|u|}$, so
-the words $B_r$ are pairwise distinct.
+\emph{Counters.} By (a), the morphism $w\mapsto\trf{w}$ satisfies the hypothesis of
+Lemma~\mref{lem:roots}, with the finitely many spectrum necklaces as exceptions. Let
+$G$ be a counter with identity $e$. All words representing non-identity elements of
+$G$ have the same primitive root $u$, so such an element is $\trf{u}^a$; it equals
+its powers $\trf{u}^{a(1+t|G|)}$ for all $t$, which are eventual powers of
+$\trf{u}$. Hence $G\subseteq C_u$, so $e$ is the identity of $C_u$ and $G=C_u$ by
+maximality; $M_S(u)>1$ because $\trf{u}$ is not aperiodic. Conversely, for $u$ with
+$M_S(u)>1$ the maximal subgroup at the identity of $C_u$ contains the non-identity
+elements of $C_u$, which are represented by powers of $u$; by the same argument it
+equals $C_u$, so $C_u$ is maximal. If $C_u=C_v$, its non-identity elements are
+represented by powers of $u$ and by powers of $v$, so $u=v$.
 
-Let $O_n$ be the output that the minimal transducer emits while reading $u^n$, and
-$q_n=q_0\cdot u^n$. Then every $\tk_S(u^nz)$ begins with $O_n$, and
-$\tk_S(u^n)=O_n\,\varphi(q_n)$, where the final outputs $\varphi(q)$ have bounded
-length. As $O_n$ is a prefix of both $A\,X^{m_n}B_r$ and $A\,X^{m_n+1}B_r$
-($r=n\bmod M$), and $B_r$ does not begin with $X$, it is a prefix of $A\,X^{m_n}$;
-hence $O_n=A\,X^{c_n}$ for large $n$. Suppose $q_{n+j}=q_n$ for all large $n$, with
-$0<j<M$. Comparing the spellings of $\tk_S(u^{n+j})=O_{n+j}\,\varphi(q_n)$ and
-$\tk_S(u^n)=O_n\,\varphi(q_n)$ gives $(c_{n+j}-c_n)M|u|=j|u|$, which is impossible.
-So $n\mapsto q_n$ has eventual period $M$. This period divides that of $\trf{u}$,
-which divides $M$ by (a). The eventual powers of $\trf{u}$
-therefore form a cyclic group $C_u$ of order exactly $M$.
-
-Let $G_u$ be the maximal subgroup at the idempotent of $C_u$. It contains the
-non-identity elements of $C_u$, so by the common-root argument every
-non-identity element of $G_u$ is some $\trf{u}^a$, and it equals its powers
-$\trf{u}^{a(1+t|G_u|)}$, which are eventual powers of $\trf{u}$. Hence $G_u=C_u$.
-Distinct primitive words give distinct maximal subgroups by the same argument,
-and by the first part every counter is some $C_u$.
+\emph{One $\mathcal D$-class.} Let $u=xy$ and $v=yx$ be rotations of one pattern,
+$M$ their common modulus, and $N$ a multiple of $M$ larger than the indices of
+$\trf{u}$ and $\trf{v}$. Then $e=\trf{u}^N$ and $f=\trf{v}^N$ are the idempotents of
+$C_u$ and $C_v$. Put $a=\trf{(xy)^Nx}$ and $b=\trf{y(xy)^{N-1}}$. Then
+$ab=\trf{(xy)^{2N}}=e$ and $ba=\trf{y(xy)^{2N-1}x}=\trf{(yx)^{2N}}=f$. Let
+$c=ea=aba=af$. From $c=ea$ and $e=ee=abab=cb$ we get $e\mathrel{\mathcal R}c$; from
+$c=af$ and $f=ff=baba=bc$ we get $c\mathrel{\mathcal L}f$. So $e\mathrel{\mathcal D}f$,
+and $C_u$ and $C_v$, which are the $\mathcal H$-classes of $e$ and $f$ (a maximal
+subgroup is the $\mathcal H$-class of its idempotent), lie in one $\mathcal D$-class.
 
 (c) If no step is live, (a) applies to every word, so $\tk_S$ is counter-free and
 Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
-$u$, take the decomposition from (b) and choose $r$ with $|B_r|$ maximal. For
-large $n\equiv r\pmod M$ the word $\tk_S(u^n)$ ends with $XB_r$. For large
-$n\not\equiv r$ it does not: with $r'=n\bmod M$ and $|B_{r'}|\le|B_r|$, such a
-suffix of $A\,X^{m_n}B_{r'}$ would give $B_r=X^cB_{r'}$ for some $c\ge0$, so
-$B_r=B_{r'}$, since $B_r$ does not begin with $X$, although the words $B_r$ are
-pairwise distinct. Thus membership of $u^n$ in
-$\tk_S^{-1}(\Del^*XB_r)$ is not eventually constant in $n$. A star-free language
-has an aperiodic syntactic monoid, in which $\eta(u)^n=\eta(u)^{n+1}$ for large
-$n$; so this preimage of a star-free token language is not star-free.
+$u$, then $M=M_S(u)\ge2$, and by Lemma~\mref{lem:phase} membership of $u^n$ in
+$\tk_S^{-1}(\Del^*W)$ is not eventually constant in $n$. A star-free language has an
+aperiodic syntactic monoid, in which $\eta(u)^n=\eta(u)^{n+1}$ for large $n$; so this
+preimage of a star-free token language is not star-free.
 
-(d) The split lists have total size at most $N=\sum_i|\spell(t_i)|$ because
+(d) By the argument in the main text, step $i$ is live for $\rho$ iff the pair kept
+at step $i$ by Lemma~\mref{lem:normal} is a self-merge $(x,x)$ with $\spell(x)$ a
+power of a rotation of $\rho$, so it suffices to find the kept pairs. The split
+lists have total size at most $N=\sum_i|\spell(t_i)|$ because
 each cut in a spelling determines at most one pair. We assume character
 and token identifiers fit in a machine word; equal spellings carry equal
 identifiers, since tokens are identified with their spellings. A balanced search tree on
-ordered pairs stores the rank and target of each retained rule. By
-Proposition~\ref{s:pq}, its priority-queue parse agrees with the retained
+ordered pairs stores the rank and target of each kept rule. By
+Proposition~\ref{s:pq}, its priority-queue parse agrees with the kept
 passes on every spelling. On a spelling of length $m$, keep a doubly linked
 list of current tokens and a heap of eligible adjacencies ordered by rank
 and left endpoint. Each merge deletes a boundary and creates at most two
@@ -368,7 +365,7 @@ initial adjacencies and at most $m-1$ merges require $O(m)$ dictionary and
 heap operations in total. Their cost is $O(m\log(2+N))$. Check membership
 of the resulting pair in the current split list by scanning the list once.
 
-For each retained self-merge, a linear-time prefix-function scan~\cite{knuth1977matching}
+For each kept self-merge, a linear-time prefix-function scan~\cite{knuth1977matching}
 gives the shortest period of its operand. When the period divides the operand
 length, the first period spells its primitive root. Otherwise the operand is
 primitive. The least rotation of the root is computable in linear
@@ -403,10 +400,11 @@ $\mathrm{Start}^{(i)}_t$ for $\tk_{\le i}$ are definable in $\FO[{<},\RunPos_S]$
 $i=0$, $\mathrm{Start}^{(0)}_a$ is the letter predicate. At step $i$, a newly merged $t_i$
 starts at the left member of an eligible pair at an even offset from the beginning
 of its overlap chain. A token outside the selected pairs keeps its old label,
-which may itself be $t_i$ when the target spelling is reused. By (S3) every chain has length $\le C_{i-1}$ or is a run of a token
-$x$ with step $i$ live for $\rho=\prim(\spell(x))$. Bounded chains and their starts
-are definable from $\mathrm{Start}^{(i-1)}$ by formulas looking at most
-$C_{i-1}\ell$ positions away. For a run, let $r(p)$ be the first position of the
+which may itself be $t_i$ when the target spelling is reused. By (S3) every chain
+is a single pair of distinct tokens, of length $C_{i-1}=2$, or is a run of a token
+$x$ with step $i$ live for $\rho=\prim(\spell(x))$. A single pair is always merged,
+and its start is definable from $\mathrm{Start}^{(i-1)}$ by a formula looking at
+most $C_{i-1}\ell$ positions away. For a run, let $r(p)$ be the first position of the
 maximal $x$-run containing $p$; it is definable as the least $r\le p$ with
 $\mathrm{Start}^{(i-1)}_x(r)$ such that every token start in $[r,p]$ satisfies
 $\mathrm{Start}^{(i-1)}_x$. Write $\spell(x)=\rho^{e}$ (here $e=e_{i-1}(\rho)$ by
@@ -483,12 +481,19 @@ power $v^n$, $n\ge2$. So $\trf{v}^2=\trf{v}^3$, and the image is star-free.
 $L=\tk_S^{-1}(\tk_S(L))$.
 
 \emph{(i)$\Rightarrow$(ii).} Let $L=\tk_S^{-1}(K)$ with $K$ star-free, let $u$ be
-primitive and $M=M_S(u)$. For each context $(x,z)$, Lemma~\mref{lem:periods} gives
-$n_{x,z}$ such that $xu^{n+M}z\in L$ iff $xu^nz\in L$ for $n\ge n_{x,z}$. Choose one
-context for each of the finitely many pairs $(\eta_L(x),\eta_L(z))$ and let $n_1$ be
-the largest of their thresholds. Two contexts with the same pair agree on
+primitive and $M=M_S(u)$. For each context $(x,z)$, Corollary~\mref{cor:periods}
+gives $n_{x,z}$ such that $xu^{n+M}z\in L$ iff $xu^nz\in L$ for $n\ge n_{x,z}$. Choose
+one context for each of the finitely many pairs $(\eta_L(x),\eta_L(z))$ and let $n_1$
+be the largest of their thresholds. Two contexts with the same pair agree on
 membership, so for $n\ge n_1$ the elements $\eta_L(u)^{n+M}$ and $\eta_L(u)^n$ have
 the same contexts, that is, they are equal. Hence $m_L(u)$ divides $M$.
+
+The same conclusion also follows algebraically. If $N$ is an aperiodic monoid
+recognising $K$, the cascade in the proof of Theorem~\mref{thm:transfer} defines a
+morphism $\psi:\Sig^*\to N\wr\Tm_{\tk_S}$ recognising $L$, so $\eta_L=\theta\circ\psi$
+for a morphism $\theta$ from $\psi(\Sig^*)$ onto $M(L)$. A morphism cannot increase
+periods, by Lemma~\ref{s:groupfacts}(iv) the element $\psi(u)$ has the period of
+$\trf{u}$, and this period divides $M_S(u)$ by Theorem~\mref{thm:structure}(a).
 
 \emph{(ii)$\Rightarrow$(iii).} A token word lies in $\tk_S(L)$ iff it is canonical
 and its spelling lies in $L$. Let $\mathcal A$ be the automaton for the image
@@ -527,15 +532,12 @@ $\SF^{\tk_{S_L}}\subseteq\SF^{\tk_T}$ by Corollary~\mref{cor:comparison}, and $T
 needs at least $\log_2 M_T(\rho)\ge\log_2 m_L(\rho)$ self-merges for each
 necklace $\rho$, as in the proof of Theorem~\mref{thm:realisation}.
 
-Now assume that $m_L(\rho)>1$ for only finitely many necklaces $\rho$. Let
-$x\in M(L)$ have period $p\ge2$. Its eventual powers form a cyclic group $C$ of
-order $p$, with identity $e$ and generator $g=x^a$ for every large
-$a\equiv1\pmod p$. If $\eta_L(w)=\eta_L(w')=x$, then $g$ is the image of $w^a$ and
-of $w'^b$ for all large $a,b\equiv1\pmod p$. If $\prim(w)\ne\prim(w')$, the word
-$w^aw'^b$ is primitive by Lyndon--Sch\"utzenberger, and for large $a,b$ its
-necklace lies outside the finite set where $m_L>1$. So $g^2$, its image, is
-aperiodic; an aperiodic element of a group is its identity, so $g^2=e$. The same
-argument for $w^{2a}w'^b$ gives $g^3=e$, so $g=e$, a contradiction. Hence all words with image
+Now assume that $m_L(\rho)>1$ for only finitely many necklaces $\rho$. Then
+$\eta_L$ satisfies the hypothesis of Lemma~\mref{lem:roots}, with these necklaces as
+exceptions. Let $x\in M(L)$ have period $p\ge2$. Its eventual powers form a cyclic
+group of order $p$, generated by $g=x^a$ for any large $a\equiv1\pmod p$, so $g$ is
+not its identity. If $\eta_L(w)=\eta_L(w')=x$, then $\eta_L(w^a)=\eta_L(w'^a)=g$, and
+Lemma~\mref{lem:roots} gives $\prim(w)=\prim(w')$. Hence all words with image
 $x$ have one primitive root $u_x$, and a shortest such word has length less than
 $|M(L)|$, since breadth-first search from the identity reaches every element
 within $|M(L)|-1$ letters.

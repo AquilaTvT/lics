@@ -99,7 +99,7 @@ as a macro. The paper and the supplement typeset these sources directly, so the
 figures use the fonts of the text. `figures/figstyle.tex` fixes the colours (a dark
 ink and greys plus two accents, blue `#2166AC` for what an ordered merge schedule
 counts and vermilion `#C2562F` for what other segmenters or preprocessing count),
-the panel titles and the shared `aquila` axis style. Figure 2 places every measured
+the panel titles and the shared `aquila` axis style. Figure 3 places every measured
 pattern of every tokenizer on a log2 period axis, so the powers of two sit on the
 grey lattice lines. `figures/preview.tex` typesets all of them, one per page:
 

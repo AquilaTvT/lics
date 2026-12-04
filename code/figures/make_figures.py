@@ -173,9 +173,10 @@ def fig_production(rows):
 
 def fig_moduli(rows, macros):
     """The moduli of the two letters over all schedules of E1a, as a pyramid: the
-    cell (i, j) counts the schedules with M_S(a) = 2^i and M_S(b) = 2^j, rows by
-    i + j. Every cell with i + j <= K is occupied, no other, and the bottom row
-    holds the binomial coefficients C(K, i)."""
+    cell reached from the apex by i steps down-right and j steps down-left counts
+    the schedules with M_S(a) = 2^i and M_S(b) = 2^j. Every cell with i + j <= K is
+    occupied and no other; the bottom row holds the binomial coefficients C(K, i).
+    One dashed row below it marks the cells that no schedule reaches."""
     import math
     K = max(int(r["k"]) for r in rows)
     cells = Counter()
@@ -187,49 +188,45 @@ def fig_moduli(rows, macros):
     for i in range(K + 1):
         if cells[(i, K - i)] != math.comb(K, i):
             raise ValueError("E1f: the bottom row is not a row of binomial coefficients")
-    total = sum(cells.values())
-    macros["EoneFSchedules"] = fmt_int(total)
+    macros["EoneFSchedules"] = fmt_int(sum(cells.values()))
     macros["EoneFSteps"] = str(K)
     CW, CH, GAP = 1.22, 0.47, 0.05
-    cmax = max(cells.values())
+
+    def at(i, j):
+        return (i - j) * CW / 2, -(i + j) * CH
+
     out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,",
            r"  lab/.style={inner sep=0pt, text height=1.5ex, text depth=0.3ex}]"]
     for (i, j), c in sorted(cells.items()):
-        s_ = i + j
-        x, y = (i - j) * CW / 2, -s_ * CH
-        t = math.log10(c) / math.log10(cmax)
-        shade = round(8 + 82 * t)
-        txt = "white" if shade > 55 else "tcInk"
-        edge = r", draw=tcInkSoft, line width=0.5pt" if s_ == K else ""
-        out.append(r"\path[fill=tcBlue!%d%s, rounded corners=1pt] (%.3f,%.3f) rectangle (%.3f,%.3f);"
-                   % (shade, edge, x - CW / 2 + GAP, y - CH / 2 + GAP, x + CW / 2 - GAP, y + CH / 2 - GAP))
-        out.append(r"\node[lab, font=\scriptsize, text=%s] at (%.3f,%.3f) {%s};" % (txt, x, y, fmt_int(c)))
-    # the two edges carry the moduli of b (left) and of a (right)
+        x, y = at(i, j)
+        style = (r"fill=tcBlue!22, draw=tcBlue, line width=0.6pt" if i + j == K
+                 else r"fill=tcBlueTint, draw=none")
+        out.append(r"\path[%s, rounded corners=1pt] (%.3f,%.3f) rectangle (%.3f,%.3f);"
+                   % (style, x - CW / 2 + GAP, y - CH / 2 + GAP, x + CW / 2 - GAP, y + CH / 2 - GAP))
+        out.append(r"\node[lab, font=\scriptsize, text=tcInk] at (%.3f,%.3f) {%s};" % (x, y, fmt_int(c)))
+    # the first row that no schedule reaches
+    for i in range(K + 2):
+        x, y = at(i, K + 1 - i)
+        out.append(r"\path[draw=tcMute, densely dashed, line width=0.4pt, rounded corners=1pt]"
+                   r" (%.3f,%.3f) rectangle (%.3f,%.3f);"
+                   % (x - CW / 2 + GAP, y - CH / 2 + GAP, x + CW / 2 - GAP, y + CH / 2 - GAP))
+    # the two edges carry the moduli; arrows at the apex give the directions
     for k in range(K + 1):
         out.append(r"\node[lab, anchor=east, text=tcInkSoft] at (%.3f,%.3f) {%d};"
                    % (-k * CW / 2 - CW / 2 - 0.08, -k * CH, 2 ** k))
         out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {%d};"
                    % (k * CW / 2 + CW / 2 + 0.08, -k * CH, 2 ** k))
-    out.append(r"\node[lab, anchor=north east, text=tcInk] at (%.3f,%.3f) {$M_S(b)$};"
-               % (-K * CW / 2 - CW / 2 + 0.25, -K * CH - 0.34))
-    out.append(r"\node[lab, anchor=north west, text=tcInk] at (%.3f,%.3f) {$M_S(a)$};"
-               % (K * CW / 2 + CW / 2 - 0.25, -K * CH - 0.34))
-    # on the right: the colour key level with the apex, the notes level with the bottom row
-    xr = K * CW / 2 + CW / 2 + 1.0
-    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {schedules per cell};" % (xr, -0.07))
-    for n, val in enumerate((1, 10, 100, 1000, 10000)):
-        t = math.log10(val) / math.log10(cmax)
-        shade = round(8 + 82 * t)
-        out.append(r"\fill[tcBlue!%d, rounded corners=0.8pt] (%.3f,%.3f) rectangle ++(0.5,0.22);"
-                   % (shade, xr + n * 0.56, -0.5))
-        label = {1: "1", 10: "10", 100: r"$10^2$", 1000: r"$10^3$", 10000: r"$10^4$"}[val]
-        out.append(r"\node[lab, anchor=base, font=\scriptsize, text=tcInkSoft] at (%.3f,%.3f) {%s};"
-                   % (xr + n * 0.56 + 0.25, -0.82, label))
-    out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {bottom row: $\binom{%d}{i}$ schedules,};"
-               % (xr, -K * CH + 0.30, K))
-    out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {the interleavings of the};" % (xr, -K * CH - 0.08))
-    out.append(r"\node[lab, anchor=base west, text=tcInk] at (%.3f,%.3f) {two doubling chains};" % (xr, -K * CH - 0.46))
-    out.append(r"\node[lab, anchor=base west, text=tcInkSoft] at (%.3f,%.3f) {and nothing below it};" % (xr, -K * CH - 0.84))
+    out.append(r"\node[lab, anchor=south east, text=tcInk] (mb) at (%.3f,%.3f) {$M_S(b)$};" % (-0.55, 0.42))
+    out.append(r"\node[lab, anchor=south west, text=tcInk] (ma) at (%.3f,%.3f) {$M_S(a)$};" % (0.55, 0.42))
+    out.append(r"\draw[tc arrow, draw=tcInk] (%.3f,%.3f) -- ++(-0.42,-0.30);" % (-0.62, 0.36))
+    out.append(r"\draw[tc arrow, draw=tcInk] (%.3f,%.3f) -- ++(0.42,-0.30);" % (0.62, 0.36))
+    # notes on the right: one beside the bottom row, one beside the dashed row
+    xr = K * CW / 2 + CW + 0.30
+    yb, yg = -K * CH, -(K + 1) * CH
+    out.append(r"\node[lab, anchor=west, text=tcInk] at (%.3f,%.3f) {$\binom{%d}{i}$: the interleavings of the};"
+               % (xr, yb + 0.13, K))
+    out.append(r"\node[lab, anchor=west, text=tcInk] at (%.3f,%.3f) {two doubling chains};" % (xr, yb - 0.22))
+    out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {no schedule};" % (xr, yg - 0.14))
     out.append(r"\end{tikzpicture}")
     write_tex("fig_moduli.tex", "data/e1f_moduli.csv", "\n".join(out))
 

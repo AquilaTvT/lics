@@ -14,8 +14,11 @@ $a,b,c\ge 2$ then $x,y,z$ are powers of one word.
 \subparagraph*{Monoids and languages.} A language $L\subseteq A^*$ is recognised by a finite
 monoid $N$ if $L=\eta^{-1}(F)$ for a morphism $\eta:A^*\to N$ and $F\subseteq N$; the
 syntactic monoid $M(L)$ divides every such $N$. $N$ \emph{divides} $N'$ if $N$ is a
-quotient of a submonoid of $N'$. A monoid is \emph{aperiodic} if it has no
-nontrivial subgroup. A finite group divides a finite monoid iff it divides one of
+quotient of a submonoid of $N'$. In a finite monoid the powers of an element $s$
+are eventually periodic: there is a least $p\ge1$, the \emph{period} of $s$, with
+$s^{n+p}=s^n$ for all large $n$, and the eventual powers of $s$ form a cyclic group
+of order $p$. The element $s$ is \emph{aperiodic} if $p=1$. A monoid is aperiodic if
+all its elements are, equivalently if it has no nontrivial subgroup. A finite group divides a finite monoid iff it divides one of
 its maximal subgroups, a classical fact (see e.g.~\cite[Lemma~21]{weiss2020equations}). By
 Sch\"utzenberger and McNaughton--Papert~\cite{mcnaughton1971,schutzenberger1965},
 a regular language $L$ is star-free iff $M(L)$ is aperiodic iff $L$ is definable
@@ -181,8 +184,9 @@ most $2$, and order $2$ occurs only if $P_i$ contains a self-merge.
 The state is the pending token: on input $y$ from state $p$, the transducer outputs
 $t_i$ and goes to $\bot$ if $(p,y)\in P_i$; otherwise it outputs $p$ (if $p\ne\bot$)
 and goes to $y$ if $y$ is a left member and to $\bot$ else (outputting $y$). Every
-letter $y$ maps all states into $\{\bot,y\}$. A group of transformations acts
-faithfully by permutations on the image $I$ of its identity. If the group is
+letter $y$ maps all states into $\{\bot,y\}$. An element $g$ of a group of
+transformations with identity $e$ satisfies $g=eg=ge$, so $g$ permutes the image
+$I$ of $e$ and is determined by its action on $I$. If the group is
 nontrivial, its identity is a power of another element and hence the image of a
 nonempty word, so $I$ has at most two points. If $g=\trf{y_1\cdots y_r}$ is not the identity, then $g$ maps all
 states into $\{\bot,y_r\}$ and $I$ onto $I$, so $I=\{\bot,s\}$ with $s=y_r$, and $g$
@@ -232,8 +236,14 @@ $\gamma_i$ spells $(\rho')^{e_i}$ for a conjugate $\rho'$ of $\rho$, are proved
 together with \cref{lem:stability} by induction on $i$
 (Lemma~\sref{s:stability}). A live step for $\rho$ needs a self-merge $(x,x)$
 with $\spell(x)$ a power of a rotation of $\rho$, so $|\rho|$ is at most the largest
-token length. In the example of \cref{fig:overview}(a),
-$\Spec=\{(a,4)\}$.
+token length.
+
+Live steps turn a run into a binary counter. A pass $i$ with the self-merge
+$(x,x)$ rewrites a maximal run $x^m$ as $t_i^{\lfloor m/2\rfloor}x^{m\bmod 2}$: it
+halves the run and leaves the parity behind. In \cref{fig:overview}(a), $\Spec(S)=\{(a,4)\}$,
+and the two live passes turn $a^{11}$ into
+$\tok{aaaa}\,\tok{aaaa}\,\tok{aa}\,\tok{a}$; the remainder $\tok{aa}\,\tok{a}$
+records $11\bmod 4=2+1$, one token per binary digit.
 
 \begin{example}\label{ex:spectrum}
 Over $\{a,b\}$ take the pair-rank schedule
@@ -276,16 +286,22 @@ Step & Merge & Necklace & $e$ & Necklace & $e$ \\
 \end{tabular}
 \end{table}
 
+In words, the next lemma says that after $i$ passes a long run $\rho^n$ is
+tokenized as a bounded left end, copies of one period of $\gamma_i(\rho)$, and a
+bounded right end that depends only on $n\bmod e_i(\rho)$ (S1, S2); that the
+copies in the middle do not depend on the surrounding text (U); and that long
+chains of overlapping merges occur only inside such runs (S3).
+
 \begin{lemma}[Stability]\label{lem:stability}
 Let $\rho$ be primitive and $i\le k$.
 \begin{enumerate}
 \item[(S1)] If $e_i(\rho)>1$, then $\gamma_i(\rho)$ is a single token spelling
 $(\rho')^{e_i(\rho)}$ for a conjugate $\rho'$ of $\rho$; otherwise one period of
 $\gamma_i(\rho)$ spells a conjugate of $\rho$.
-\item[(S2)] For $x,z\in\Sig^*$ there are constants $c,n_0$ such that for every
-$n\ge n_0$, $\tk_{\le i}(x\rho^nz)=A_n\,\gamma^{m_n}\,B_n$, where $\gamma$ is a fixed
-rotation of $\gamma_i(\rho)$, $m_n\ge n/e_i(\rho)-c$, and the token words $A_n,B_n$
-have length at most $c$ and depend on $n$ only through $n\bmod e_i(\rho)$.
+\item[(S2)] For $x,z\in\Sig^*$ there are token words $A$ and $B_r$
+($0\le r<e_i(\rho)$) such that for all large $n$,
+$\tk_{\le i}(x\rho^nz)=A\,\gamma^{m_n}\,B_{n\bmod e_i(\rho)}$, where $\gamma$ is a
+fixed rotation of $\gamma_i(\rho)$ and $m_{n+e_i(\rho)}=m_n+1$.
 \item[(U)] There is a bound $D$ independent of all contexts: in $\tk_{\le i}(w)$, for
 any $w$, the characters of a factor $\rho^n$ of $w$ at distance more than $D$
 from both ends of the factor are covered by whole copies of a rotation of
@@ -310,14 +326,14 @@ independent of the surrounding words (Lemma~\sref{s:stability}).
 \begin{theorem}[Structure of BPE counters]\label{thm:structure}
 Let $S$ be a merge schedule with largest token length $\ell$.
 \begin{enumerate}
-\item[(a)] If $w\in\Sig^+$ and $\prim(w)$ is not conjugate to a pattern of $\Spec(S)$ (in particular if
-$|\prim(w)|>\ell$), then $w$ acts aperiodically: $\trf{w}^{n}=\trf{w}^{n+1}$ in $\Tm_{\tk_S}$
-for large $n$.
+\item[(a)] Every primitive word $u$ satisfies $\trf{u}^{n+M_S(u)}=\trf{u}^n$ in
+$\Tm_{\tk_S}$ for all large $n$. In particular, if $w\in\Sig^+$ and $\prim(w)$ is not
+conjugate to a pattern of $\Spec(S)$ (for instance if $|\prim(w)|>\ell$), then $w$
+acts aperiodically: $\trf{w}^{n}=\trf{w}^{n+1}$ for large $n$.
 \item[(b)] For each primitive word $u$ with $M_S(u)>1$, the eventual powers of
 $\trf{u}$ form a maximal subgroup of order $M_S(u)$. This correspondence is a bijection
 onto the counters. Thus $(\rho,M)\in\Spec(S)$ contributes $|\rho|$ cyclic groups
-of order $M$, one for each rotation; they are $\mathcal H$-classes of one
-$\mathcal D$-class.
+of order $M$, one for each rotation.
 \item[(c)] $\tk_S$ is counter-free iff no step is live, iff $\SF^{\tk_S}=\SF(\Sig)$.
 \item[(d)] Given spelled-out targets of total length $N$ and split pairs
 as token identifiers, $\Spec(S)$ is computable in $O(N\log(2+N))$ time and
@@ -327,23 +343,44 @@ $O(N)$ space on a word RAM, for arbitrary split sets.
 \begin{proof}
 On a periodic input, a non-live pass synchronises at a missing edge in the
 token necklace. A live pass toggles between its two states. Induction over the cascade
-therefore gives $\trf{u}^{n+M_S(u)}=\trf{u}^n$ for all sufficiently large $n$ and primitive
-$u$ (Lemma~\sref{s:states}). This proves (a).
+therefore gives the first claim of (a) (Lemma~\sref{s:states}). If $\prim(w)$ is not
+conjugate to a spectrum pattern, its modulus is one, so $\trf{w}$, a power of
+$\trf{\prim(w)}$, is aperiodic. A spectrum pattern has a power spelled by a token,
+so its length is at most $\ell$.
 
-For (b), let $g,h$ be non-identity elements of a maximal subgroup $G$. By (a) any
-word representing either has a primitive root of length at most $\ell$. If
-$g=\trf{u^a}$ and $h=\trf{v^b}$ with distinct primitive roots, we can increase $a,b$ by
-taking powers congruent to one modulo $|G|$. Lyndon--Sch\"utzenberger then implies
-that $u^a v^b$ and $u^{2a}v^b$ are primitive words longer than $\ell$. Thus
-$gh$ and $g^2h$ are aperiodic elements of $G$, both its identity, a contradiction.
-All non-identity elements have the same root $u$ and belong to its eventual cyclic
-group. Conversely this group has the same idempotent as $G$ and is contained in
-$G$. Its period is exactly $M_S(u)$: by \cref{thm:logic}, a star-free token test
-recognises $(u^{M_S(u)})^*$, which distinguishes that many phases on $u^*$.
-The proof of \cref{thm:logic} uses only stability. For rotations $u=xy$ and
-$v=yx$ the idempotents $\trf{u}^\omega$ and $\trf{v}^\omega$ are
-$\mathcal J$-equivalent, since $(xy)^{2k}=x(yx)^{2k-1}y$, so the groups of one
-pattern lie in one $\mathcal D$-class. The same argument as for (b) gives (c).
+For (b), let $u$ be primitive with $M=M_S(u)>1$. By (a) the eventual powers of
+$\trf{u}$ form a cyclic group $C_u$ whose order divides $M$. The order is exactly
+$M$. By stability, $\tk_S(u^n)=A\,X^{m_n}B_{n\bmod M}$ for large $n$, where the
+token $X$ spells $M$ copies of a rotation of $u$; moving copies of $X$ into the
+middle, no $B_r$ begins with $X$. While reading $u^n$ the minimal transducer emits
+a common prefix of $\tk_S(u^n)$ and $\tk_S(u^{n+M})$, which for large $n$ has the
+form $A\,X^{c}$, and the rest of $\tk_S(u^n)$ is the final output of the state
+$q_0\cdot u^n$. If this state had period $j<M$ in $n$, the emitted prefixes after
+$u^n$ and $u^{n+j}$ would spell words whose lengths differ by $j|u|$. Both are $A$
+followed by copies of $X$, so the difference is a multiple of
+$|\spell(X)|=M|u|$, a contradiction.
+
+It remains to show that the groups $C_u$ are exactly the counters. Let $g,h$ be
+non-identity elements of a maximal subgroup $G$, represented by words with
+primitive roots $u$ and $v$. By (a) both roots have length at most $\ell$. Since
+$g=g^{1+t|G|}$, the representatives can be taken to be $u^a$ and $v^b$ with $a,b$
+as large as we like. If $u\ne v$, then $u^av^b$ and $u^{2a}v^b$ are primitive by
+Lyndon--Sch\"utzenberger and longer than $\ell$, so $gh$ and $g^2h$ are aperiodic
+elements of the group $G$. Both equal its identity, so $g$ is the identity, a
+contradiction. Hence all words representing non-identity elements of $G$ are
+powers of one primitive $u$, and $G=C_u$, since a group element $\trf{u}^a$ equals
+its powers $\trf{u}^{a(1+t|G|)}$. The same argument, applied to the maximal
+subgroup that contains $C_u$, shows that $C_u$ is maximal, and it shows that
+$C_u\ne C_v$ for $u\ne v$.
+
+For (c), if no step is live then (a) applies to every word, so $\tk_S$ is
+counter-free and $\SF^{\tk_S}=\SF(\Sig)$ by \cref{thm:transfer}. If a step is live
+for $u$, choose $r$ with $B_r$ longest in the decomposition above. For large $n$,
+$\tk_S(u^n)$ ends with $X B_r$ iff $n\equiv r\pmod M$: otherwise
+$B_r=X^cB_{n\bmod M}$ with $c\ge0$, which is impossible, since $B_r$ does not begin
+with $X$ and the spelling length of $B_{n\bmod M}$ determines $n\bmod M$. So
+membership of $u^n$ in $\tk_S^{-1}(\Del^*XB_r)$ is not eventually constant, and
+this preimage of a star-free language is not star-free.
 
 For (d), a live self-merge occurs on a finite run by stability. Conversely a
 retained $(x,x)$ tiles every power of $\spell(x)$ before its pass by
@@ -377,6 +414,24 @@ For a particular pattern one can instead trace its token necklace as in \cref{ta
 \end{algorithm}
 
 \subsection{What a model sees through BPE}
+
+On a run of a primitive word, a star-free test through $\tk_S$ sees the number of
+copies only modulo the modulus of the word.
+
+\begin{lemma}[Periods on runs]\label{lem:periods}
+Let $K\subseteq\Del^*$ be star-free, $u$ primitive and $x,z\in\Sig^*$. Whether
+$xu^nz\in\tk_S^{-1}(K)$ is eventually periodic in $n$, with a period dividing
+$M_S(u)$.
+\end{lemma}
+\begin{proof}
+Let $M=M_S(u)$. By \cref{thm:structure}(a) the state $q_n=q_0\cdot xu^n$ of the
+minimal transducer satisfies $q_{n+M}=q_n$ for all $n\ge n_0$. Fix $n\ge n_0$.
+Every further block $u^M$ is read from the state $q_n$ and emits the same token
+word $Y$, so $\tk_S(xu^{n+tM}z)=O\,Y^t R$, where $O$ is emitted while reading
+$xu^n$ and $R$ is the output for $z$ from $q_n$, including the final output. The
+syntactic monoid of $K$ is aperiodic, so the image of $Y^t$ in it is constant for
+$t\ge|M(K)|$, and so is membership in $K$.
+\end{proof}
 
 For a primitive $\rho$, $d\ge 1$ and $0\le c<d$, let $R_{\rho,d,c}(p)$ hold at a position
 $p$ of $w$ if an occurrence of $\rho$ starts at $p$ and the number of occurrences
@@ -416,13 +471,13 @@ primitive necklace $\rho$. Consequently the two classes coincide iff their
 spectra agree.
 \end{corollary}
 \begin{proof}
-Divisibility includes every run-position predicate of $S$ among those of $T$.
-Otherwise take a witness $\rho$, with $m=M_S(\rho)$ and $d=M_T(\rho)$.
-The language $(\rho^m)^*$ belongs to the first class. On $\rho^n$, each
-star-free test through $T$ has eventual period dividing $d$: after the state
-repeats, each block of $d$ copies emits the same token word, whose powers stabilise
-in an aperiodic recogniser. Membership in $(\rho^m)^*$ has least period $m$.
-Only the finite support of $S$ needs to be checked.
+Divisibility includes every run-position predicate of $S$ among those of $T$, so
+\cref{thm:logic} gives the inclusion. Otherwise take $\rho$ with $m=M_S(\rho)$ not
+dividing $M_T(\rho)$. The proof of \cref{thm:structure}(c) gives a language in
+$\SF^{\tk_S}$ that contains $\rho^n$, for large $n$, exactly when $n\equiv r\pmod m$.
+Its least eventual period on $\rho^n$ is $m$, so by \cref{lem:periods} for $T$ it
+is not in $\SF^{\tk_T}$. Only the finitely many patterns of $\Spec(S)$ need to be
+checked.
 \end{proof}
 
 \subsection{Realising a prescribed spectrum}
@@ -475,11 +530,10 @@ uses only finitely many, so a single schedule supplies them all.
 
 So far the schedule came first. Now fix a regular language $L\subseteq\Sig^*$
 with syntactic morphism $\eta_L$ and ask which schedules $S$ \emph{expose} it, that
-is, satisfy $L\in\SF^{\tk_S}$. For a primitive word $u$, let $m_L(u)$ be the \emph{period} of
+is, satisfy $L\in\SF^{\tk_S}$. For a primitive word $u$, let $m_L(u)$ be the period of
 $\eta_L(u)$: the least $p\ge1$ with $\eta_L(u)^{n+p}=\eta_L(u)^n$ for all large
 $n$. Since $(xy)^{n+1}=x(yx)^ny$, conjugate words have the same period, so $m_L$
-is a function on primitive necklaces. Writing $s^\omega$ for the idempotent power
-of $s$, $m_L(u)$ divides $M$ iff $\eta_L(u)^{\omega+M}=\eta_L(u)^\omega$.
+is a function on primitive necklaces.
 
 The image of $\tk_S$ has a simple description. For the priority-queue
 procedure it is the bigram characterisation of Vieira et
@@ -499,34 +553,31 @@ For a merge schedule $S$ and a regular language $L\subseteq\Sig^*$, the
 following are equivalent:
 \begin{enumerate}
 \item[(i)] $L\in\SF^{\tk_S}$;
-\item[(ii)] $m_L(\rho)$ divides $M_S(\rho)$ for every primitive necklace $\rho$,
-that is, $\eta_L(u)^{\omega+M_S(u)}=\eta_L(u)^\omega$ for every primitive word $u$;
+\item[(ii)] $m_L(\rho)$ divides $M_S(\rho)$ for every primitive necklace $\rho$;
 \item[(iii)] the token language $\tk_S(L)$ is star-free.
 \end{enumerate}
 \end{theorem}
 
-For the empty schedule, (ii) is Sch\"utzenberger's equation
-$x^{\omega+1}=x^\omega$, tested on images of primitive words. A schedule relaxes
-the exponent to $M_S(u)$ exactly at the patterns it counts. In the language of
-profinite equations~\cite{gehrke2008duality}, $\SF^{\tk_S}$ is defined by the
-equations $u^{\omega+M_S(u)}=u^\omega$ for primitive words $u$. These are equations
-between profinite words, not identities: the class is closed under Boolean
-operations and quotients but not under inverse morphisms. If $M_S(a)\ge2$, for
-instance, then $(aa)^*\in\SF^{\tk_S}$, but the morphism sending $a$ and $b$ to $a$
-pulls it back to the words of even length, which lie in no shadow
-(\cref{cor:transformers}).
+For the empty schedule, (ii) says that every primitive word has period one, which
+is Sch\"utzenberger's aperiodicity condition. A schedule relaxes the period to
+$M_S(u)$ exactly at the patterns it counts. The class $\SF^{\tk_S}$ is closed under
+Boolean operations and quotients but, unlike the star-free languages, not under
+inverse morphisms. If $M_S(a)\ge2$, for instance, then $(aa)^*\in\SF^{\tk_S}$, but
+the morphism sending $a$ and $b$ to $a$ pulls it back to the words of even length,
+which lie in no shadow (\cref{cor:transformers}). In the terminology
+of~\cite{gehrke2008duality}, $\SF^{\tk_S}$ is defined by the profinite equations
+$u^{\omega+M_S(u)}=u^\omega$ for primitive words $u$, which are not identities.
 
 \begin{proof}[Proof sketch]
 The equivalence of (i) and (iii) needs only \cref{lem:canonical}: if
 $L=\tk_S^{-1}(K)$, then $\tk_S(L)=K\cap\tk_S(\Sig^*)$, and conversely
 $L=\tk_S^{-1}(\tk_S(L))$ because $\tk_S$ is injective. The content of the theorem
 is that the periods in (ii) decide both.
-For (i)$\Rightarrow$(ii), let $L=\tk_S^{-1}(K)$ with $K$ star-free. As in the
-proof of \cref{thm:transfer}, $M(L)$ is a quotient of a submonoid of
-$N\wr\Tm_{\tk_S}$ with $N$ aperiodic. There the image of $u$ has the same period
-as $\trf{u}$, because the aperiodic component adds no period
-(Lemma~\sref{s:groupfacts}(iv)). By Lemma~\sref{s:states}, the period of $\trf{u}$
-divides $M_S(u)$. Quotients cannot increase a period.
+For (i)$\Rightarrow$(ii), let $L=\tk_S^{-1}(K)$ with $K$ star-free, and let $u$ be
+primitive with $M=M_S(u)$. By \cref{lem:periods}, $xu^{n+M}z\in L$ iff $xu^nz\in L$
+for large $n$. Finitely many contexts $(x,z)$ represent all pairs
+$(\eta_L(x),\eta_L(z))$, so beyond a common threshold this holds for every
+context, that is, $\eta_L(u)^{n+M}=\eta_L(u)^n$. Hence $m_L(u)$ divides $M$.
 
 For (ii)$\Rightarrow$(iii), note $\tk_S(L)=\tk_S(\Sig^*)\cap\spell^{-1}(L)$. Run a
 counter-free automaton for the image (\cref{lem:canonical}) in parallel with

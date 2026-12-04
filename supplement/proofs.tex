@@ -6,7 +6,6 @@ Let $N,T$ be finite transformation monoids.
 (i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
 (ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every subgroup of $N\wr T$.
 (iii) A finite group divides a finite monoid $M$ iff it divides a maximal subgroup of $M$.
-(iv) If $N$ is aperiodic, an element $(f,t)$ of $N\wr T$ has the same period as $t$.
 \end{lemma}
 \begin{proof}
 Write $N\wr T$ as the semidirect product $N^{Q}\rtimes T$ where $Q$ is the state set of
@@ -17,7 +16,7 @@ $(f,e)(g,e)=(f\cdot{}^{e}g,e)$; restriction to the image $Qe$ therefore gives a 
 $K\to N^{Qe}$. It is injective. Indeed if $(u,e)$ is the identity of $K$, then
 $(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)f(qe)$ for every $q$.
 In (i)
-that power is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
+the power $N^{Qe}$ is aperiodic, so $K$ is trivial and $G\cong G'$. In (ii) $K$ is a
 $p$-group (a subgroup of a direct power of a monoid whose subgroups are $p$-groups is
 a subdirect product of $p$-groups) and $G'$ is a $p$-group, so $G$, an extension of
 $G'$ by $K$, is a $p$-group. Divisors are handled by (iii) and the fact that quotients
@@ -25,14 +24,6 @@ of $p$-groups are $p$-groups. For (iii) see~\cite[Lemma~21]{weiss2020equations}.
 short, if a submonoid $M'$ of $M$ maps onto $G$, so does its minimal ideal $K$,
 whose image is an ideal of $G$. For an idempotent $e\in K$, the group $eKe$ maps
 onto $G$ and lies in a maximal subgroup of $M$.
-
-For (iv), the projection onto $T$ shows that the period of $t$ divides that of
-$a=(f,t)$. Conversely let $p$ be the period of $t$, and let $k$ be a multiple of
-$p$ so large that $e=t^k$ is idempotent. Then $a^k=(g,e)$ for some $g$, and
-$(g,e)^n=(h_n,e)$ with $h_n(q)=g(q)\,g(qe)^{n-1}$. In the aperiodic monoid $N$
-the powers $g(qe)^{n-1}$ are eventually constant, so $a^{kn}$ is eventually
-constant in $n$ and the period of $a$ divides $k$. This holds for all large
-multiples $k$ of $p$, so the period of $a$ divides $p$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:transfer}]
@@ -194,7 +185,10 @@ of one token $y$ with step $i+1$ live for $\prim(\spell(y))$.
 \end{lemma}
 \begin{proof}
 These statements and the soundness of Definition~\mref{def:spectrum} are proved
-together by induction on $i$. The cut used in the definition at step $i$ exists
+together by induction on $i$. Two facts drive the induction: a live pass rewrites
+a maximal run $y^m$ as $t_i^{\lfloor m/2\rfloor}y^{m\bmod 2}$, and any other pass
+rewrites a long periodic token word period by period, because its scan restarts
+at a missing adjacency in every period. The cut used in the definition at step $i$ exists
 by (E) for $i-1$, and the result does not depend on it, since the scan restarts
 at every adjacency outside $P_i$. (S1) for $i$ uses (E) for $i-1$, and (E),
 (S3) for $i$ use (S1), (S2) for $i$. In (S2) whole adjacent copies of $\gamma$ can
@@ -268,87 +262,97 @@ $q_n=q_0\cdot x\rho^n$ of the minimal transducer satisfy $q_{n+e}=q_n$ for all l
 $n$.
 \end{lemma}
 \begin{proof}
-Work first in the streaming cascade, without flushing at the end of a prefix.
-The tokens emitted by the first $i$ stages while reading $x\rho^n$ form a prefix of
-$\tk_{\le i}(x\rho^{n'})$ for every $n'\ge n$, because a stage emits a token only
-when no continuation can change it. By (S2) of Lemma~\ref{s:stability} with empty
-right context, these words are $A\gamma^{m_{n'}}B_{n'\bmod e_i}$ with
-$m_{n'}\to\infty$, and the pending buffers have bounded size. Hence the stream
-emitted after stage $i$ on $x\rho^\omega$ is $A\gamma^\omega$ with $\gamma$ a
-rotation of $\gamma_i$. The base stream is $x\rho^\omega$.
+Feed $x\rho^\omega$ to the cascade of the step transducers of Lemma~\mref{lem:step},
+without the final flush. Its state after $x\rho^n$ is the tuple of the pending tokens
+of the $k$ stages. The minimal transducer is a quotient of the reachable part of
+this cascade (Section~\mref{sec:prelim}), so it suffices to show, by induction on $i$, that
+the first $i$ stages are in the same states after $x\rho^n$ and after
+$x\rho^{n+e_i}$, for all large $n$. For $i=0$ there is nothing to show.
 
-We show by induction that the first $i$ states repeat after $e_i$ copies of $\rho$
-at every sufficiently late copy boundary. For $i=0$ this is vacuous. By induction,
-over successive blocks of $e_{i-1}$ copies the first $i-1$ machines emit the
-same token word (start at a fixed late boundary). It spells exactly
-$e_{i-1}|\rho|$ characters, since their pending buffers return to the same values
-and the cascade preserves spelling. Thus each block emits one period of the
-previous tail, possibly rotated. At a non-live step this period contains a
-missing adjacency cyclically. On reading a missing adjacency $(v,w)$ from any
-pending state, the state after $v$ is either $\bot$ or $v$, and the state after
-$w$ is the same in both cases. Two consecutive periods contain the adjacency
-even if it crosses their cut. Subsequent blocks therefore leave the new state
-unchanged at their boundaries. At a live step each block emits one $x$, and
-two successive blocks restore the new pending state. Applying this argument
-to each of the finitely many starting residues proves the induction. The minimal
-transducer is a quotient on states, so it inherits the period bound.
+\emph{The stream entering stage $i$.} A stage emits a token only when no
+continuation can change it, so the tokens emitted by the first $i-1$ stages while
+reading $x\rho^n$ form a prefix of $\tk_{\le i-1}(x\rho^{n'})$ for every $n'\ge n$.
+By (S2) these words are $A\gamma^{m_{n'}}B_{n'\bmod e_{i-1}}$ with $m_{n'}\to\infty$,
+and the pending tokens spell at most $k\ell$ characters. So stage $i$ reads the
+stream $A\gamma^\omega$, where $\gamma$ is a rotation of $\gamma_{i-1}$.
+
+\emph{Blocks.} By induction, for large $n$ the first $i-1$ stages are in the same
+states at the boundaries $n,n+e_{i-1},n+2e_{i-1},\dots$, so they emit the same token
+word $Y$ on each of these blocks of $e_{i-1}$ copies of $\rho$. As the pending tokens
+agree at both ends of a block, $Y$ spells $e_{i-1}|\rho|$ characters, the spelling
+length of $\gamma$ by (S1). A factor of $\gamma^\omega$ with this spelling length is a
+rotation of $\gamma$. Hence stage $i$ reads one copy of $Y$ per block, and $Y$ is a
+rotation of $\gamma_{i-1}$.
+
+\emph{Stage $i$.} If step $i$ is not live for $\rho$, the necklace $\gamma_{i-1}$ has a
+cyclic adjacency $(v,w)\notin P_i$, which occurs in $YY$. After reading $v$, stage $i$
+is in state $\bot$ or $v$, and in both cases reading $w$ leads to the same state,
+because $(v,w)$ is not merged. From then on every block brings stage $i$ to the
+same state at its end. If step $i$ is live, $Y$ is a single token $y$ with
+$(y,y)\in P_i$, and at block boundaries stage $i$ alternates between $\bot$ and $y$.
+In both cases the first $i$ stages repeat after $e_i$ copies of $\rho$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:structure}]
-(a) Let $\sigma=\prim(w)$. If $\sigma$ is not conjugate to a spectrum pattern then
-$e_k(\sigma)=1$ (patterns with a live step are, up to conjugacy, exactly the spectrum
-patterns), and Lemma~\ref{s:states} applied to every reachable state (each is
-$q_0\cdot x$ for some $x$) gives $\trf{\sigma}^{n+1}=\trf{\sigma}^n$ for large $n$, hence the
-same for $\trf{w}=\trf{\sigma}^j$. A live pattern spells a power that equals the spelling of
-a token, so its length is at most $\ell$.
+(a) The minimal transducer has finitely many states, each of the form $q_0\cdot x$,
+so Lemma~\ref{s:states} gives $\trf{u}^{n+M_S(u)}=\trf{u}^n$ for large $n$. Let
+$\sigma=\prim(w)$. If $\sigma$ is not conjugate to a spectrum pattern then
+$M_S(\sigma)=e_k(\sigma)=1$ (patterns with a live step are, up to conjugacy, exactly
+the spectrum patterns), so $\trf{\sigma}^{n+1}=\trf{\sigma}^n$ for large $n$, and the
+same holds for $\trf{w}=\trf{\sigma}^j$. A live pattern has a power spelled by a
+token, so its length is at most $\ell$.
 
 (b) Let $G$ be a counter with identity $e$. If $g\in G\setminus\{e\}$ is represented by
 $w$, then $\trf{w}$ is not aperiodic, so by (a) $w=\rho^a$ with $\rho$ primitive and
 conjugate to a spectrum pattern. Since $g^{1+j|G|}=g$, we may take $a\ge 2$ and as
 large as we like. Suppose $h=\trf{\sigma^b}\in G\setminus\{e\}$ with $\sigma\ne\rho$
 primitive, $b\ge 2$. The word $\rho^a\sigma^b$ is not a proper power by
-Lyndon--Sch\"utzenberger, and for large $a,b$ it is longer than $\ell$, so its
-primitive root (itself) is not a spectrum pattern and $gh=\trf{\rho^a\sigma^b}$ is
-aperiodic by (a); being a group element, $gh=e$. The same argument for $g^2h$ (with
-the representative $\rho^{2a}\sigma^b$) gives $g^2h=e$, hence $g=e$, a contradiction.
-So every non-identity element of $G$ is a power of $\trf{\rho}$ for a single primitive
-$\rho$. The semigroup of positive powers of $\trf{\rho}$ has a unique idempotent, which must be
-$e$, and its maximal subgroup $C$ is cyclic and contained in $G$; as $G\setminus\{e\}$
-lies in the powers of $\trf{\rho}$ that are $\mathcal H$-equivalent to $e$, $G=C$ is
-cyclic. By Lemma~\ref{s:states}, $\trf{\rho}^{n+M}=\trf{\rho}^n$ for large $n$ with
-$M=e_k(\rho)$, so $|G|$ divides $M$.
+Lyndon--Sch\"utzenberger, and for large $a,b$ it is longer than $\ell$, so it is
+not conjugate to a spectrum pattern and $gh=\trf{\rho^a\sigma^b}$ is aperiodic by
+(a); an aperiodic element of a group is its identity, so $gh=e$. The same argument
+for $g^2h$ (with the representative $\rho^{2a}\sigma^b$) gives $g^2h=e$, hence $g=e$,
+a contradiction. So every non-identity element of $G$ is $\trf{\rho}^a$ for a single
+primitive $\rho$, and it equals its powers $\trf{\rho}^{a(1+t|G|)}$, which are
+eventual powers of $\trf{\rho}$. Hence $G$ is the cyclic group $C_\rho$ formed by the
+eventual powers of $\trf{\rho}$, and $M_S(\rho)>1$ by (a).
 
-Conversely let $(\rho,M)\in\Spec(S)$ and suppose that the eventual period $j$ of
-$n\mapsto q_0\cdot\rho^n$ is a proper divisor of $M$. For star-free $L$ with aperiodic
-recogniser $N$, the cascade of the proof of Theorem~\mref{thm:transfer} reads $\rho^n$
-as follows: the state component is $j$-periodic, and the output emitted during each
-further block $\rho^j$ is a fixed token word $Y$, so the $N$-component is
-$\eta(O_n)\eta(Y)^t$ after $t$ further blocks and is eventually constant in $t$. Hence
-membership of $\rho^{n+tj}$ in $\tk_S^{-1}(L)$ is eventually constant in $t$. But by
-Theorem~\mref{thm:logic} ($\supseteq$, which uses only (S1) and (U)), the language
-$\{\rho^n : n\equiv 0\pmod M\}$, defined by ``the word lies in $\rho^*$ and the last
-$\rho$-occurrence satisfies $R_{\rho,M,M-1}$'', belongs to $\SF^{\tk_S}$, and its
-membership along $n+tj$ varies whenever $n$ is a multiple of $M$. Taking such an
-$n$ beyond the transient gives the contradiction, so $j=M$. Here $\rho^*$ is star-free: apart from short words,
-require prefix and suffix $\rho$ and all length-$(|\rho|+1)$ factors to occur
-in $\rho^{\mathbb Z}$. Each length-$|\rho|$ rotation of a primitive word has
-a unique next letter in this periodic sequence. The residue test also accepts
-the empty word separately.
+Conversely let $u$ be primitive with $M=M_S(u)>1$, and let $X$ be the token $X_k$
+of (S1) for $u$, which spells $M$ copies of a conjugate of $u$. By (S2) with empty
+contexts, $\tk_S(u^n)=A\,X^{m_n}B_{n\bmod M}$ for large $n$, with $m_{n+M}=m_n+1$;
+absorbing adjacent copies of $X$ into the central block, no $B_r$ begins with $X$.
+Counting characters, $|\spell(B_{n\bmod M})|\equiv n|u|-|\spell(A)|\pmod{M|u|}$, so
+the words $B_r$ are pairwise distinct.
 
-The same argument applies to each rotation $u$ of $\rho$. Its eventual powers
-form a group of order $M$ by Lemma~\ref{s:states} and the lower bound on the
-initial orbit. In the maximal subgroup at this idempotent the preceding
-common-root argument forces every non-identity element to be a power of $\trf{u}$;
-any such group element is an eventual power, by raising it to large powers
-congruent to one modulo its order. Hence the group is maximal. Distinct
-primitive words give distinct maximal subgroups by the same common-root
-argument, and every counter arises this way.
+Let $O_n$ be the output that the minimal transducer emits while reading $u^n$, and
+$q_n=q_0\cdot u^n$. Then every $\tk_S(u^nz)$ begins with $O_n$, and
+$\tk_S(u^n)=O_n\,\varphi(q_n)$, where the final outputs $\varphi(q)$ have bounded
+length. As $O_n$ is a prefix of both $A\,X^{m_n}B_r$ and $A\,X^{m_n+1}B_r$
+($r=n\bmod M$), and $B_r$ does not begin with $X$, it is a prefix of $A\,X^{m_n}$;
+hence $O_n=A\,X^{c_n}$ for large $n$. Suppose $q_{n+j}=q_n$ for all large $n$, with
+$0<j<M$. Comparing the spellings of $\tk_S(u^{n+j})=O_{n+j}\,\varphi(q_n)$ and
+$\tk_S(u^n)=O_n\,\varphi(q_n)$ gives $(c_{n+j}-c_n)M|u|=j|u|$, which is impossible.
+So $n\mapsto q_n$ has eventual period $M$. This period divides that of $\trf{u}$,
+which divides $M$ by (a). The eventual powers of $\trf{u}$
+therefore form a cyclic group $C_u$ of order exactly $M$.
 
-(c) No live step means $\Spec(S)=\emptyset$, so by (b) there is no counter, and
+Let $G_u$ be the maximal subgroup at the idempotent of $C_u$. It contains the
+non-identity elements of $C_u$, so by the common-root argument every
+non-identity element of $G_u$ is some $\trf{u}^a$, and it equals its powers
+$\trf{u}^{a(1+t|G_u|)}$, which are eventual powers of $\trf{u}$. Hence $G_u=C_u$.
+Distinct primitive words give distinct maximal subgroups by the same argument,
+and by the first part every counter is some $C_u$.
+
+(c) If no step is live, (a) applies to every word, so $\tk_S$ is counter-free and
 Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a step is live for
-$\rho$ then $M_S(\rho)\ge 2$ and, as in (b), $(\rho\rho)^*=\{\rho^n:n\equiv 0\pmod 2\}$
-lies in $\SF^{\tk_S}$ by Theorem~\mref{thm:logic}; it is not star-free since its
-syntactic monoid contains $\ZZ2$.
+$u$, take the decomposition from (b) and choose $r$ with $|B_r|$ maximal. For
+large $n\equiv r\pmod M$ the word $\tk_S(u^n)$ ends with $XB_r$. For large
+$n\not\equiv r$ it does not: with $r'=n\bmod M$ and $|B_{r'}|\le|B_r|$, such a
+suffix of $A\,X^{m_n}B_{r'}$ would give $B_r=X^cB_{r'}$ for some $c\ge0$, so
+$B_r=B_{r'}$, since $B_r$ does not begin with $X$, although the words $B_r$ are
+pairwise distinct. Thus membership of $u^n$ in
+$\tk_S^{-1}(\Del^*XB_r)$ is not eventually constant in $n$. A star-free language
+has an aperiodic syntactic monoid, in which $\eta(u)^n=\eta(u)^{n+1}$ for large
+$n$; so this preimage of a star-free token language is not star-free.
 
 (d) The split lists have total size at most $N=\sum_i|\spell(t_i)|$ because
 each cut in a spelling determines at most one pair. We assume character
@@ -418,7 +422,11 @@ $2e=e_i(\rho)$ divides $e_k(\rho)=M_S(\rho)$, so these predicates are in $\RunPo
 For an occurrence at $p$, the start $y$ and end (exclusive) $h$ of its maximal
 $v$-chain are first-order definable. Indeed the interval spells $v^+$, includes
 the whole occurrence, and cannot be extended by $v$ at either end. Membership in
-$v^*$ is first-order by the local test in the structure proof. Primitivity
+$v^*$ is first-order: a nonempty word lies in $v^*$ iff it begins and ends with
+$v$ and each of its factors of length $|v|+1$ occurs in $v^{\Z}$. Indeed each
+rotation of the primitive word $v$ occurs in $v^{\Z}$ at a single offset modulo
+$|v|$, so the letter after it is determined, and $v$ occurs in $v^n$ only at
+multiples of $|v|$. Primitivity
 aligns $p$ with $y$ inside that interval.
 
 Put $\ell_v=|v|$ and $D=D_k(v)$ from (U). In a chain longer than
@@ -474,15 +482,13 @@ power $v^n$, $n\ge2$. So $\trf{v}^2=\trf{v}^3$, and the image is star-free.
 \emph{(iii)$\Rightarrow$(i).} The tokenizer is injective, so
 $L=\tk_S^{-1}(\tk_S(L))$.
 
-\emph{(i)$\Rightarrow$(ii).} Let $L=\tk_S^{-1}(K)$ with $K$ star-free, recognised
-by an aperiodic monoid $N$. The cascade in the proof of
-Theorem~\mref{thm:transfer} defines a morphism $\psi:\Sig^*\to N\wr\Tm_{\tk_S}$
-recognising $L$, so $\eta_L=\theta\circ\psi$ for a morphism $\theta$ from
-$\psi(\Sig^*)$ onto $M(L)$. A morphism cannot increase periods. By
-Lemma~\ref{s:groupfacts}(iv), $\psi(u)$ has the period of $\trf{u}$. By
-Lemma~\ref{s:states}, every state $q$ of the minimal transducer satisfies
-$q\cdot u^{n+M_S(u)}=q\cdot u^n$ for large $n$, so the period of $\trf{u}$ divides
-$M_S(u)$.
+\emph{(i)$\Rightarrow$(ii).} Let $L=\tk_S^{-1}(K)$ with $K$ star-free, let $u$ be
+primitive and $M=M_S(u)$. For each context $(x,z)$, Lemma~\mref{lem:periods} gives
+$n_{x,z}$ such that $xu^{n+M}z\in L$ iff $xu^nz\in L$ for $n\ge n_{x,z}$. Choose one
+context for each of the finitely many pairs $(\eta_L(x),\eta_L(z))$ and let $n_1$ be
+the largest of their thresholds. Two contexts with the same pair agree on
+membership, so for $n\ge n_1$ the elements $\eta_L(u)^{n+M}$ and $\eta_L(u)^n$ have
+the same contexts, that is, they are equal. Hence $m_L(u)$ divides $M$.
 
 \emph{(ii)$\Rightarrow$(iii).} A token word lies in $\tk_S(L)$ iff it is canonical
 and its spelling lies in $L$. Let $\mathcal A$ be the automaton for the image
@@ -522,14 +528,14 @@ needs at least $\log_2 M_T(\rho)\ge\log_2 m_L(\rho)$ self-merges for each
 necklace $\rho$, as in the proof of Theorem~\mref{thm:realisation}.
 
 Now assume that $m_L(\rho)>1$ for only finitely many necklaces $\rho$. Let
-$x\in M(L)$ be non-aperiodic, let $G$ be the maximal subgroup at $x^\omega$, and
-$g=x^{\omega+1}\in G\setminus\{x^\omega\}$. If $\eta_L(w)=\eta_L(w')=x$, then $g$
-is the image of $w^a$ and of $w'^b$ for all large $a,b\equiv1\pmod{|G|}$. If
-$\prim(w)\ne\prim(w')$, the word $w^aw'^b$ is primitive by
-Lyndon--Sch\"utzenberger, and for large $a,b$ its necklace lies outside the
-finite set where $m_L>1$. So $g^2$, its image, is aperiodic and hence equal to
-the identity of $G$. The same argument for $w^{2a}w'^b$ gives $g^3$ equal to the
-identity, so $g$ is the identity, a contradiction. Hence all words with image
+$x\in M(L)$ have period $p\ge2$. Its eventual powers form a cyclic group $C$ of
+order $p$, with identity $e$ and generator $g=x^a$ for every large
+$a\equiv1\pmod p$. If $\eta_L(w)=\eta_L(w')=x$, then $g$ is the image of $w^a$ and
+of $w'^b$ for all large $a,b\equiv1\pmod p$. If $\prim(w)\ne\prim(w')$, the word
+$w^aw'^b$ is primitive by Lyndon--Sch\"utzenberger, and for large $a,b$ its
+necklace lies outside the finite set where $m_L>1$. So $g^2$, its image, is
+aperiodic; an aperiodic element of a group is its identity, so $g^2=e$. The same
+argument for $w^{2a}w'^b$ gives $g^3=e$, so $g=e$, a contradiction. Hence all words with image
 $x$ have one primitive root $u_x$, and a shortest such word has length less than
 $|M(L)|$, since breadth-first search from the identity reaches every element
 within $|M(L)|-1$ letters.
@@ -594,9 +600,9 @@ position $i\le\min(|w_1|,|w_2|)$. If (e) holds, $w_1$ and $w_2$ have distinct
 primitive roots, because two powers of one word are comparable in the prefix
 order; the proof of Corollary~\mref{cor:needs} then gives (d). Conversely, if (d)
 holds, two distinct primitive words $u,v$ have the same non-aperiodic image $x$,
-since $M(L)$ is finite. Let $p$ be the period of $x$ and choose $a\equiv1\pmod p$
-so large that $x^a=x^{\omega+1}$, which is not aperiodic, and
-$|u^a|,|v^a|\ge|u|+|v|$. If one of $u^a,v^a$ were a prefix of the other, the
+since $M(L)$ is finite. Let $p\ge2$ be the period of $x$ and choose
+$a\equiv1\pmod p$ with $|u^a|,|v^a|\ge|u|+|v|$. As $a$ is prime to $p$, the
+common image $x^a$ of $u^a$ and $v^a$ again has period $p$. If one of $u^a,v^a$ were a prefix of the other, the
 shorter one would have periods $|u|$ and $|v|$, so $u$ and $v$ would be powers of
 one word by Fine--Wilf and hence equal. So $u^a,v^a$ witness (e). Witnesses of (c)
 and (e) are guessed letter by letter; for (e) the two words are read in step up to

@@ -63,25 +63,28 @@ constructive: prescribe a power of two on each of finitely many primitive rotati
 classes, and a single pair-rank schedule realises exactly these moduli. Each doubling costs exactly one self-merge
 (\cref{cor:comparison,thm:realisation}).
 
-The algebraic upper bound starts with the pending token in a single merge
-pass. Every input token sends this register to one of at most two states.
-Composition accounts for the power-of-two restriction but leaves open the
-possibility of noncyclic groups. To exclude them, we first show that a word
-with sufficiently long primitive root acts aperiodically. Products of high
-powers of two distinct primitive words then rule out their representing
-non-identity elements of the same group. For the logical equality we translate
-token starts into character positions. On a run the decision to pair at a
-given position reduces to comparing its residue with the residue at the start
-of the run.
+The proofs follow one picture. A single merge pass only remembers a pending
+token, and on a run of one token a self-merge makes it alternate between two
+states. On a long run $\rho^n$ the passes therefore act as a binary counter: each
+live self-merge halves the run and leaves its parity behind. Hence, for large
+$n$, the state of the transducer after $\rho^n$ repeats with period $M_S(\rho)$. The period is not
+smaller, because the emitted output grows only by whole tokens, each spelling
+$M_S(\rho)$ copies of a rotation of $\rho$. Other groups are excluded by
+combinatorics on words: a word with a long primitive root acts aperiodically, and
+a product of high powers of two distinct primitive words is primitive. For the
+logic we translate token starts into character positions; on a run, the decision
+to pair at a given position reduces to comparing its residue with the residue at
+the start of the run.
 
 The question can also be asked from the side of the language. Let $m_L(u)$ be the
 period of a primitive word $u$ in the syntactic monoid of a regular language $L$.
 Then $L$ is first-order definable through $\tk_S$ (we say that $S$ \emph{exposes}
 $L$) exactly when $m_L(u)$ divides
 $M_S(u)$ for every primitive $u$, and exactly when the token language $\tk_S(L)$
-is star-free (\cref{thm:needs}). The proof uses that a token word is canonical
-exactly when each of its tokens and each adjacent pair is
-canonical~\cite{vieira2025canonical}. A token word
+is star-free (\cref{thm:needs}). Necessity is the counting argument above:
+through $\tk_S$, a star-free test sees a run only modulo its modulus. Sufficiency
+uses that a token word is canonical exactly when each of its tokens and each
+adjacent pair is canonical~\cite{vieira2025canonical}. A token word
 whose spelling has a nontrivial period in $L$ can then repeat inside canonical
 words only as a run of a steady token, whose length absorbs that period. Every
 language that some schedule exposes therefore has a least spectrum, computable

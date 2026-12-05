@@ -4,12 +4,10 @@
 empty word, $|w|$ the length. A nonempty word is \emph{primitive} if it is not
 $u^k$ with $k\ge 2$; every nonempty $w$ is $\prim(w)^k$ for a unique primitive word
 $\prim(w)$, its \emph{primitive root}, and some $k\ge1$~\cite{lothaire1997}. Words $uv$ and $vu$ are \emph{conjugate}, and the
-conjugacy class of a primitive word is its \emph{necklace}. We use two
-classical facts. \emph{Fine--Wilf}~\cite{fine1965}: a word with periods $p$ and $q$
+conjugacy class of a primitive word is its \emph{necklace}. We use one
+classical fact. \emph{Fine--Wilf}~\cite{fine1965}: a word with periods $p$ and $q$
 and length at least $p+q-\gcd(p,q)$ has period $\gcd(p,q)$; in particular a primitive
 word $\rho$ occurs in $\rho^n$ only at positions that are multiples of $|\rho|$.
-\emph{Lyndon--Sch\"utzenberger}~\cite{lyndon1962}: if $x^a y^b = z^c$ with
-$a,b,c\ge 2$ then $x,y,z$ are powers of one word.
 
 \subparagraph*{Monoids and Languages.} A monoid $N$ \emph{divides} $N'$ if $N$ is a
 quotient of a submonoid of $N'$. A language $L\subseteq A^*$ is recognised by a finite
@@ -36,7 +34,7 @@ denoted $N\wr T$~\cite{eilenberg1976,straubing1994}. If every subgroup of $N$ an
 $T$ is a $p$-group (respectively solvable), so is every group dividing $N\wr T$, and if $N$ is
 aperiodic, every group dividing $N\wr T$ divides $T$ (Lemma~\sref{s:groupfacts}).
 
-The following consequence of Lyndon--Sch\"utzenberger is why every counter will be
+The following consequence of Fine--Wilf is why every counter will be
 cyclic: when only finitely many necklaces carry a period, all non-identity elements of
 one subgroup come from one primitive word.
 
@@ -47,13 +45,15 @@ and $\eta(w')$ are non-identity elements of one subgroup $G$ of $T$, then
 $\prim(w)=\prim(w')$.
 \end{lemma}
 \begin{proof}
-Let $g=\eta(w)$ and $h=\eta(w')$. Since $g=g^{1+t|G|}$ for every $t$, the words
-$w^a$ with $a\equiv1\pmod{|G|}$ also represent $g$, and likewise the words $w'^b$
-with $b\equiv1\pmod{|G|}$ represent $h$. If the roots differ, then for large such
-$a,b$ the words $w^aw'^b$ and $w^{2a}w'^b$ are primitive by
-Lyndon--Sch\"utzenberger and longer than the words of the finitely many necklaces,
-so their images $gh$ and $g^2h$ are aperiodic. An aperiodic element of a group is
-its identity, so $gh=g^2h$, and $g$ is the identity, a contradiction.
+Let $g=\eta(w)$ and $h=\eta(w')$, and suppose $u=\prim(w)\ne\prim(w')$. The words
+$w^a$ and $w'^b$ with $a\equiv b\equiv1\pmod{|G|}$ represent $g$ and $h$, as
+$g^{|G|}=h^{|G|}$ is the identity of $G$. Take such $a,b$ with $b$ large
+and $|w^a|\ge|w'^b|+2|u|$. If $w^aw'^b=z^c$ with $c\ge2$, then $|w^a|\ge|z|+|u|$, so by
+Fine--Wilf the prefix $w^a$ of $z^c$ has period $\gcd(|u|,|z|)=|u|$ ($u$ is primitive),
+and $z$, $z^c$ and the suffix $w'^b$ after $w^a$ are powers of $u$, a contradiction.
+So $w^aw'^b$ and $w^{2a}w'^b$ are primitive and outside the finitely many necklaces, and
+their images $gh$ and $g^2h$ are aperiodic. An aperiodic element of a group is its
+identity, so $gh=g^2h$, and $g$ is the identity, a contradiction.
 \end{proof}
 
 \subparagraph*{Transducers.} A subsequential transducer from $A$ to $B$ is a deterministic
@@ -290,8 +290,8 @@ as $\{a^n: n\equiv 0\pmod 3\}$.
 \end{theorem}
 \begin{proof}
 The cascade of the step transducers computes $\tk_S$; its transition monoid divides
-the iterated wreath product of the step monoids, all of whose subgroups are
-$2$-groups by \cref{lem:step} (Lemma~\sref{s:groupfacts}(ii)). The minimal
+the iterated wreath product of the step monoids, and every group dividing it is a
+$2$-group by \cref{lem:step} and Lemma~\sref{s:groupfacts}(ii). The minimal
 transition monoid divides that of the trim cascade. \Cref{thm:transfer}(b) gives the
 inclusion, and a language with a group of odd order $>1$ in its syntactic monoid is
 not in $\FO[{<},\MOD_2]$~\cite{stt1995}.
@@ -441,7 +441,7 @@ For fixed $x,z$ we write $B_r$ for the right part when $n\equiv r\pmod{e_i(\rho)
 \item[(U)] There is $D=D_i(\rho)$, independent of all contexts, such that for every
 $w\in\Sig^*$ and every occurrence of a factor $\rho^n$ in $w$, one can delete at most $D$
 characters at each end of the occurrence so that the remaining (possibly empty) segment
-is a union of consecutive tokens of $\tk_{\le i}(w)$, all of them copies of $\gamma$.
+is a union of consecutive tokens of $\tk_{\le i}(w)$ forming consecutive copies of $\gamma$.
 \item[(S3)] When $i<k$: for every $w\in\Sig^*$, every \emph{overlap chain} of step $i+1$ in
 $\tk_{\le i}(w)$, that is, every maximal factor $y_1\cdots y_m$ ($m\ge2$) with
 $(y_j,y_{j+1})\in P_{i+1}$ for all $j<m$, is a single pair of distinct tokens or a
@@ -471,9 +471,8 @@ $\tk_S(xu^nz)$ ends with $W_r$ iff $n\equiv r\pmod M$.
 By (S1) and (S2), $\tk_S(xu^nz)=A\,X^{m_n}B_{n\bmod M}$ for large $n$, where the
 token $X$ spells $M$ copies of a rotation of $u$ and $m_{n+M}=m_n+1$. Let $c$ be the
 largest $|B_r|$ and $W_r=X^{c+1-|B_r|}B_r$. For large $n$, the last $c+1$ tokens are
-$W_{n\bmod M}$. The word $W_r$ spells a word whose length is
-$\equiv|xz|+n|u|-|\spell(A)|\pmod{M|u|}$ for every $n\equiv r\pmod M$, so $W_r\ne W_{r'}$
-for $r\ne r'$.
+$W_{n\bmod M}$. As $X$ spells $M|u|$ letters,
+$|\spell(W_r)|\equiv|xz|+r|u|-|\spell(A)|\pmod{M|u|}$, so $W_r\ne W_{r'}$ for $r\ne r'$.
 \end{proof}
 
 \begin{theorem}[Structure of BPE counters]\label{thm:structure}
@@ -519,7 +518,8 @@ period of $\trf{u}$ is a multiple of $j$ and divides $M$, $C_u$ has order $M$. B
 (a), \cref{lem:roots} applies to $w\mapsto\trf{w}$ with the spectrum necklaces: all
 words representing non-identity elements of a maximal subgroup $G$ have one
 primitive root $u$. A group element $\trf{u}^a$ equals its powers
-$\trf{u}^{a(1+t|G|)}$, so it lies in $C_u$, and $G=C_u$. Applied to the maximal
+$\trf{u}^{a(1+t|G|)}$, which are eventual powers of $\trf{u}$ for large $t$, so it lies in
+$C_u$, and $G=C_u$. Applied to the maximal
 subgroup containing $C_u$, this shows that $C_u$ is maximal; it also shows
 $C_u\ne C_v$ for $u\ne v$. Finally, for rotations $u=xy$ and $v=yx$ the identities of
 $C_u$ and $C_v$ are the products $\alpha\beta$ and $\beta\alpha$ of
@@ -534,10 +534,9 @@ is live for $u$, membership of $u^n$ in $\tk_S^{-1}(\Del^*W)$ is not eventually 
 (\cref{lem:phase}), whereas it would be in a language with an aperiodic syntactic
 monoid; so this preimage of a star-free language is not star-free.
 
-For the first claim of (d), we show that step $i$ is live for $\rho$ iff the pair kept at step $i$ by
-\cref{lem:normal} is a self-merge $(x,x)$ with $\spell(x)$ a power of a rotation of
-$\rho$. Then $M_S(\rho)$ is two raised to the number of such kept self-merges, which is
-what \cref{alg:spectrum} counts. If step $i$ is live for $\rho$, then $x\,x$ occurs
+For (d), $M_S(\rho)$ is two raised to the number of steps live for $\rho$, and by the
+first claim, proved next, these are the steps counted by \cref{alg:spectrum}. If step
+$i$ is live for $\rho$, with $\gamma_{i-1}(\rho)=[x]$, then $x\,x$ occurs
 in $\tk_{\le i-1}(\rho^n)$ for large $n$ (\cref{lem:stability}), so $(x,x)$ is the
 kept pair. Conversely, if $(x,x)$ is kept, then $\tk_{\le i-1}(\spell(x)^m)=[x]^m$
 for all $m$ (Lemma~\sref{s:tile}), so $\gamma_{i-1}(\prim(\spell(x)))=[x]$ by (S2),
@@ -593,7 +592,7 @@ For the first, follow the passes. By (S3) of \cref{lem:stability}, pass $i$ merg
 isolated pairs, which a formula finds within a bounded window, and the copies of one
 token $x$ in a run, paired from the first copy, when step $i$ is live for
 $\sigma=\prim(\spell(x))$. As $x$ spells $e_{i-1}(\sigma)$ copies of $\sigma$, a copy of $x$
-is merged with its successor iff the number of copies of $\sigma$ from the start of the
+is merged with the next copy iff the number of copies of $\sigma$ from the start of the
 run to it is divisible by $e_i(\sigma)=2e_{i-1}(\sigma)$, that is, iff the run-position
 counts of $\sigma$ at the two places agree modulo $e_i(\sigma)$. These predicates lie in
 $\RunPos_S$ because $e_i(\sigma)$ divides $M_S(\sigma)$. The start of the run matters: for $S=(\tok b,\tok a),(\tok a,\tok a)$ the
@@ -661,9 +660,9 @@ and no pass changes the single-token steady states of the necklaces treated
 earlier. The final token for $\rho$ has length $|\rho|\nu(\rho)$.
 
 \emph{Fresh targets.} Every pair chosen occurs inside a long finite run
-(\cref{lem:stability}), and a block of output tokens is the parse of its own
-spelling (Lemma~\sref{s:factor}). So the spelling of the pair parses as the pair,
-not as one earlier token, and the target is fresh.
+(\cref{lem:stability}), so its spelling parses as the pair (Lemma~\sref{s:factor}),
+whereas each earlier token, produced from its own spelling, parses as itself. So the
+target is fresh.
 
 \emph{Minimality.} A schedule realising $\nu$ has $j_\rho$ steps live for $\rho$,
 each with a self-merge whose operand spells a power of a rotation of $\rho$. A step

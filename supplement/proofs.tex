@@ -15,16 +15,6 @@ Write $N\wr T$ as $N^Q\rtimes T$, where $Q$ is the state set of $T$, with produc
 $(f,t)(g,s)=(f\cdot{}^tg,\,ts)$ and ${}^tg(q)=g(q\cdot t)$. The projection
 $(f,t)\mapsto t$ is a morphism, so the period of $t$ divides that of $(f,t)$.
 
-\emph{Powers.} Let $a=(f,t)$, let $k$ be a multiple of the period of $t$ such that
-$e=t^k$ is idempotent, and write $a^k=(g,e)$. Induction on $n$ gives $a^{kn}=(g_n,e)$
-with $g_n(q)=g(q)\,g(qe)^{n-1}$. Let $\lambda$ be the least common multiple of the
-periods of the elements $g(qe)$ of $N$. Then $g_{n+\lambda}=g_n$ for large $n$, so
-$a^{m+k\lambda}=a^m$ for large $m$: the period of $a$ divides $k\lambda$.
-
-(iv) If $N$ is aperiodic, then $\lambda=1$, so the period of $a$ divides every large
-multiple $k$ of the period of $t$. Taking two consecutive multiples, it divides the
-period of $t$, and the two periods are equal.
-
 (iii) A group that divides a maximal subgroup of $M$ divides $M$. Conversely, let
 $M'$ be a submonoid of $M$ and $\varphi:M'\to G$ a surjective morphism onto a group.
 The intersection $I$ of all ideals of $M'$ is an ideal, since it contains the product
@@ -32,29 +22,39 @@ of one element from each ideal, and $\varphi(I)$ is an ideal of the group $G$, s
 $\varphi(I)=G$. The ideal $I$ contains an idempotent $e$, a power of any of its
 elements. For $x\in eM'e$ the ideal $M'xM'$ lies in $I$, so it equals $I$ by minimality and
 contains $e$: $e=axb$ with $a,b\in M'$, hence $e=(eae)\,x\,(ebe)$. In the finite monoid
-$eM'e$, whose identity is $e$, an element with a one-sided inverse is invertible; so
-$eae$ is invertible there, and then so is $x$. Thus $eM'e$ is a group with identity
-$e$, it lies in the maximal subgroup of $M$ at $e$, and
+$eM'e$, whose identity is $e$, an element $y$ with $yz=e$ is invertible: $z'\mapsto zz'$ is
+injective on $eM'e$, hence onto, so $zz'=e$ for some $z'$, and $y=yzz'=z'$. So $eae$ is
+invertible there, and then so is $x$, as $x\,(ebe)(eae)=e$. Thus $eM'e$ is a group with
+identity $e$, it lies in the maximal subgroup of $M$ at $e$, and
 $\varphi(eM'e)=\varphi(e)\,G\,\varphi(e)=G$.
 
-(i) Let $G$ be a subgroup of $N\wr T$ and $\theta:G\to T$ the projection. An element of
-its kernel is $(f,e)$ with $e$ idempotent, so by (iv) it has period one, and in a group
-only the identity has period one. So $G$ is isomorphic to the subgroup $\theta(G)$ of
-$T$. A group dividing $N\wr T$ divides one of its maximal subgroups by (iii), hence
-divides $T$.
-
-(ii) Both classes are closed under subgroups, quotients, finite direct products and
-extensions. Let $G$ be a subgroup of $N\wr T$, $\theta:G\to T$ the projection and $K$ its
+\emph{Kernels.} Let $G$ be a subgroup of $N\wr T$, $\theta:G\to T$ the projection and $K$ its
 kernel, whose elements are $(f,e)$ with $e$ the identity of $\theta(G)$. Every $q$ in
 the image $Qe$ satisfies $qe=q$, so $(f,e)(g,e)=(f\cdot{}^eg,e)$ restricts on $Qe$ to the
 componentwise product $f(q)g(q)$, and $(f,e)\mapsto f|_{Qe}$ is a morphism from $K$ to the
-direct power $N^{Qe}$. It is injective: if $(u,e)$ is the identity of $K$, then
-$(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)\,f(qe)$ for every $q$, so $f$ is determined by its
+direct power $N^{Qe}$. It is injective: if $(f_0,e)$ is the identity of $K$, then
+$(f,e)=(f_0,e)(f,e)$ gives $f(q)=f_0(q)\,f(qe)$ for every $q$, so $f$ is determined by its
 restriction to $Qe$. The image of $K$ is a group in $N^{Qe}$, and its projection to each
-coordinate is a group in $N$, so $K$ embeds in a direct product of subgroups of $N$ and
-lies in $\mathcal G$. So does $\theta(G)$, a subgroup of $T$, and hence so does the
-extension $G$. A group dividing $N\wr T$ divides a maximal subgroup by (iii), so it is a
-quotient of a subgroup of a group in $\mathcal G$.
+coordinate is a group in $N$, so $K$ embeds in a direct product of subgroups of $N$.
+Moreover $G/K\cong\theta(G)$, a subgroup of $T$.
+
+(i) If $N$ is aperiodic, its subgroups are trivial, so $K$ is trivial and $G\cong\theta(G)$.
+A group dividing $N\wr T$ divides one of its maximal subgroups by (iii), hence divides $T$.
+
+(ii) Both classes are closed under subgroups, quotients, finite direct products and
+extensions. So $K$ lies in $\mathcal G$, and so does $\theta(G)$, a subgroup of $T$, and
+hence so does the extension $G$. A group dividing $N\wr T$ divides a maximal subgroup by
+(iii), so it is a quotient of a subgroup of a group in $\mathcal G$.
+
+(iv) Let $a=(f,t)$, let $k$ be a multiple of the period of $t$ such that $e=t^k$ is
+idempotent, and write $a^k=(g,e)$. Induction on $n$, using $ee=e$, gives
+\[
+a^{kn}=(g_n,e)\quad\text{with}\quad g_n(q)=g(q)\,g(qe)^{n-1}\qquad(n\ge1).
+\]
+As $N$ is aperiodic, $g(qe)^n=g(qe)^{n-1}$ for large $n$, so $g_{n+1}=g_n$ and
+$a^{k(n+1)}=a^{kn}$ for large $n$; writing $m=kn+r$ with $0\le r<k$ gives $a^{m+k}=a^m$ for
+large $m$. So the period of $a$ divides every large multiple $k$ of the period of $t$;
+taking two consecutive multiples, it divides the period of $t$, and the two are equal.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:transfer}]
@@ -97,14 +97,21 @@ where the rank of $(x,y)$ is the least $i$ with $(x,y)\in P_i$.
 If $t_i\notin V_{i-1}$ for every $i$, the priority-queue procedure computes $\tk_S$.
 \end{proposition}
 \begin{proof}
-A merge at rank $i$ replaces two tokens by $t_i$ and creates new adjacencies only
-between $t_i$ and its neighbours. Since $t_i\notin V_{j-1}$ for $j\le i$, such a pair
-has rank $>i$. Other adjacencies are unchanged. Hence the least rank present never
-decreases, and the procedure handles all rank-$i$ merges before any rank-$j$ merge,
-$j>i$. Among rank-$i$ pairs it always merges the leftmost; a rank-$i$ pair to the
-left of the merged one would have been chosen first unless it overlapped it, in which
-case it has disappeared. So rank $i$ is processed exactly as the left-to-right scan
-$\pass_i$.
+A pair in $P_i\cap P_j$ with $j<i$ would give $t_i=t_j\in V_{i-1}$, so the sets $P_i$ are
+disjoint and a pair has rank $i$ iff it lies in $P_i$; call it an \emph{$i$-pair}. Merging
+an $i$-pair creates new adjacencies only between $t_i$ and its neighbours, and these
+have rank $>i$ because $t_i\notin V_{j-1}$ for $j\le i$. Suppose, by induction on $i$,
+that the procedure reaches $W=\tk_{\le i-1}(w)$ and that $W$ has no adjacency of rank
+$<i$. Then it makes $i$-merges until no $i$-pair is left, and at each moment the
+$i$-pairs present are the $i$-pairs of $W$ that share no token with a merge already
+made. The scan $\pass_i$ merges every $i$-pair at a position it reaches and skips only
+right members of merged pairs, so every $i$-pair of $W$ to the left of its current
+position shares a token with an earlier merge. Hence the leftmost $i$-pair present,
+which the procedure merges next, is the next pair that the scan merges, and the
+procedure reaches $\pass_i(W)=\tk_{\le i}(w)$. This word has no adjacency of rank
+$\le i$: an adjacency of two tokens copied by the scan was already one of $W$ and was
+not an $i$-pair, and every other adjacency involves $t_i$. For $i=k$ no ranked
+adjacency is left, and the procedure stops with $\tk_S(w)$.
 \end{proof}
 
 The condition holds for pair-rank merge lists with fresh targets and for token-rank
@@ -153,20 +160,38 @@ $X_j$ or $Y_j$ needs no application), hence $U_{j+1}=\pass_{j+1}(U_j)$. By induc
 on $j$, $U_j=\tk_{\le j}(\spell(U))$ for all $j\le i$.
 \end{proof}
 
+\begin{lemma}[Canonical token words]\label{s:canonical}
+For every merge schedule $S$, a token word $y_1\cdots y_m$ lies in $\tk_S(\Sig^*)$,
+that is, is \emph{canonical}, iff $\tk_S(\spell(y_j))=y_j$ for all $j$ and
+$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$ for all $j<m$.
+\end{lemma}
+\begin{proof}
+If $y_1\cdots y_m=\tk_S(w)$, Lemma~\ref{s:factor} applied to the blocks $y_j$ and
+$y_jy_{j+1}$ gives the conditions. Conversely, assume them and put
+$W_j^{(i)}=\tk_{\le i}(\spell(y_j))$. We show by induction on $i$ that
+$\tk_{\le i}(\spell(y_1\cdots y_m))=W_1^{(i)}\cdots W_m^{(i)}$; for $i=k$ the right side
+is $y_1\cdots y_m$. The case $i=0$ is clear. Since
+$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$, the middle boundary of $\spell(y_jy_{j+1})$
+survives every pass, so by Lemma~\ref{s:factor}
+$\tk_{\le i}(\spell(y_jy_{j+1}))=W_j^{(i)}W_{j+1}^{(i)}$, and pass $i+1$ does not merge
+across the middle of this word. By Lemma~\ref{s:restart}, whether the scan of
+$W_j^{(i)}\cdot W_{j+1}^{(i)}\cdots W_m^{(i)}$ merges across the first cut depends only
+on $W_j^{(i)}$ and the first token of $W_{j+1}^{(i)}$, so it does not, and
+$\pass_{i+1}(W_j^{(i)}\cdots W_m^{(i)})=\pass_{i+1}(W_j^{(i)})\,
+\pass_{i+1}(W_{j+1}^{(i)}\cdots W_m^{(i)})$. Applying this for $j=1,\dots,m-1$ gives
+$\pass_{i+1}(W_1^{(i)}\cdots W_m^{(i)})=W_1^{(i+1)}\cdots W_m^{(i+1)}$.
+\end{proof}
+
 \begin{lemma}[Repeated copies]\label{s:tile}
 Suppose $\tk_{\le i}(\spell(x)^2)=[x,x]$. Then
 $\tk_{\le i}(\spell(x)^m)=[x]^m$ for all $m\ge1$.
 \end{lemma}
 \begin{proof}
-Put $U_j=\tk_{\le j}(\spell(x))$ for $j\le i$; by Lemma~\ref{s:factor}, $U_i=[x]$. The
-middle boundary of $\spell(x)^2$ is a boundary after $i$ passes, hence after each of
-them, so Lemma~\ref{s:factor} gives $\tk_{\le j}(\spell(x)^2)=U_jU_j$, and pass $j+1$
-does not merge across the middle of $U_jU_j$. We show $\tk_{\le j}(\spell(x)^m)=U_j^m$
-by induction on $j$; the case $j=0$ is clear. In $U_j\cdot U_j^{m-1}$, $m\ge2$, the left
-word and the first token on the right are those of $U_jU_j$, so by
-Lemma~\ref{s:restart} pass $j+1$ does not merge across the first cut, and
-$\pass_{j+1}(U_j^m)=\pass_{j+1}(U_j)\,\pass_{j+1}(U_j^{m-1})$. Induction on $m$ gives
-$\pass_{j+1}(U_j^m)=U_{j+1}^m$. For $j=i$ this is $\tk_{\le i}(\spell(x)^m)=[x]^m$.
+By Lemma~\ref{s:factor}, $\tk_{\le i}(\spell(x))=[x]$. The first $i$ steps of $S$ form a
+merge schedule whose tokenizer is $\tk_{\le i}$. In the token word $[x]^m$ every token is
+$x$ and every pair of adjacent tokens is $x\,x$, and both parse as themselves after $i$
+passes, so Lemma~\ref{s:canonical} for this schedule gives
+$\tk_{\le i}(\spell(x)^m)=[x]^m$.
 \end{proof}
 
 For Theorem~\mref{thm:realisation}, maintain the invariant that every
@@ -188,22 +213,26 @@ do not address.
 
 \begin{proof}[Proof of Lemma~\mref{lem:step}]
 The transitions are described in the main text, and a single pair gives the stated
-maps. In general, every token $y\in V_{i-1}$ maps all states into $\{\bot,y\}$. An element $g$
-of a group of transformations with identity $e$ satisfies $g=eg=ge$, so $g$ permutes
-the image $I$ of $e$ and is determined by its action on $I$. If the group is
-nontrivial, its identity is a power of another element and hence the image of a
-nonempty word, so $I$ has at most two points and the group has order at most $2$.
-If $g=\trf{y_1\cdots y_r}$ is not the identity, then $g$ maps all states into
-$\{\bot,y_r\}$ and $I$ onto $I$, so $I=\{\bot,s\}$ with $s=y_r$, and $g$ swaps $\bot$
-and $s$. Put $y_0=s$ and follow the two points: they end distinct, so they never
-meet, and after $y_j$ they lie in $\{\bot,y_j\}$; so one is $\bot$ and the other
-$y_j$. The point at $\bot$ moves to $y_j$, so the point at $y_{j-1}$ must move to
-$\bot$, which needs $(y_{j-1},y_j)\in P_i$; the two points exchange roles at every
-letter, so $r$ is odd. All these pairs spell $t_i$, so
-$|\spell(y_{j-1})|+|\spell(y_j)|=|\spell(t_i)|$ for $1\le j\le r$. Around the cycle
-$y_0,\dots,y_r=y_0$ of odd length $r$ this forces $|\spell(y_j)|=|\spell(t_i)|/2$ for all
-$j$, so every $y_j$ spells the first half of $\spell(t_i)$. Hence all $y_j$ equal $s$,
-and $(s,s)=(y_0,y_1)\in P_i$.
+maps. Two observations cover the general case. Every token $y\in V_{i-1}$ maps all
+states into $\{\bot,y\}$. And from a state $p$ with $(p,y)\notin P_i$, the token $y$ leads
+to the same state as from $\bot$: to $y$ if $y$ is a left member, to $\bot$ otherwise.
+
+Let $G$ be a nontrivial group in the transition monoid, with identity $e$, and let $I$ be
+the image of $e$. Every $g\in G$ satisfies $g=eg=ge$, so $g$ permutes $I$ and is determined
+by its action on $I$. The identity $e$ is a power of a non-identity element, hence the
+image of a nonempty word, so $|I|\le2$ and $|G|\le2$. Let $g=\trf{y_1\cdots y_r}$ be the
+non-identity element. It maps all states into $\{\bot,y_r\}$ and permutes $I$
+nontrivially, so $I=\{\bot,s\}$ with $s=y_r$, and $g$ swaps $\bot$ and $s$. Put $y_0=s$ and
+follow the two points $\bot$ and $s$ through $y_1,\dots,y_r$. They never meet, since they
+end distinct. By induction on $j$, before $y_j$ they are at $\bot$ and $y_{j-1}$. As they
+do not meet, the second observation gives $(y_{j-1},y_j)\in P_i$, so the point at $y_{j-1}$
+moves to $\bot$ and the point at $\bot$ moves to the other possible state, $y_j$. Thus the
+points exchange places at every letter, and as $g$ swaps them, $r$ is odd. All the pairs
+$(y_{j-1},y_j)$ spell $t_i$, so $|\spell(y_{j-1})|+|\spell(y_j)|=|\spell(t_i)|$ for
+$1\le j\le r$; around the cycle
+$y_0,\dots,y_r=y_0$ of odd length this forces $|\spell(y_j)|=|\spell(t_i)|/2$ for all $j$.
+So $y_0,\dots,y_{r-1}$ all spell the first half of $\spell(t_i)$, hence equal $s$, and
+$(s,s)=(y_0,y_1)\in P_i$.
 \end{proof}
 
 For Theorem~\mref{thm:2adic}, note that the cascade of the step transducers
@@ -246,8 +275,8 @@ and $m_n=(n-d_{n\bmod e_i})/e_i$ for $n\ge N_i$.
 \item[(U)] There is a bound $D'_i$, independent of all contexts, such that for every
 $w\in\Sig^*$ and every occurrence of a factor $\rho^n$ in $w$, one can delete at most
 $D'_i$ characters at each end of the occurrence so that the remaining (possibly empty)
-segment is a union of consecutive tokens of $\tk_{\le i}(w)$, all of them whole
-copies of $\gamma$.
+segment is a union of consecutive tokens of $\tk_{\le i}(w)$ that form consecutive
+whole copies of $\gamma$.
 \item[(E)] When $i<k$: if every cyclic adjacency of the token necklace $\gamma_i$ is a
 pair of $P_{i+1}$, then $\gamma_i=[y]$ for a token $y$ with $(y,y)\in P_{i+1}$;
 otherwise every overlap chain of step $i+1$ in $\gamma_i^{\Z}$ has length at most
@@ -407,20 +436,28 @@ subgroup is the $\mathcal H$-class of its idempotent), lie in one $\mathcal D$-c
 
 \emph{Different patterns, different $\mathcal D$-classes.} Let $u,v$ be primitive with
 $M_S(u),M_S(v)>1$, and suppose that the identities $e$ of $C_u$ and $f$ of $C_v$ satisfy
-$e\mathrel{\mathcal D}f$. By a classical consequence of Green's
-lemma~\cite[Ch.~2]{howie1995} there are $\alpha\in e\,\Tm_{\tk_S}f$ and
-$\beta\in f\,\Tm_{\tk_S}e$ with $\alpha\beta=e$ and $\beta\alpha=f$; then
-$g\mapsto\beta g\alpha$ maps $C_u$ isomorphically onto $C_v$, with inverse
-$g\mapsto\alpha g\beta$, as a direct computation shows. Write $\alpha=\trf{a}$ and $\beta=\trf{b}$ for words $a,b$, and let
-$K$ be a large multiple of $M_S(u)$. Then $\trf{u}^{K+1}$ is a
-non-identity element of $C_u$, so $\trf{b\,u^{K+1}a}$ is a non-identity element of
-$C_v$, and by Lemma~\mref{lem:roots} the word $b\,u^{K+1}a$ has the primitive root $v$
-of the words $v^{K'+1}$, $K'$ a large multiple of $M_S(v)$, which also represent
-non-identity elements of $C_v$. Thus $u^{K+1}$, which has period $|u|$ and length at
-least $|u|+|v|$, is a factor of a power of $v$ and has period $|v|$. By Fine--Wilf it
-has period $\gcd(|u|,|v|)$, so $|u|$ divides $|v|$ because $u$ is primitive. A factor of
-$u^{K+1}$ of length $|v|$ is a rotation of $v$ and has period $|u|$; as it is primitive,
-$|v|=|u|$, and $v$ is a rotation of $u$. Finally, by the same isomorphism every
+$e\mathrel{\mathcal D}f$, that is, $e\mathrel{\mathcal R}\zeta\mathrel{\mathcal L}f$ for some
+$\zeta$: there are $p_1,p_2,q_1,q_2$ in $\Tm=\Tm_{\tk_S}$ with $\zeta=ep_1$, $e=\zeta p_2$,
+$\zeta=q_1f$ and $f=q_2\zeta$. Then $e\zeta=\zeta=\zeta f$. Put $\alpha=\zeta$ and
+$\beta=fp_2e$; then
+\[
+\alpha\beta=\zeta p_2e=ee=e,\qquad
+\beta\alpha=fp_2\zeta=q_2\zeta p_2\zeta=q_2e\zeta=f .
+\]
+For $g,g'\in C_u$ we get $\beta g\alpha\,\beta g'\alpha=\beta gg'\alpha$ and
+$\beta e\alpha=(\beta\alpha)^2=f$, so $g\mapsto\beta g\alpha$ maps $C_u$ into a group with
+identity $f$, that is, into $C_v$; symmetrically $h\mapsto\alpha h\beta$ maps $C_v$ into
+$C_u$, and the two maps are mutually inverse, since $\alpha\beta g\alpha\beta=ege=g$ and
+$\beta\alpha h\beta\alpha=fhf=h$. Write $\alpha=\trf{a}$ and $\beta=\trf{b}$ for words $a,b$,
+and let $K$ be a large multiple of $M_S(u)$. Then $\trf{u}^{K+1}$ is a non-identity element
+of $C_u$, so $\trf{b\,u^{K+1}a}$ is a non-identity element of $C_v$, and by
+Lemma~\mref{lem:roots} the word $b\,u^{K+1}a$ has the primitive root $v$ of the words
+$v^{K'+1}$, $K'$ a large multiple of $M_S(v)$, which also represent non-identity elements
+of $C_v$. So $u^{K+1}$ is a factor of a power of $v$: it has the periods $|u|$ and $|v|$
+and length at least $|u|+|v|$, hence the period $\gcd(|u|,|v|)$ by Fine--Wilf. Its prefix
+$u$ and its factors of length $|v|$, which are rotations of $v$, are primitive words whose
+length this period divides, so $|u|=\gcd(|u|,|v|)=|v|$, and $u$, a factor of length $|v|$ of
+a power of $v$, is a rotation of $v$. Finally, by the same isomorphism every
 idempotent of the $\mathcal D$-class of $e$ has an $\mathcal H$-class isomorphic to
 $C_u$, hence a counter, which is $C_w$ for a primitive word $w$ by the paragraph on
 counters, and $w$ is a rotation of $u$ by the above. Hence the
@@ -434,7 +471,10 @@ non-identity element of $C_v$; by Lemma~\mref{lem:roots} the word $u^Kv^{K+1}$ i
 of $v$, and as it begins with $u$ and $|u|=|v|$, $u=v$, a contradiction. If
 $e\mathrel{\mathcal L}f$ then $fe=f$, and the same argument applies to
 $\trf{v^{K+1}u^K}=\trf{v}f$, whose word ends with $u$. Every $\mathcal R$-class and every
-$\mathcal L$-class of a $\mathcal D$-class that contains an idempotent contains one, so
+$\mathcal L$-class of the $\mathcal D$-class of $e$ contains an idempotent: if
+$y\mathrel{\mathcal R}z\mathrel{\mathcal L}e$, write $z=ae$ and $e=bz$; then $z=ze=zbz$, so $zb$
+is an idempotent with $zb\mathrel{\mathcal R}z\mathrel{\mathcal R}y$, and dually for
+$\mathcal L$-classes. So
 the $\mathcal D$-class of $(\rho,M)$ has exactly $|\rho|$ $\mathcal R$-classes and
 $|\rho|$ $\mathcal L$-classes, each with one idempotent, and $|\rho|^2M$ elements; its
 principal factor is the Brandt semigroup over $\ZZ{M}$ with $|\rho|$
@@ -555,33 +595,15 @@ $\mathrm{AC}^0$~\cite{barrington1992regular}.
 
 \subsection{Languages and their least spectra}
 
-\begin{lemma}[Canonical token words]\label{s:canonical}
-For every merge schedule $S$, a token word $y_1\cdots y_m$ lies in $\tk_S(\Sig^*)$
-iff $\tk_S(\spell(y_j))=y_j$ for all $j$ and
-$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$ for all $j<m$.
-\end{lemma}
-\begin{proof}
-If $y_1\cdots y_m=\tk_S(w)$, Lemma~\ref{s:factor} applied to the blocks $y_j$ and
-$y_jy_{j+1}$ gives the conditions. Conversely, assume them and put
-$W_j^{(i)}=\tk_{\le i}(\spell(y_j))$. We show by induction on $i$ that
-$\tk_{\le i}(\spell(y_1\cdots y_m))=W_1^{(i)}\cdots W_m^{(i)}$; for $i=k$ the right side
-is $y_1\cdots y_m$. The case $i=0$ is clear. Since
-$\tk_S(\spell(y_jy_{j+1}))=y_jy_{j+1}$, the middle boundary of $\spell(y_jy_{j+1})$
-survives every pass, so by Lemma~\ref{s:factor}
-$\tk_{\le i}(\spell(y_jy_{j+1}))=W_j^{(i)}W_{j+1}^{(i)}$, and pass $i+1$ does not merge
-across the middle of this word. By Lemma~\ref{s:restart}, whether the scan of
-$W_j^{(i)}\cdot W_{j+1}^{(i)}\cdots W_m^{(i)}$ merges across the first cut depends only
-on $W_j^{(i)}$ and the first token of $W_{j+1}^{(i)}$, so it does not, and
-$\pass_{i+1}(W_j^{(i)}\cdots W_m^{(i)})=\pass_{i+1}(W_j^{(i)})\,
-\pass_{i+1}(W_{j+1}^{(i)}\cdots W_m^{(i)})$. Applying this for $j=1,\dots,m-1$ gives
-$\pass_{i+1}(W_1^{(i)}\cdots W_m^{(i)})=W_1^{(i+1)}\cdots W_m^{(i+1)}$.
-\end{proof}
-
-Consequently the image of $\tk_S$ is recognised by the automaton whose states
-are a start state, one state for each token $t$ with $\tk_S(\spell(t))=t$, and a
-sink. Every nonempty token word $v$ sends a state either to the sink or to the
-state of its last token, and which of the two happens is the same for every
-power $v^n$, $n\ge2$. So $\trf{v}^2=\trf{v}^3$, and the image is star-free.
+By Lemma~\ref{s:canonical}, a token word lies in the image of $\tk_S$ iff it contains
+no token $y$ with $\tk_S(\spell(y))\ne y$ and no factor $yy'$ with
+$\tk_S(\spell(yy'))\ne yy'$. So the image is the complement of a finite union of sets
+$\Del^*y\Del^*$ and $\Del^*yy'\Del^*$, and it is star-free. It is recognised by the
+automaton whose states are a start state, one state for each token $t$ with
+$\tk_S(\spell(t))=t$, and a sink. Every nonempty token word $v$ sends a state either to
+the sink or to the state of its last token, and which of the two happens is the same
+for every power $v^n$, $n\ge2$. So $\trf{v}^2=\trf{v}^3$: the transition monoid of this
+automaton is aperiodic.
 
 \begin{proof}[Proof of Theorem~\mref{thm:needs}]
 \emph{(iii)$\Rightarrow$(i).} The tokenizer is injective, so
@@ -618,9 +640,9 @@ $m_L(u)\nmid j$, so $d:=M_S(u)$ does not divide $j$ by (ii), and $d\ge2$.
 Suppose $q\cdot v^2$ is not the sink for some state $q$. Then all tokens of $v$
 and all bigrams of $v^2$ are canonical, so every $v^n$ is canonical by
 Lemma~\ref{s:canonical} and $v^n=\tk_S(u^{jn})$. By (S1) and (S2) of
-Lemma~\ref{s:stability} with empty contexts there are $c$ and $N$ such that
-$\tk_S(u^r)=A\,X^{m_r}B_{r\bmod d}$ for $r\ge N$, with $|A|,|B_s|\le c$ tokens, where $X$
-is a single token spelling a conjugate of $u^{d}$. Take $n$ with $jn\ge N$ and
+Lemma~\ref{s:stability} with empty contexts there are $c$ and $n_0$ such that
+$\tk_S(u^r)=A\,X^{m_r}B_{r\bmod d}$ for $r\ge n_0$, with $|A|,|B_s|\le c$ tokens, where $X$
+is a single token spelling a conjugate of $u^{d}$. Take $n$ with $jn\ge n_0$ and
 $n|v|\ge|v|+2c$. Then the token word $v^n=\tk_S(u^{jn})$ has at least $|v|$ tokens inside
 the block $X^{m_{jn}}$. Any $|v|$ consecutive tokens of $v^n$ form a rotation of $v$, so
 every token of $v$ is $X$, and $j|u|=|w|=|v|\,d\,|u|$. This contradicts $d\nmid j$. Hence $v^2$ sends every state of $\mathcal B$ to

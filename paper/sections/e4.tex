@@ -5,7 +5,7 @@ distance 16, training budget and length ranges fixed. Training lengths were 1--9
 
 On $\tok{x}\tok{a}^n$, under characters, the schedule
 $(\tok a,\tok a),(\tok{aa},\tok{aa}),(\tok{aaaa},\tok{aaaa})$ and greedy matching with
-$\{\tok a,\tok{aaa}\}$ or with $\{\tok a,\dots,\tok a^6\}$, five heads predict $n\bmod m$ for
+$\{\tok a,\tok{aaa}\}$ or with $\{\tok a,\tok{aa},\dots,\tok{aaaaaa}\}$, five heads predict $n\bmod m$ for
 $m\in\{2,3,4,6,8\}$. Mean extrapolation accuracy for the three moduli that divide
 $M$ is \TrainBPEExposed{} under BPE doubling ($M=8$) and
 \TrainGreedySixExposed{} under greedy matching with tokens of every length

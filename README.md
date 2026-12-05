@@ -1,18 +1,24 @@
 # What Tokenizers Count: The Spectrum of Byte-Pair Encoding
 
-An ordered BPE schedule has a finite spectrum of primitive patterns and dyadic moduli.
-It determines every nontrivial maximal subgroup of the transition monoid of the
-minimal transducer and which character languages a star-free token readout
-recognises. Pointwise divisibility of the moduli decides inclusion between the
-language classes of two schedules. Every finite spectrum can also be realised by a
-fresh-target pair-rank schedule. The construction attains the minimum number of
-self-merges and the minimum possible maximum token length. A regular
-language is definable through a given schedule exactly when the period of each primitive
-word in its syntactic monoid divides that word's modulus, so each language that
-some schedule exposes has a least spectrum; for a language given by a deterministic
-automaton, deciding this for a given schedule or for some schedule is PSPACE-complete. Without the ordering, a last-token test can have
-an NC¹-complete character preimage, under greedy longest match with eight tokens or
-under a priority list without self-merges.
+Formal-language results on transformers are stated over tokens, but language models read
+text through a tokenizer, and a tokenizer can count. For byte-pair encoding by an ordered
+merge schedule, a finite spectrum of primitive patterns and power-of-two moduli determines
+exactly what a star-free test on the tokens can define: first-order logic with predicates
+that count consecutive copies of a pattern modulo its modulus, all of it in AC⁰. The
+spectrum also determines every nontrivial maximal subgroup of the transition monoid of the
+minimal transducer (one cyclic group per rotation of each pattern), decides inclusion
+between the classes of two schedules by pointwise divisibility, and can be realised with
+the fewest possible self-merges and the smallest possible largest token. A recogniser that
+already counts gains nothing from a schedule. A regular language is definable through a
+schedule exactly when the period of each primitive word in its syntactic monoid divides
+that word's modulus, so each such language has a least spectrum; for a language given by a
+deterministic automaton, deciding this for a given schedule or for some schedule is
+PSPACE-complete. Beyond ordered schedules, a test on the last token can define an
+NC¹-complete language: under greedy longest match with eight tokens, under minimum-cost
+(Unigram) segmentation with thirteen, and under a merge list with a single rule out of
+order. On fifteen production tokenizers, all 1,070 nontrivial periods that the spectrum
+predicts are measured exactly; through GPT-4's tokenizer a star-free test reads the length
+of a run of spaces modulo 128.
 
 | deliverable | file in `deliverables/` (built from) |
 |---|---|

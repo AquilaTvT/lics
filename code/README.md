@@ -27,7 +27,8 @@ python -m tokcount spectrum --merges merges.txt
 The command reports the number of spectrum entries and prints the largest
 moduli first (30 entries by default). Each modulus gives the run-length residue
 available to a star-free token readout under ordered merge passes. In cl100k_base
-(GPT-4's table), spaces have modulus 128 and `#`, `-`, `=` and `_` have modulus 64.
+(GPT-4's table), spaces have modulus 128, and among the printable ASCII characters
+`#`, `%`, `*`, `-`, `.`, `/`, `=` and `_` have modulus 64.
 
 ## Library
 

@@ -4,7 +4,9 @@
 \begin{lemma}[Group facts]\label{s:groupfacts}
 Let $N,T$ be finite transformation monoids.
 (i) If $N$ is aperiodic, every group dividing $N\wr T$ divides $T$.
-(ii) If every subgroup of $N$ and of $T$ is a $p$-group, so is every group dividing $N\wr T$.
+(ii) Let $\mathcal G$ be the class of $p$-groups, for a prime $p$, or the class of solvable
+groups. If every subgroup of $N$ and of $T$ lies in $\mathcal G$, so does every group dividing
+$N\wr T$.
 (iii) A finite group divides a finite monoid $M$ iff it divides a maximal subgroup of $M$.
 (iv) If $N$ is aperiodic, an element $(f,t)$ of $N\wr T$ has the same period as $t$.
 \end{lemma}
@@ -41,12 +43,18 @@ only the identity has period one. So $G$ is isomorphic to the subgroup $\theta(G
 $T$. A group dividing $N\wr T$ divides one of its maximal subgroups by (iii), hence
 divides $T$.
 
-(ii) The eventual powers of an element form a cyclic group whose order is its period,
-so the periods of all elements of $N$ and of $T$ are powers of $p$. Taking for $k$ a
-large power of $p$ in the power formula, every element of $N\wr T$ has a power of $p$
-as its period. In a group the period of an element is its order, so by Cauchy's
-theorem every subgroup of $N\wr T$ is a $p$-group. A group dividing $N\wr T$ divides a
-maximal subgroup by (iii), and quotients of subgroups of $p$-groups are $p$-groups.
+(ii) Both classes are closed under subgroups, quotients, finite direct products and
+extensions. Let $G$ be a subgroup of $N\wr T$, $\theta:G\to T$ the projection and $K$ its
+kernel, whose elements are $(f,e)$ with $e$ the identity of $\theta(G)$. Every $q$ in
+the image $Qe$ satisfies $qe=q$, so $(f,e)(g,e)=(f\cdot{}^eg,e)$ restricts on $Qe$ to the
+componentwise product $f(q)g(q)$, and $(f,e)\mapsto f|_{Qe}$ is a morphism from $K$ to the
+direct power $N^{Qe}$. It is injective: if $(u,e)$ is the identity of $K$, then
+$(f,e)=(u,e)(f,e)$ gives $f(q)=u(q)\,f(qe)$ for every $q$, so $f$ is determined by its
+restriction to $Qe$. The image of $K$ is a group in $N^{Qe}$, and its projection to each
+coordinate is a group in $N$, so $K$ embeds in a direct product of subgroups of $N$ and
+lies in $\mathcal G$. So does $\theta(G)$, a subgroup of $T$, and hence so does the
+extension $G$. A group dividing $N\wr T$ divides a maximal subgroup by (iii), so it is a
+quotient of a subgroup of a group in $\mathcal G$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\mref{thm:transfer}]
@@ -60,7 +68,13 @@ Lemma~\ref{s:groupfacts}(i) and (iii) every group dividing $M(\tk^{-1}(L))$ divi
 maximal subgroup of $\Tm_\tk$. (a) If $\Tm_\tk$ is aperiodic then so is
 $M(\tk^{-1}(L))$, hence $\tk^{-1}(L)$ is star-free; the reverse inclusion is
 Proposition~\mref{prop:nothing-lost}. (b) Every subgroup of $M(\tk^{-1}(L))$ divides a
-counter of $\tk$, a $p$-group, so it is a $p$-group, and~\cite{stt1995} applies.
+counter of $\tk$, a $p$-group, so it is a $p$-group, and~\cite{stt1995} applies. (c) If
+the subgroups of $N=M(L)$ are $p$-groups (respectively solvable), and so are the counters
+of $\tk$, hence all subgroups of $\Tm_\tk$, then every group dividing $N\wr\Tm_\tk$, and so
+every subgroup of $M(\tk^{-1}(L))$, is a $p$-group (respectively solvable) by
+Lemma~\ref{s:groupfacts}(ii); \cite{stt1995} applies, and $\supseteq$ is
+Proposition~\mref{prop:nothing-lost} because both classes are closed under inverse
+morphisms.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\mref{prop:universal-seq}]
@@ -102,6 +116,9 @@ the passes give $\tk_S(aaab)=\tok{aaa}\,\tok b$, while the priority queue, once 
 rule has recreated $\tok{aaa}$, applies the earlier rule $(\tok{aaa},\tok b)$ and returns
 $\tok{aaab}$. Our results concern $\tk_S$, which by Lemma~\mref{lem:normal} is the
 priority-queue tokenizer of the normal form of $S$, a list with fresh targets.
+Before merging, \texttt{tiktoken} also looks up each whole chunk of its pre-tokenizer in
+the vocabulary. This changes the result only when the chunk spells a token that merging
+does not produce from that spelling, a step that Lemma~\mref{lem:normal} deletes.
 
 \begin{lemma}[Restart]\label{s:restart}
 Let $\pass$ be the pass of a set $P$ of pairs, and let $W,W'$ be nonempty token words.
@@ -410,6 +427,19 @@ counters, and $w$ is a rotation of $u$ by the above. Hence the
 $\mathcal D$-class of a spectrum entry $(\rho,M)$ contains exactly $|\rho|$ idempotents,
 the identities of the counters $C_w$ of the rotations $w$ of $\rho$.
 
+\emph{One idempotent per $\mathcal R$- and $\mathcal L$-class.} Let $e=\trf{u}^K$ and
+$f=\trf{v}^K$ be the identities of $C_u$ and $C_v$ for distinct rotations $u,v$ of $\rho$,
+with $K$ as above. If $e\mathrel{\mathcal R}f$ then $ef=f$, so $\trf{u^Kv^{K+1}}=f\trf{v}$ is a
+non-identity element of $C_v$; by Lemma~\mref{lem:roots} the word $u^Kv^{K+1}$ is a power
+of $v$, and as it begins with $u$ and $|u|=|v|$, $u=v$, a contradiction. If
+$e\mathrel{\mathcal L}f$ then $fe=f$, and the same argument applies to
+$\trf{v^{K+1}u^K}=\trf{v}f$, whose word ends with $u$. Every $\mathcal R$-class and every
+$\mathcal L$-class of a $\mathcal D$-class that contains an idempotent contains one, so
+the $\mathcal D$-class of $(\rho,M)$ has exactly $|\rho|$ $\mathcal R$-classes and
+$|\rho|$ $\mathcal L$-classes, each with one idempotent, and $|\rho|^2M$ elements; its
+principal factor is the Brandt semigroup over $\ZZ{M}$ with $|\rho|$
+rows~\cite{howie1995}.
+
 (c) If $\Spec(S)=\emptyset$, then by (a) every word acts aperiodically, so $\tk_S$ is
 counter-free and Theorem~\mref{thm:transfer}(a) gives $\SF^{\tk_S}=\SF(\Sig)$. If a
 step is live for $u$, then $M=M_S(u)\ge2$, and with $W$ as in (b), membership of
@@ -510,6 +540,13 @@ $p\ge p_1-D$. Since $b'-b$ is a multiple of $M|v|$,
 \]
 and both summands are bounded distances between positions defined from $p_0$, $p_1$, $p$
 and the predicates $\mathrm{Start}^{(k)}_t$, so each is fixed by a finite disjunction.
+
+\emph{Numerical predicates.} With $p_0$ defined from $p$ as above, $R_{v,d,c}(p)$ holds
+iff $v$ occurs at $p$ and $p-p_0\equiv c|v|\pmod{d|v|}$, that is, iff
+$\bigvee_{r<d|v|}\bigl(p\equiv r\wedge p_0\equiv r-c|v|\pmod{d|v|}\bigr)$. So
+$\FO[{<},\RunPos_S]$ is contained in first-order logic with ${<}$ and the numerical
+predicates $x\equiv r\pmod q$, whose sentences define only languages in
+$\mathrm{AC}^0$~\cite{barrington1992regular}.
 \end{proof}
 
 \subsection{Languages and their least spectra}
@@ -703,8 +740,13 @@ syntactic image of the two block generators maps onto $S_5$.
 On these block contexts the terminal $x^i$ flushes as $i$ singleton tokens, so
 the number of trailing singletons gives the state, and already the test whether
 the last token belongs to $C$ separates state zero from the others after a
-nonempty prefix of full codewords. Either test therefore gives an
-$\mathrm{NC}^1$-complete preimage.
+nonempty prefix of full codewords. The code is not complete, which is why we argue on
+block words in $x^5\{x,yx^5\}^*$ only. To reduce the word problem of $S_5$, which is
+$\mathrm{NC}^1$-complete under $\mathrm{AC}^0$ reductions~\cite[Thm.~5]{barrington1989},
+write each group element as a fixed block word; a product $w$ of such words is the
+identity iff it fixes every state, that is, iff $x^{5+i}\,w\,x^{5-i}$ ends at a code
+boundary for $i=0,\dots,4$ (see also~\cite{barrington1992regular}). Either test therefore
+gives an $\mathrm{NC}^1$-complete preimage.
 
 For the construction that records the prescribed generators explicitly,
 let $G\le S_n$ act transitively (e.g.\ the regular representation) and let
@@ -848,4 +890,28 @@ emit no token on any prefix $xa^k$, yet final outputs have bounded length.
 Even a unique minimum-cost cycle need not confine the remaining tokens to
 the ends. With $a,aa$ both of cost one, a minimum-cost parse of $a^{2n+1}$
 may place its single $a$ anywhere among the $n$ copies of $aa$.
+\end{proof}
+
+Minimum-cost segmentation counts modulo any $q$: for the vocabulary $\{a,a^q\}$ with
+$q\ge2$ and $\kappa(a^q)<q\kappa(a)$, a least-cost parse of $a^n$ uses
+$\lfloor n/q\rfloor$ long tokens, and the number of remaining single-letter tokens is
+exactly $n\bmod q$, a bounded count and hence a star-free test. Periods such as $3$, $5$
+and $7$ for T5 and XLM-R (Section~\mref{sec:production}) arise in this way.
+
+\begin{proof}[Proof of Proposition~\mref{prop:unigram}]
+Let $C$ be Pin's complete prefix code for the given monoid and $C_\#$ as in the proof of
+Proposition~\mref{prop:priority}, a prefix code. Use the vocabulary $C_\#$ together with
+all letters; a token of $C_\#$ costs its length and any other letter costs $2$. A
+segmentation of a word $u$ then costs $|u|$ plus the number of its tokens outside
+$C_\#$. For $w$ over the code alphabet, $w\#$ has a $C_\#$-factorisation because $C$ is
+complete, and only one because $C_\#$ is a prefix code. So this factorisation is the
+unique least-cost segmentation, whatever the tie-breaking, and its last token is $\#$
+iff $w\in C^*$. The last-token language is regular by Proposition~\ref{s:unigram}, and
+as in Theorem~\mref{thm:universal} the monoid divides its syntactic monoid. For $S_5$
+take Sch\"utzenberger's code $C=\{x^5,xy,yx^4,x^2yx^3,x^3yx^2,x^4yx\}$, the tokens
+$x^i\#$ ($0\le i<5$) and the letters $x,y$: thirteen tokens over $\{x,y,\#\}$, of which
+$C$ and the $x^i\#$ form a prefix code. On the block words $x^5\{x,yx^5\}^*$ of the
+proof of Theorem~\mref{thm:universal}, $w\#$ factors uniquely into codewords and a final
+token $x^i\#$, where $x^i$ is the residual state, so the last token is $\#$ iff the state
+is zero, and the reduction from the word problem of $S_5$ given there applies.
 \end{proof}

@@ -123,10 +123,10 @@
   % beyond ordered schedules
   \node[note, anchor=base] (div) at (6.62,-3.09) {beyond ordered merge schedules};
   \draw[tcRule, line width=0.4pt] (0,-3.02) -- ([xshift=-6pt]div.west |- 0,-3.02) ([xshift=6pt]div.east |- 0,-3.02) -- (14,-3.02);
-  \node[beyond, anchor=west] (G) at (0,-3.66) {greedy matching};
-  \node[any] (A) at (6.62,-3.66) {every finite monoid};
+  \node[beyond, anchor=west] (G) at (0,-3.66) {greedy, Unigram};
+  \node[any] (A) at (6.95,-3.66) {every finite monoid};
   \node[beyond, anchor=east] (Q) at (14,-3.66) {unrestricted priority lists};
-  \draw[arr] (A.west) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Thm.~\ref{thm:universal}} (G.east);
+  \draw[arr] (A.west) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Thm.~\ref{thm:universal}, Prop.~\ref{prop:unigram}} (G.east);
   \draw[arr] (A.east) -- node[lbl, above] {realise} node[lbl, below, text=tcInkSoft] {Prop.~\ref{prop:priority}} (Q.west);
 \end{scope}
 \end{tikzpicture}

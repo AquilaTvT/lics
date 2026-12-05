@@ -234,10 +234,10 @@ def fig_moduli(rows, macros):
         if i + j == K:
             out.append(r"\fill[tcBlue, draw=white, line width=0.4pt] (%.3f,%.3f) circle[radius=%.3f];"
                        % (x, y, max(rad(c), 0.07)))
-            out.append(r"\node[lab, font=\scriptsize\bfseries, text=tcBlue, fill=white, inner sep=0.9pt]"
+            out.append(r"\node[lab, font=\scriptsize\bfseries, text=tcInk, fill=white, inner sep=0.9pt]"
                        r" at (%.3f,%.3f) {%d};" % (x + 0.23, y + 0.23, c))
         else:
-            out.append(r"\fill[tcBlue!38, draw=white, line width=0.4pt] (%.3f,%.3f) circle[radius=%.3f];"
+            out.append(r"\fill[tcBlueMid, draw=white, line width=0.4pt] (%.3f,%.3f) circle[radius=%.3f];"
                        % (x, y, rad(c)))
     for k in range(K + 1):
         out.append(r"\node[lab, anchor=north, text=tcInk] at (%.3f,%.3f) {%d};" % (k * U, lo - 0.08, 2 ** k))
@@ -249,7 +249,7 @@ def fig_moduli(rows, macros):
     out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {schedules per cell};" % (kx, ky + 0.74))
     for n, v in enumerate((1, 100, 10000)):
         yy = ky + 0.28 - n * 0.43
-        out.append(r"\fill[tcBlue!38] (%.3f,%.3f) circle[radius=%.3f];" % (kx + 0.30, yy, rad(v)))
+        out.append(r"\fill[tcBlueMid] (%.3f,%.3f) circle[radius=%.3f];" % (kx + 0.30, yy, rad(v)))
         out.append(r"\node[lab, anchor=west, text=tcInkSoft] at (%.3f,%.3f) {%s};"
                    % (kx + 0.70, yy, {1: "1", 100: "$10^2$", 10000: "$10^4$"}[v]))
     yf = ky - 1.12
@@ -341,7 +341,7 @@ def table_production_full(rows):
 PROBE_LAYER = 6
 
 
-PATTERN_NAMES = {" ": "spaces", "a": r"\texttt{a}", "!": r"\texttt{!}", "0": r"\texttt{0}", "-": "hyphens"}
+PATTERN_NAMES = {" ": r"\texttt{\textvisiblespace}", "a": r"\texttt{a}", "!": r"\texttt{!}", "0": r"\texttt{0}", "-": r"\texttt{-}"}
 PROBE_PATTERNS = [" ", "a", "!", "0", "-"]
 PROBE_MODELS = [("gpt2", "GPT-2"), ("pythia-160m", "Pythia-160m")]
 
@@ -447,7 +447,7 @@ def fig_readout(acc, trows):
            r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.45,0.27);" % (gx + 0.03, gy - 0.025),
            r"\node[note, anchor=west] at (axis cs:0.45,0.27) {GPT-2, $M=1$};",
            r"\draw[lead] (axis cs:%.4f,%.4f) -- (axis cs:0.93,0.83);" % (px - 0.01, py - 0.05),
-           r"\node[note, anchor=north east, text=tcInk] at (axis cs:0.97,0.83) {Pythia, $M=24$};",
+           r"\node[note, anchor=north east] at (axis cs:0.97,0.83) {Pythia, $M=24$};",
            r"\node[note, anchor=south east] at (axis cs:1.07,-0.05) {mean abs.\ deviation \ProbeMAE};",
            r"\nextgroupplot",
            r"\addplot[tcRule, densely dashed, line width=0.55pt, forget plot] coordinates {(0,0) (1,1)};",
@@ -625,8 +625,8 @@ def semantics_numbers(macros):
     macros["SemMismatches"] = str(sum(v["mismatches"] for v in d.values()))
 
 
-TOK_DISPLAY = {"greedy {a..a^6} (M=6)": ("greedy {a,...,a$^6$} (M=6)", r"greedy $\{a,\dots,a^6\}$ ($M=6$)"),
-               "greedy {a,aaa} (M=3)": ("greedy {a,aaa} (M=3)", r"greedy $\{a,aaa\}$ ($M=3$)"),
+TOK_DISPLAY = {"greedy {a..a^6} (M=6)": ("greedy {a,...,a$^6$} (M=6)", r"greedy $\{\tok{a},\dots,\tok{aaaaaa}\}$ ($M=6$)"),
+               "greedy {a,aaa} (M=3)": ("greedy {a,aaa} (M=3)", r"greedy $\{\tok{a},\tok{aaa}\}$ ($M=3$)"),
                "BPE doubling (M=8)": ("BPE doubling (M=8)", r"BPE doubling ($M=8$)"),
                "chars (M=1)": ("chars (M=1)", r"characters ($M=1$)"),
                "chars": ("chars", "characters"),

@@ -1,9 +1,10 @@
+\pdfoutput=1
 % What Tokenizers Count -- LIPIcs version (LICS 2027 format: LIPIcs, at most 22
 % pages excluding references; a clearly marked appendix may follow).
 %   main.tex        paper only; the appendix is the separate supplement
 %   submission.tex  paper followed by the full appendix (single PDF for submission)
 \RequirePackage{xr-hyper}
-\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{lipics/lipics-v2021}
+\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{lipics-v2021}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \input{generated/figstyle}
@@ -15,6 +16,10 @@
 \usepackage{longtable}
 \usepackage{placeins}
 \usepackage{stmaryrd}
+% stmaryrd provides only discrete sizes; let its font scale (LIPIcs footnotes are 8.5pt)
+\DeclareFontFamily{U}{stmry}{}
+\DeclareFontShape{U}{stmry}{m}{n}{<-6>stmary5<6-7>stmary6<7-8>stmary7<8-9>stmary8<9-10>stmary9<10->stmary10}{}
+\usepackage{xurl}
 % pages that hold only floats start at the top instead of centring them
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 
@@ -40,7 +45,7 @@
   \newcommand{\sref}[1]{\ref{#1}}
   \newcommand{\mref}[1]{\ref{#1}}
 \else
-  \newcommand{\sref}[1]{\ref{supp-#1}}
+  \newcommand{\sref}[1]{\ref*{supp-#1}}% number only: no link into another PDF
 \fi
 \theoremstyle{plain}
 \newtheorem*{headline}{Theorem}
@@ -63,7 +68,7 @@
 \ccsdesc[500]{Theory of computation~Formal languages and automata theory}
 \ccsdesc[300]{Theory of computation~Finite Model Theory}
 \ccsdesc[300]{Computing methodologies~Natural language processing}
-\keywords{byte-pair encoding, finite transducers, syntactic monoids, star-free languages, first-order logic}
+\keywords{Byte-pair encoding, finite transducers, syntactic monoids, star-free languages, first-order logic}
 
 \supplement{\href{https://github.com/AquilaTvT/lics/tree/main/release}{Implementation, recorded data and figure scripts (archive and checksums).}}
 
@@ -75,29 +80,28 @@
 \maketitle
 
 \begin{abstract}
-No star-free language separates the words $a^n$ of even length from those of odd
-length, yet after byte-pair encoding a star-free test on the tokens does, because the
-tokenizer has done the counting. For byte-pair encoding by an ordered merge schedule,
-in which every rule uses only letters and tokens created by earlier rules, we
+Formal-language results on transformers are stated over tokens, but language models
+read text through a tokenizer, and a tokenizer can count. No star-free language
+separates the words $a^n$ of even length from those of odd length, yet after byte-pair
+encoding (BPE) a star-free test on the tokens does. For BPE by an ordered merge
+schedule, in which every rule uses only letters and tokens created by earlier rules, we
 characterise exactly the character languages that star-free tests on the tokens
 define. A finite \emph{spectrum} lists the primitive patterns the schedule counts, each
 with a power-of-two modulus $M$. The definable languages are those of first-order logic
-with predicates that count consecutive copies of a pattern modulo $M$, and the
-nontrivial maximal subgroups of the transition monoid of the minimal transducer are
-exactly one cyclic group of order $M$ per rotation of each pattern. The spectrum is
-computable in $O(N\log(2+N))$ time for total target spelling length $N$, inclusion
-between the definable classes of two schedules is pointwise divisibility of their
-spectra, and every finite spectrum is realised by a schedule with the fewest possible
-self-merges. A regular language is definable through a given schedule exactly when
-every primitive word has, in the syntactic monoid, a period dividing its modulus (which
-is one outside the spectrum), so each such language has a least spectrum; for
-languages given by deterministic automata, deciding definability through a given
-schedule or through some schedule is PSPACE-complete.
-Beyond ordered schedules, last-token tests reach $\mathrm{NC}^1$-complete languages,
-both under greedy longest match with eight tokens and under the priority-queue
-tokenizer of a schedule without self-merges whose first rule is moved to the end of the
-list. On fifteen production tokenizers, predictions from the merge lists, vocabularies
-and pre-tokenizers match all \ProdPairs{} measured periods.
+with predicates that count consecutive copies of a pattern modulo $M$, all of them in
+$\mathrm{AC}^0$, and the nontrivial maximal subgroups of the transition monoid of the
+minimal transducer are exactly one cyclic group of order $M$ per rotation of each
+pattern. Spectra are computable in near-linear time from the merge targets, inclusion
+between the definable classes of two schedules is pointwise divisibility of spectra,
+and every finite spectrum is realised with the fewest possible self-merges. A regular
+language is definable through a schedule exactly when every primitive word has, in the
+syntactic monoid, a period dividing its modulus; for a language given by a
+deterministic automaton, deciding this for a given schedule, or for some schedule, is
+PSPACE-complete. By contrast, under greedy longest match, the core of WordPiece, under
+minimum-cost (Unigram) segmentation, and under BPE with a single rule out of order, a
+test on the last token can define an $\mathrm{NC}^1$-complete language. On fifteen
+production tokenizers, all \ProdBPECounters{} nontrivial periods that the spectrum
+predicts are measured exactly.
 \end{abstract}
 
 \input{sections/intro.tex}
@@ -110,44 +114,43 @@ predictions on deployed tokenizers (E2, \cref{sec:production}), and run two mode
 experiments (E3 and E4, \cref{sec:probe,sec:train}); the appendix uses these labels.
 The supplementary archive contains the scripts and recorded outputs.
 
-\subsection{Machine checks of the theorems}\label{sec:exhaustive}
+\subsection{Machine Checks of the Theorems}\label{sec:exhaustive}
 \input{sections/e1.tex}
 
-\subsection{Fifteen production tokenizers}\label{sec:production}
+\subsection{Fifteen Production Tokenizers}\label{sec:production}
 \input{sections/e2.tex}
 
-\subsection{Decoding run-length residues from pretrained models}\label{sec:probe}
+\subsection{Decoding Run-Length Residues from Pretrained Models}\label{sec:probe}
 \input{sections/e3.tex}
 
-\subsection{Length extrapolation in small trained transformers}\label{sec:train}
+\subsection{Length Extrapolation in Small Trained Transformers}\label{sec:train}
 \input{sections/e4.tex}
 
 \section{Conclusion}\label{sec:conclusion}
 
-The spectrum says exactly what a star-free recogniser can express through an
-ordered BPE schedule, and \cref{thm:needs} lets it be used in reverse: a
-regular language is exposed by exactly those schedules whose moduli are
-multiples of its periods, and deciding this is PSPACE-complete. A language that
-needs the spectrum $\{(a,4),(ab,8)\}$ is exposed only by schedules with at least five
-self-merges, and five suffice. No schedule exposes length parity over two or more
-letters, which greedy matching with all bigrams reads off the last token, and a single
-forward reference lets a priority list simulate a prefix code, under which a
+Ordered BPE is algebraically tame. Its counters are cyclic $2$-groups attached to
+finitely many necklaces; through it a star-free recogniser defines exactly the
+languages of first-order logic with dyadic run predicates, all in $\mathrm{AC}^0$, and a
+recogniser that already counts gains nothing; \cref{thm:needs} runs the spectrum in
+reverse, so that the schedules exposing a regular language can be read off its
+syntactic monoid, a PSPACE-complete task from an automaton. Greedy longest match,
+minimum-cost segmentation and a merge list with one rule out of order are not tame: a
 last-token test can have any finite monoid as a divisor of its syntactic monoid.
 
 In deployed tokenizers, all \ProdBPECounters{} nontrivial periods predicted by the
 spectrum were measured exactly, \ProdBPECountersConverted{} of them on the two
-converted lists that violate the ordering hypothesis. The other nontrivial periods
-came from preprocessing, from the out-of-order rules of those two lists, and from
-WordPiece and Unigram. Linear probes of GPT-2 small and
-Pythia-160m read run lengths with accuracy close to the reference set by the
-tokenizer's period (mean absolute deviation \ProbeMAE).
+converted lists that violate the ordering hypothesis; the others came from
+preprocessing, out-of-order rules, WordPiece and Unigram. Linear probes of GPT-2 small
+and Pythia-160m read run lengths about as accurately as the tokenizer's period allows
+(mean absolute deviation \ProbeMAE).
 
-We mention two open questions. First, how do the counters of a tokenizer combine
-with those of a model that counts by itself, through position encodings or soft
-attention? The wreath product principle only bounds the combination, and
-\cref{sec:train} is a first empirical look. Second, is there a closed form like the
-spectrum for greedy matching and Unigram, whose shadows have decidable membership
-(\cref{sec:needs}, Proposition~\sref{s:unigram})?
+Two questions remain open. First, how do the counters of a tokenizer combine with
+those of a model that counts by itself? With position embeddings the index of the last
+token already counts tokens; the wreath product principle only bounds the
+combination, and \cref{sec:train} is a first empirical look. Second, greedy matching
+and minimum-cost segmentation reach every finite monoid in the worst case; is there a
+closed form, like the spectrum, for the counters of a given vocabulary? Membership in
+their shadows is decidable (\cref{sec:needs}, Proposition~\sref{s:unigram}).
 
 \bibliography{refs}
 

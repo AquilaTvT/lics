@@ -26,10 +26,9 @@ test interval need not cover whole periods of $n\bmod\operatorname{lcm}(m,M)$ (f
 hyphens $M=256$ exceeds its 116 lengths), and the model also sees token positions, so the
 reference is a benchmark, not a bound.
 
-We report the middle layer, \ProbeLayer; every layer from 1 to 12 gives a mean
-absolute deviation from the reference between \ProbeLayerMAEMin{} and
-\ProbeLayerMAEMax. At layer \ProbeLayer{} it is
-\ProbeMAE{} over 120 model--pattern--modulus combinations (\cref{fig:readout}(a)),
+At the middle layer, \ProbeLayer, the mean absolute deviation from the reference is
+\ProbeMAE{} over 120 model--pattern--modulus combinations (\cref{fig:readout}(a); every
+layer from 1 to 12 gives \ProbeLayerMAEMin--\ProbeLayerMAEMax),
 and the \ProbeExposedCount{} combinations with $m\mid M$ are read with mean accuracy
 \ProbeExposedMean. The two models differ where their tokenizers differ: on the
 \ProbeSameRefCount{} pattern--modulus pairs for which both tokenizers give the same

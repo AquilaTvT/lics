@@ -17,14 +17,17 @@
 \usepackage{tikz}
 \usepackage{pgfplots}
 \usepackage{xr-hyper}
+\usepackage{refcount}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={What Tokenizers Count: Supplementary Material},
+  pdfauthor={Zihan Shen, Jianzhe Chai, Yuxin Xie}}
 \usepackage{microtype}
 \usepackage[capitalise]{cleveref}
 % pages that hold only floats start at the top instead of centring them
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 
 \theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -49,7 +52,7 @@
 
 \newcommand{\pass}{\mu}
 \newcommand{\prim}{\operatorname{root}}
-\newcommand{\mref}[1]{\ref{main-#1}}
+\newcommand{\mref}[1]{\ref*{main-#1}}% number only: no link into another PDF
 \newcommand{\sref}[1]{\ref{#1}}
 \newcommand{\tok}[1]{\texttt{#1}}
 \input{generated/numbers.tex}
@@ -60,7 +63,7 @@
 \title{What Tokenizers Count: Supplementary Material}
 \author{Zihan Shen\\{\small Independent Researcher, Tokyo, Japan}\\{\small\texttt{antiaquila@gmail.com}}
 \and Jianzhe Chai\\{\small RIKEN, Japan}\\{\small\texttt{jianzhe.chai@riken.jp}}
-\and Yuxin Xie\thanks{Corresponding author.}\\{\small Peking University, Beijing, China}\\{\small\texttt{yuxinxie@stu.pku.edu.cn}}}
+\and Yuxin Xie\thanks{Corresponding author}\\{\small Peking University, Beijing, China}\\{\small\texttt{yuxinxie@stu.pku.edu.cn}}}
 \date{}
 
 \begin{document}
@@ -70,10 +73,11 @@
 sketches (Sections~A--C), the details of the four experiments (Section~D), the full
 table of measured run-length periods, each equal to its prediction, for fifteen production tokenizers
 (Section~E), and instructions for reproducing every number and figure
-(Section~F). Results of the main text are cited with their numbers there, e.g.\
-Theorem~\mref{thm:2adic}.
+(Section~F). Results of the main text are cited with their numbers there (e.g.\
+Theorem~\mref{thm:2adic}); the results of this supplement continue that numbering.
 
 \appendix
+\setcounter{theorem}{\getrefnumber{main-prop:unigram}}% continue the numbering of the paper
 \renewcommand{\thesection}{\Alph{section}}
 \input{proofs.tex}
 \input{experiments.tex}

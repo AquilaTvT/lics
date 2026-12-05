@@ -1,6 +1,6 @@
 # Build everything from the raw data: figures, tables, numbers and all PDFs.
 #   make test      unit tests
-#   make data      run E1-E4 (2-3 hours on 4 CPU cores)
+#   make data      run E1-E4 (about 3 hours on 4 CPU cores)
 #   make figures   figures/tables/numbers from code/data -> paper/generated, supplement/generated
 #   make pdf       paper (main.pdf), paper + appendix (submission.pdf), supplement, notes
 #   make release   code + data bundle in release/

@@ -1,13 +1,15 @@
 % Figure style shared by the paper, the supplement and the code bundle.
 % Every figure is drawn by TikZ or pgfplots inside the document, so it uses the
-% fonts of the text: \small (9 pt) for titles and axis labels, \footnotesize (8 pt)
-% for ticks, entries and notes, and the sans-serif bold of the LIPIcs headings for
-% panel letters. Strokes are 0.4-0.8 pt.
+% fonts of the text: \small (9 pt) for titles and axis labels, \footnotesize (8.5 pt
+% in LIPIcs, 8 pt in the supplement) for ticks, entries and notes, \scriptsize (7 pt,
+% the minimum) for edge labels, token chips and in-plot counts, and the sans-serif
+% bold of the LIPIcs headings for panel letters. Strokes are 0.4-0.8 pt.
 %
 % Ink and greys carry the structure; two accents carry the claims, blue #2166AC and
 % vermilion #C2562F (they pass colour-blind separation checks: Delta E 19.7 under
 % protanopia, contrast at least 3:1 on white). In Figure 1 blue marks what an ordered
-% merge schedule counts and vermilion what other segmenters count; in Figure 3 blue
+% merge schedule counts and vermilion what other segmenters count (so also in
+% Figure 4(b): BPE blue, greedy vermilion); in Figure 3 blue
 % discs mark powers of two and vermilion diamonds every other period, whatever their
 % source, and open grey rings mark period 1, so shape alone also separates them. Text is
 % always ink, never the accent of the mark beside it. Data sit on thin grey lattice
@@ -24,6 +26,7 @@
 \definecolor{tcLattice}{HTML}{D6D6D6}
 \definecolor{tcBlue}{HTML}{2166AC}
 \definecolor{tcBlueTint}{HTML}{E4EEF8}
+\definecolor{tcBlueMid}{HTML}{ABC5DF}
 \definecolor{tcVerm}{HTML}{C2562F}
 \definecolor{tcVermTint}{HTML}{F9E6DD}
 

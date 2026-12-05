@@ -476,7 +476,11 @@ $N$, so grouping and incrementing their counts costs $O(N\log(2+N))$.
 Each resulting modulus fits in one word since the corresponding final
 token spells that many copies. The lists, heap, dictionaries, roots and
 output use $O(N)$ space in all. A straight-line description alone can
-encode exponentially long spellings; the bound uses the expanded input.
+encode exponentially long spellings; the bound uses the expanded input. We do not know
+whether spectra can be computed in time polynomial in the number of rules when the
+rules are given only as pairs. In practice the question does not arise: in all ten
+ordered production tables of Section~\mref{sec:production} every rule is kept by
+Lemma~\mref{lem:normal}.
 \end{proof}
 
 \subsection{The logical characterisation}\label{s:logic}

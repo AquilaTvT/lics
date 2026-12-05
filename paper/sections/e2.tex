@@ -34,9 +34,9 @@ longest periodic stretch cut to one period, agree at every overlapping length
 
 \subparagraph*{Prediction.} Normalisers, pre-tokenizers and added-token matchers are
 further transducers in front of the merges. A counter-free pre-tokenizer, such as a split
-at every change of character class, adds no group, while a split of digit runs into
-triples is a $\ZZ3$ counter of its own (Appendix~\sref{s:e2}). Applied to a run of 600 copies, they
-locate the interior chunk boundaries; a cut into chunks of bounded length contributes
+at every change of character class, keeps every counter a $2$-group, while a split of
+digit runs into triples is a $\ZZ3$ counter of its own (Appendix~\sref{s:e2}). Applied to a
+run of 600 copies, these stages locate the interior chunk boundaries; a cut into chunks of bounded length contributes
 the period of the cut, counted in copies of the pattern, as with three-digit chunks.
 For an unbroken run inside a BPE chunk, with the mapped pattern written as $\sigma^k$,
 $\sigma$ primitive, the prediction is $M_S(\sigma)/\gcd(M_S(\sigma),k)$, computed by

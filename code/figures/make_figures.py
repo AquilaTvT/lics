@@ -96,7 +96,7 @@ def fig_production(rows):
         raise ValueError("fig_production: tokenizers were measured on different pattern sets")
     X0, W, H, GROUP = 3.70, 0.92, 0.305, 0.13   # p=1 at X0, one octave per W
     XNAME, XBRACE = 3.37, 1.52                   # right edge of the names, group rule
-    RMAX, RMIN, CMAX = 0.140, 0.038, 60.0
+    RMAX, RMIN, CMAX = 0.140, 0.045, 60.0
     if max(c for t in by_tok for c in by_tok[t].values()) > CMAX:
         raise ValueError("fig_production: a marker would exceed the row height")
 
